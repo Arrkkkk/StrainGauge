@@ -126,3 +126,154 @@ def test_whitened_noise_dtype_and_seed():
     b = whitened_noise((3, 2, 5), torch.Generator().manual_seed(1))
     assert a.dtype == torch.complex64 and a.shape == (3, 2, 5)
     assert torch.equal(a, b)
+
+
+# --------------------------------------------------------------------------- simulator
+
+T_TRIGGER = 1242459857.4  # GW190521_074359 (any GPS time would do)
+
+
+@pytest.fixture(scope="module")
+def setup(cfg):
+    """12 bank-convention waveforms, an exact (full-rank) basis and two analytic PSDs."""
+    from straingauge.data import tukey_power_correction
+    from straingauge.sim.priors import INTRINSIC_KEYS, priors_from_config
+    from straingauge.sim.projection import DetectorNetwork
+    from straingauge.sim.waveforms import (
+        SVDBasis,
+        band_frequencies,
+        band_waveform,
+        whitening_weights,
+    )
+
+    s, w = cfg["segment"], cfg["waveform"]
+    band = band_frequencies(s["f_min"], s["f_max"], w["delta_f"])
+    intr, _ = priors_from_config(cfg)
+    draw = intr.sample(12, np.random.default_rng(SEED))
+    params = np.stack([draw[k] for k in INTRINSIC_KEYS], axis=1)
+    h0 = np.stack([band_waveform(t, w, band) for t in params]).astype(complex)
+    psd = np.stack([analytic_psd(band), 1.3 * analytic_psd(band * 1.05)])
+    basis = SVDBasis.fit(h0, whitening_weights(psd[0], w["delta_f"]), max_rank=12)
+    coeffs, norms = basis.compress(h0)
+    c = tukey_power_correction(int(s["duration"] * s["sample_rate"]), s["tukey_alpha"])
+    return {
+        "band": band,
+        "h0": basis.decompress(coeffs, norms),
+        "params": params,
+        "psd": psd,
+        "basis": basis,
+        "coeffs": coeffs,
+        "norms": norms,
+        "c": c,
+        "net": DetectorNetwork(("H1", "L1"), T_TRIGGER),
+    }
+
+
+def _simulator(cfg, st, dtype):
+    from straingauge.sim.dataset import StageASimulator
+
+    p = cfg["priors"]
+    return StageASimulator(
+        torch.tensor(st["coeffs"]),
+        torch.tensor(st["norms"]),
+        torch.tensor(st["params"]),
+        torch.tensor(st["basis"].vh),
+        torch.tensor(st["basis"].weights),
+        torch.tensor(st["psd"]),
+        torch.tensor(st["band"]),
+        st["net"],
+        T_TRIGGER,
+        st["c"],
+        cfg["waveform"]["delta_f"],
+        tuple(p["luminosity_distance"]),
+        tuple(p["delta_tc"]),
+        dtype=dtype,
+    )
+
+
+def _reference(cfg, st, rows, ext):
+    """projection.py route: project in the segment frame (before = 3 s), whiten with
+    c * S, then remove the segment ramp exp(-2 pi i f * 3 s), all in float64."""
+    from straingauge.sim.projection import project, whiten
+
+    before = cfg["segment"]["before"]
+    f = torch.tensor(st["band"])
+    h = project(torch.tensor(st["h0"][rows]), f, ext, st["net"], T_TRIGGER, before=before)
+    hw = whiten(h, torch.tensor(st["psd"]), cfg["waveform"]["delta_f"], st["c"])
+    return hw * torch.polar(torch.ones_like(f), 2 * np.pi * f * before)
+
+
+def test_simulator_reproduces_projection_route(cfg, setup):
+    st = setup
+    gen = torch.Generator().manual_seed(SEED)
+    out = _simulator(cfg, st, torch.complex128).sample(12, gen, noise=False)
+    ref = _reference(cfg, st, out["rows"].numpy(), out["extrinsic"])
+    err = (torch.abs(out["data"] - ref).amax(-1) / torch.abs(ref).amax(-1)).max().item()
+    log.warning("offset-removed float64 vs project(before=3 s) * ramp removal: %.1e", err)
+    # Both float64. The reference builds and cancels a phase of 2 pi * 512 Hz * 3 s
+    # ~ 1e4 rad, which carries ~1e4 * 1e-16 ~ 1e-12 absolute phase error.
+    assert err < 1e-10
+
+
+def test_simulator_float32_matches_float64(cfg, setup):
+    st = setup
+    a = _simulator(cfg, st, torch.complex128).sample(
+        12, torch.Generator().manual_seed(SEED), noise=False
+    )
+    b = _simulator(cfg, st, torch.complex64).sample(
+        12, torch.Generator().manual_seed(SEED), noise=False
+    )
+    assert b["data"].dtype == torch.complex64
+    assert torch.equal(a["rows"], b["rows"])
+    diff = torch.abs(b["data"].to(torch.complex128) - a["data"])
+    err = (diff.amax(-1) / torch.abs(a["data"]).amax(-1)).max().item()
+    rel_power = (diff.pow(2).sum((-2, -1)) / a["data"].abs().pow(2).sum((-2, -1))).max().item()
+    log.warning("float32 vs float64 signal: max rel error %.1e, error power %.1e", err, rel_power)
+    # float32 resolution 6e-8 per factor and a ~10-factor product; 1e-5 leaves margin
+    # and is far below the unit noise level for SNRs < 1e5.
+    assert err < 1e-5
+    assert torch.allclose(a["snr"], b["snr"].double(), rtol=1e-5)
+
+
+def test_simulator_noise_and_parameters(cfg, setup):
+    from straingauge.sim.dataset import chi_eff
+    from straingauge.sim.priors import component_masses
+
+    st = setup
+    sim = _simulator(cfg, st, torch.complex64)
+    a = sim.sample(64, torch.Generator().manual_seed(3))
+    b = sim.sample(64, torch.Generator().manual_seed(3))
+    assert torch.equal(a["data"], b["data"])  # deterministic for a fixed seed
+    clean = sim.signals(a["rows"], a["extrinsic"])
+    n = (a["data"] - clean).numpy()
+    assert abs(np.var(n.real) - 1) < 0.05 and abs(np.var(n.imag) - 1) < 0.05
+    m1, m2 = component_masses(st["params"][:, 0], st["params"][:, 1])
+    ref = (m1 * st["params"][:, 2] + m2 * st["params"][:, 3]) / (m1 + m2)
+    p = torch.tensor(st["params"])
+    assert np.allclose(chi_eff(p[:, 1], p[:, 2], p[:, 3]).numpy(), ref, rtol=1e-12)
+    th = a["theta"].numpy()
+    assert th.shape == (64, 5) and a["sky"].shape == (64, 2)
+    assert np.allclose(th[:, 4], np.cos(a["extrinsic"]["inclination"].numpy()))
+    opt = torch.sqrt((clean.abs() ** 2).sum((-2, -1)))
+    assert torch.allclose(a["snr"], opt, rtol=1e-6)
+
+
+def test_torch_extrinsic_prior_matches_numpy_prior(cfg):
+    from scipy import stats
+
+    from straingauge.sim.dataset import sample_extrinsic
+    from straingauge.sim.priors import priors_from_config
+
+    _, extr = priors_from_config(cfg)
+    p = cfg["priors"]
+    t = sample_extrinsic(
+        20000,
+        tuple(p["luminosity_distance"]),
+        tuple(p["delta_tc"]),
+        torch.Generator().manual_seed(SEED),
+    )
+    for k, prior in extr.components.items():
+        pv = stats.kstest(t[k].numpy(), prior.cdf).pvalue
+        # Seven tests at a fixed seed; under the null each p is uniform, so 1e-3
+        # rejects a correct sampler with probability < 1%.
+        assert pv > 1e-3, (k, pv)
