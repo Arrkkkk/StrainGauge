@@ -1,0 +1,54 @@
+# Phase 3 full stage-A run on one Kaggle GPU (BLUEPRINT.md sections 9 and 10).
+# Paths are the Kaggle mounts of the published bank dataset; checkpoints go to
+# /kaggle/working and a rerun resumes from checkpoint_dir/last.pt.
+# NOT YET TIMED ON A GPU: check examples/s in the first session and set `steps` so the
+# run fits the 20 GPU-hour budget of section 10 before relying on the schedule.
+
+simulator_config: /kaggle/input/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/phase2.yaml
+bank:
+  dir: /kaggle/input/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed
+  basis: /kaggle/input/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/svd/basis.npz
+  rank: 100
+reference_psd: /kaggle/input/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/reference_psd/GW190521_074359.npz
+detectors: [H1, L1]
+t_trigger: 1242459857.4
+
+splits:
+  train: [[0, 55000], [65000, 480000]]   # 470,000 rows
+  validation: [[480000, 500000]]         # 20,000 rows (section 10)
+  svd_test: [55000, 65000]
+
+model:
+  embedding: {rank: 200, width: 512, blocks: 6, out_features: 128}
+  flow: {transforms: 12, bins: 8, hidden: [512, 512]}
+
+init:
+  seed: 20261210
+  n_standardisation: 200000
+  spline_bound: 5.0
+  n_basis: 50000
+  basis_batch: 2500
+
+training:
+  device: auto
+  batch_size: 4096
+  steps: 200000
+  steps_per_epoch: 2000
+  val_every: 2000
+  val_size: 20000
+  val_batch: 2000
+  log_every: 100
+  lr: 5.0e-4
+  weight_decay: 1.0e-4
+  warmup_fraction: 0.02
+  min_lr_fraction: 0.0
+  grad_clip: 1.0
+  amp: false                             # enable only if throughput needs it (see BLUEPRINT 14.2)
+  seed: 20261211
+  val_seed: 20261212
+  checkpoint_minutes: 20
+  session_hours: 9                       # per-session limit; confirm in the Kaggle UI
+  session_margin_minutes: 15
+  snr_bins: [0, 8, 12, 20, 40, 1.0e9]
+
+checkpoint_dir: /kaggle/working/checkpoints/phase3

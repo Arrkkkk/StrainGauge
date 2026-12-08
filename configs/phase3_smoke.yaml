@@ -1,0 +1,54 @@
+# Phase 3 smoke run: stage A on CPU in minutes (BLUEPRINT.md sections 9 and 10).
+# Same pipeline as configs/phase3_kaggle.yaml with a small network, few steps and a
+# subset of the bank. Not a calibrated model.
+
+simulator_config: configs/phase2.yaml    # priors, waveform and segment conventions
+bank:
+  dir: data/bank_svd
+  basis: data/svd/basis.npz
+  rank: 100                              # bank coefficients used (manifest default)
+reference_psd: data/reference_psd/GW190521_074359.npz   # section 8.4: fixed O3a PSDs
+detectors: [H1, L1]
+t_trigger: 1242459857.4                  # GPS; reference time for the antenna patterns
+
+splits:                                  # half-open bank index ranges
+  train: [[0, 20000]]
+  validation: [[480000, 481000]]
+  svd_test: [55000, 65000]               # SVD held-out set: never used here
+
+model:
+  # Stage A: (chirp_mass, mass_ratio, chi_eff, luminosity_distance, cos_inclination)
+  embedding: {rank: 200, width: 128, blocks: 3, out_features: 32}
+  flow: {transforms: 4, bins: 8, hidden: [128, 128]}
+
+init:
+  seed: 20261210
+  n_standardisation: 100000              # prior draws for the logit mean / std
+  spline_bound: 5.0                      # zuko NSF spline domain [-5, 5]
+  n_basis: 20000                         # training rows for the embedding SVD
+  basis_batch: 2500
+
+training:
+  device: cpu
+  cpu_threads: 8
+  batch_size: 128
+  steps: 300
+  steps_per_epoch: 50                    # on-the-fly data: an epoch is a step count
+  val_every: 50
+  val_size: 512
+  val_batch: 256
+  log_every: 10
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  warmup_fraction: 0.05
+  min_lr_fraction: 0.0
+  grad_clip: 1.0
+  amp: false                             # float32 baseline
+  seed: 20261211
+  val_seed: 20261212
+  checkpoint_minutes: 20
+  session_hours: 9
+  session_margin_minutes: 10
+  snr_bins: [0, 8, 12, 20, 40, 1.0e9]    # optimal network SNR (with c)
+
+checkpoint_dir: checkpoints/phase3_smoke
