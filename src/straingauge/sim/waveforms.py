@@ -502,10 +502,6 @@ def main(argv: list[str] | None = None) -> None:
     )
 
 
-if __name__ == "__main__":
-    main()
-
-
 # --------------------------------------------------------------------------- SVD
 
 
@@ -642,3 +638,7 @@ def select_rank(
         if np.median(mm) < median_target and np.percentile(mm, 99) < p99_target:
             return int(r)
     return None
+
+
+if __name__ == "__main__":
+    main()
