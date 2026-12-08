@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "straingauge"
+version = "0.1.0"
+description = "Robustness of amortized gravitational-wave parameter estimation to non-Gaussian detector noise"
+readme = "README.md"
+authors = [{ name = "Rajit Agrawal" }]
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "gwpy==4.1.0",
+    "gwosc==0.8.3",
+    "pycbc==2.12.1",
+    "lalsuite==8.0.2",
+    "matplotlib==3.11.2",
+    "h5py==3.16.0",
+    "pyyaml==6.0.4",
+]
+
+[project.optional-dependencies]
+ml = ["torch==2.15.0", "zuko==1.6.0"]
+pe = ["bilby==2.8.3", "pesummary==1.8.1"]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: test downloads data from GWOSC"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
