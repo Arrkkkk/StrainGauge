@@ -150,6 +150,7 @@ Matched-filter network SNRs are reported both with the window power correction (
 ### 8.3 Extrinsic projection
 - Inclination factors for the (2,2) mode applied to h₊ and h×; phase and inclination sign conventions **must be verified against full PyCBC generation with nonzero ι and φ_c in tests**.
 - Antenna patterns F₊, F× and delays Δt_det from `pycbc.detector.Detector`, vectorised in torch. Precompute detector tensors once.
+- GMST: LAL `GreenwichMeanSiderealTime` evaluated once at a reference time and advanced at the sidereal rate (2π / 86,164.0905 s). This neglects UT1 − UTC and differs from PyCBC's default GMST by 1.844 × 10⁻⁵ rad (≈ 3.8 arcsec, 0.253 s of sidereal time) at GW150914, changing antenna patterns by ≤ 2.9 × 10⁻⁵ and delays by ≤ 3.4 × 10⁻⁷ s. This is a known, negligible difference; the formulas themselves agree with PyCBC to 7 × 10⁻¹² when both use the same GMST.
 - Time shift: h(f) · exp(−2πi f (Δt_c + Δt_det)).
 - Distance scaling: h ∝ 1/d_L.
 
@@ -261,14 +262,14 @@ Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test
 | SVD held-out, O3a L1 | median 1.6e-6, p99 9.0e-5, max 1.7e-2 |
 | SVD held-out, O1-like H1 / L1 (GW150914 off-source) | median 1.8e-6 / 8.6e-7, p99 1.0e-4 / 5.1e-5, max 1.9e-2 / 1.1e-2 |
 | Antenna patterns, delays vs PyCBC (200 draws, same GMST) | max error F₊ 6.9e-12, F× 6.9e-12, Δt 8.9e-14 s |
-| GMST definition | LAL GMST is 1.844e-5 rad (0.253 s) behind PyCBC's default at GW150914; effect max ΔF 2.9e-5, Δt 3.4e-7 s |
+| GMST definition (decision: keep LAL) | LAL GMST is 1.844e-5 rad (≈ 3.8 arcsec, 0.253 s) behind PyCBC's default at GW150914; effect max ΔF 2.9e-5, Δt 3.4e-7 s; known, negligible (§8.3) |
 | Projection vs PyCBC FD route (50 draws × 2 detectors) | worst mismatch 4.4e-16 |
 | Projection vs PyCBC TD route (get_td_waveform → project_wave) | mismatch (time-maximised) 2.0e-9 (H1), 3.3e-9 (L1) |
 | SNR vs distance | ratio exact to 1e-13 |
 | Simulated noise through the pipeline (16 × 4 s) | variance 0.9997, line bins 0, tail ratio 0.95, AD 0.39 |
 | End-to-end with Phase 1 search | arrival times recovered within 0.12 samples; H1−L1 delay 7.079 ms injected, 7.080 ms recovered |
 
-Open: full 500,000-waveform bank and its publication; choice of GMST definition.
+Open: full 500,000-waveform bank and its publication.
 
 ## 15. Risks and Mitigations
 
