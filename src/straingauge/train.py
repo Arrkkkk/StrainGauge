@@ -389,9 +389,16 @@ class Trainer:
 # --------------------------------------------------------------------------- build
 
 
-def build(cfg: Mapping[str, Any], device: torch.device) -> tuple[Trainer, bool]:
-    """Load the bank and PSDs, build simulators, model and trainer, and resume from
-    ``checkpoint_dir/last.pt`` when it exists. Returns ``(trainer, resumed)``."""
+def build_simulators(
+    cfg: Mapping[str, Any], device: torch.device
+) -> tuple[StageASimulator, StageASimulator]:
+    """Train and validation simulators from the config's bank, PSDs and splits."""
+    return _load_inputs(cfg, device)[:2]
+
+
+def _load_inputs(
+    cfg: Mapping[str, Any], device: torch.device
+) -> tuple[StageASimulator, StageASimulator, dict[str, str], Any, int]:
     from .data import load_config, tukey_power_correction
     from .sim.projection import DetectorNetwork
     from .sim.waveforms import (
@@ -446,6 +453,15 @@ def build(cfg: Mapping[str, Any], device: torch.device) -> tuple[Trainer, bool]:
         )
 
     sim_train, sim_val = simulator(cfg["splits"]["train"]), simulator(cfg["splits"]["validation"])
+    return sim_train, sim_val, meta, sim_cfg, len(band)
+
+
+def build(cfg: Mapping[str, Any], device: torch.device) -> tuple[Trainer, bool]:
+    """Load the bank and PSDs, build simulators, model and trainer, and resume from
+    ``checkpoint_dir/last.pt`` when it exists. Returns ``(trainer, resumed)``."""
+    sim_train, sim_val, meta, sim_cfg, n_freq = _load_inputs(cfg, device)
+    dets = tuple(cfg["detectors"])
+    rank = int(cfg["bank"]["rank"])
     log.info(
         "bank rows: train %d, validation %d (rank %d); SVD test range %s unused",
         sim_train.n_rows,
@@ -455,9 +471,7 @@ def build(cfg: Mapping[str, Any], device: torch.device) -> tuple[Trainer, bool]:
     )
     torch.manual_seed(int(cfg["training"]["seed"]))
     m = cfg["model"]
-    model = PosteriorModel(
-        parameter_bounds(sim_cfg), len(dets), len(band), m["embedding"], m["flow"]
-    )
+    model = PosteriorModel(parameter_bounds(sim_cfg), len(dets), n_freq, m["embedding"], m["flow"])
     model.to(device)
     log.info(
         "parameters: embedding projection %d, embedding MLP %d, flow %d, total %d",
