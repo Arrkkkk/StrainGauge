@@ -644,3 +644,39 @@ def test_disk_estimate():
     # 500,000 waveforms at rank 100 + 4 workers x one raw complex64 shard of 10,000.
     need = estimate_disk(500_000, 10_000, 1969, 100, 4)
     assert need == 500_000 * 840 + 4 * 10_000 * 1969 * 8
+
+
+def test_compressed_bank_cli(small_compressed, tmp_path):
+    """Run the real command line (python -m) in a subprocess for a tiny bank."""
+    import subprocess
+    import sys
+
+    import yaml
+
+    small, tmp = small_compressed
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(yaml.safe_dump(small))
+    out = tmp_path / "cli"
+    r = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "straingauge.sim.waveforms",
+            "--config",
+            str(cfg_path),
+            "--n",
+            "25",
+            "--out",
+            str(out),
+            "--workers",
+            "1",
+            "--compress",
+            str(tmp / "basis.npz"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r.returncode == 0, r.stderr[-2000:]
+    man = json.loads((out / "manifest.json").read_text())
+    assert man["n"] == 25 and man["format"] == "svd" and len(man["shards"]) == 2
