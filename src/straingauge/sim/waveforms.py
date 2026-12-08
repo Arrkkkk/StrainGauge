@@ -12,7 +12,21 @@ frequency domain as ``h(f) exp(-2 pi i f t0)``.
 
 from __future__ import annotations
 
+import argparse
+import hashlib
+import json
+import logging
+import multiprocessing as mp
+import os
+import platform
+import time
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 
 def fd_waveform(
@@ -126,3 +140,197 @@ def duration_from(
     )
     t_start = float(np.interp(f_start, f, group_delay(f, hp)))
     return envelope_peak_time(hp, delta_f) - t_start
+
+
+# --------------------------------------------------------------------------- bank
+
+
+def band_frequencies(f_min: float, f_max: float, delta_f: float) -> np.ndarray:
+    """Band grid ``f_min, f_min + df, ..., f_max`` (1,969 bins for 20-512 Hz at 0.25 Hz)."""
+    n = int(round((f_max - f_min) / delta_f)) + 1
+    return f_min + delta_f * np.arange(n)
+
+
+def band_waveform(theta: np.ndarray, wcfg: Mapping[str, Any], band: np.ndarray) -> np.ndarray:
+    """Bank row for intrinsic ``theta = (Mc, q, chi1z, chi2z)``: ``h_+`` at iota = 0, phi = 0.
+
+    For aligned-spin (2,2)-only waveforms at zero inclination ``h_x = -i h_+`` exactly,
+    so this single complex series carries the full intrinsic dependence. It is the
+    plus polarisation at ``wcfg["reference_distance"]`` Mpc, restricted to ``band``,
+    with coalescence at t = 0 (see the module docstring).
+    """
+    f, hp, _ = fd_waveform(
+        *map(float, theta),
+        delta_f=wcfg["delta_f"],
+        f_lower=wcfg["f_lower"],
+        distance=wcfg["reference_distance"],
+        approximant=wcfg["approximant"],
+    )
+    k0 = int(round(band[0] / wcfg["delta_f"]))
+    out = np.zeros(len(band), dtype=complex)
+    seg = hp[k0 : k0 + len(band)]
+    out[: len(seg)] = seg
+    return out
+
+
+def _shard_params(cfg: Mapping[str, Any], index: int, size: int) -> np.ndarray:
+    from .priors import INTRINSIC_KEYS, priors_from_config
+
+    intrinsic, _ = priors_from_config(cfg)
+    rng = np.random.default_rng([int(cfg["bank"]["seed"]), index])
+    draw = intrinsic.sample(size, rng)
+    return np.stack([draw[k] for k in INTRINSIC_KEYS], axis=1)
+
+
+def _write_shard(job: tuple[dict, int, int, str]) -> str:
+    """Generate and atomically write one shard (worker entry point)."""
+    import h5py
+
+    from .priors import INTRINSIC_KEYS
+
+    cfg, index, size, out_dir = job
+    path = Path(out_dir) / f"shard_{index:05d}.h5"
+    if path.exists():
+        return path.name
+    seg, wcfg = cfg["segment"], cfg["waveform"]
+    band = band_frequencies(seg["f_min"], seg["f_max"], wcfg["delta_f"])
+    params = _shard_params(cfg, index, size)
+    h = np.stack([band_waveform(p, wcfg, band) for p in params]).astype(np.complex64)
+    tmp = path.with_suffix(".tmp")
+    with h5py.File(tmp, "w") as f:
+        f.create_dataset("params", data=params)
+        f.create_dataset("h", data=h)
+        f.attrs["param_names"] = list(INTRINSIC_KEYS)
+        f.attrs["shard_index"] = index
+    tmp.rename(path)
+    return path.name
+
+
+def config_hash(cfg: Mapping[str, Any]) -> str:
+    """SHA-256 of the prior, waveform and segment blocks (canonical JSON)."""
+    blob = json.dumps(
+        {k: cfg[k] for k in ("priors", "waveform", "segment")}, sort_keys=True
+    ).encode()
+    return hashlib.sha256(blob).hexdigest()
+
+
+def package_versions() -> dict[str, str]:
+    from importlib.metadata import PackageNotFoundError, version
+
+    out = {"python": platform.python_version()}
+    for pkg in ("straingauge", "numpy", "scipy", "h5py", "pycbc", "lalsuite"):
+        try:
+            out[pkg] = version(pkg)
+        except PackageNotFoundError:
+            out[pkg] = "missing"
+    return out
+
+
+def generate_bank(
+    cfg: Mapping[str, Any],
+    *,
+    n: int | None = None,
+    out_dir: str | Path | None = None,
+    workers: int | None = None,
+) -> Path:
+    """Generate (or resume) the waveform bank as HDF5 shards plus ``manifest.json``.
+
+    Shard ``i`` draws its parameters from ``default_rng([seed, i])``, so any subset of
+    shards can be regenerated independently and the result does not depend on the
+    number of workers. Existing shards are skipped (resumable); shards are written to
+    a temporary name and renamed when complete.
+
+    Parameters
+    ----------
+    cfg : mapping
+        Phase 2 config (``priors``, ``segment``, ``waveform``, ``bank`` blocks).
+    n : int, optional
+        Number of waveforms; default ``cfg["bank"]["n"]``.
+    out_dir : path, optional
+        Output directory; default ``cfg["bank"]["out_dir"]``.
+    workers : int, optional
+        Processes; default ``cfg["bank"]["workers"]`` (0 = all CPUs).
+
+    Returns
+    -------
+    Path
+        The manifest path.
+    """
+    bcfg = cfg["bank"]
+    n = int(n or bcfg["n"])
+    out = Path(out_dir or bcfg["out_dir"])
+    out.mkdir(parents=True, exist_ok=True)
+    size = int(bcfg["shard_size"])
+    sizes = [min(size, n - i * size) for i in range(-(-n // size))]
+    jobs = [(dict(cfg), i, s, str(out)) for i, s in enumerate(sizes)]
+    workers = int(workers if workers is not None else bcfg["workers"]) or os.cpu_count() or 1
+    t0 = time.perf_counter()
+    if workers == 1:
+        names = [_write_shard(j) for j in jobs]
+    else:
+        with mp.get_context("spawn").Pool(workers) as pool:
+            names = list(pool.imap(_write_shard, jobs))
+    elapsed = time.perf_counter() - t0
+    seg, wcfg = cfg["segment"], cfg["waveform"]
+    manifest = {
+        "n": n,
+        "shard_size": size,
+        "shards": names,
+        "seed": int(bcfg["seed"]),
+        "shard_seed_rule": "numpy.random.default_rng([seed, shard_index])",
+        "param_names": ["chirp_mass", "mass_ratio", "chi1z", "chi2z"],
+        "waveform": dict(wcfg),
+        "frequency_grid": {
+            "f_min": seg["f_min"],
+            "f_max": seg["f_max"],
+            "delta_f": wcfg["delta_f"],
+            "n_bins": len(band_frequencies(seg["f_min"], seg["f_max"], wcfg["delta_f"])),
+        },
+        "content": "h_plus at inclination 0, phase 0, reference distance; h_cross = -i h_plus",
+        "merger_time": "coalescence at t = 0 (PyCBC frequency-domain convention)",
+        "config_sha256": config_hash(cfg),
+        "versions": package_versions(),
+        "generation_seconds": round(elapsed, 1),
+        "workers": workers,
+    }
+    path = out / "manifest.json"
+    path.write_text(json.dumps(manifest, indent=2))
+    logger.info(
+        "Bank of %d waveforms in %d shards written to %s (%.1f s)", n, len(names), out, elapsed
+    )
+    return path
+
+
+def load_bank(out_dir: str | Path, *, limit: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Read ``(params [n, 4], h [n, n_bins] complex64)`` from a bank directory."""
+    import h5py
+
+    out = Path(out_dir)
+    manifest = json.loads((out / "manifest.json").read_text())
+    params, hs, total = [], [], 0
+    for name in manifest["shards"]:
+        with h5py.File(out / name, "r") as f:
+            params.append(f["params"][:])
+            hs.append(f["h"][:])
+        total += len(params[-1])
+        if limit is not None and total >= limit:
+            break
+    p, h = np.concatenate(params), np.concatenate(hs)
+    return (p, h) if limit is None else (p[:limit], h[:limit])
+
+
+def main(argv: list[str] | None = None) -> None:
+    from straingauge.data import load_config
+
+    ap = argparse.ArgumentParser(description="Generate the IMRPhenomD waveform bank.")
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--n", type=int, help="number of waveforms (default from config)")
+    ap.add_argument("--out", help="output directory (default from config)")
+    ap.add_argument("--workers", type=int, help="processes (0 = all CPUs)")
+    args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO)
+    generate_bank(load_config(args.config), n=args.n, out_dir=args.out, workers=args.workers)
+
+
+if __name__ == "__main__":
+    main()
