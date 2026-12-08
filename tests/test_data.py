@@ -362,3 +362,18 @@ def test_gw150914_recovered(cfg, event_data):
     # Catalogue GPS is geocentric and rounded to 0.1 s: +/- 50 ms.
     for det_t in res["peak_time"].values():
         assert abs(det_t - cfg["event"]["gps"]) <= 0.050
+
+
+def test_fetch_strain_crops_covering_cache(tmp_path):
+    """A cached file spanning the request is cropped instead of downloading."""
+    from gwpy.timeseries import TimeSeries
+
+    from straingauge.data import fetch_strain
+
+    x = np.arange(64 * 16, dtype=float)
+    ts = TimeSeries(x, t0=1000.0, sample_rate=16)
+    ts.write(tmp_path / "H1_1000.000_1064.000_16.hdf5", format="hdf5")
+    out = fetch_strain("H1", 1010.5, 1020.5, sample_rate=16, cache_dir=tmp_path)
+    assert len(out) == 160
+    assert out.t0.value == 1010.5
+    assert out.value[0] == x[int(10.5 * 16)]

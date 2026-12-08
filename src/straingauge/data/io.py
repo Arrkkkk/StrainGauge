@@ -76,6 +76,22 @@ def _cache_path(cache_dir: Path, detector: str, start: float, end: float, rate: 
     return cache_dir / f"{detector}_{start:.3f}_{end:.3f}_{rate}.hdf5"
 
 
+def _find_covering(
+    cache_dir: Path, detector: str, start: float, end: float, rate: int
+) -> Path | None:
+    """A cached file whose span contains ``[start, end]``, if any."""
+    if not cache_dir.is_dir():
+        return None
+    for path in sorted(cache_dir.glob(f"{detector}_*_{rate}.hdf5")):
+        try:
+            _, s, e, _ = path.stem.split("_")
+            if float(s) <= start and float(e) >= end:
+                return path
+        except ValueError:
+            continue
+    return None
+
+
 def fetch_strain(
     detector: str,
     gps_start: float,
@@ -107,6 +123,10 @@ def fetch_strain(
     if path.exists():
         logger.info("Loading cached strain %s", path)
         return TimeSeries.read(path, format="hdf5")
+    covering = _find_covering(cache_dir, detector, gps_start, gps_end, sample_rate)
+    if covering is not None:
+        logger.info("Cropping cached strain %s", covering)
+        return TimeSeries.read(covering, format="hdf5").crop(gps_start, gps_end)
     logger.info("Downloading %s strain %.3f-%.3f", detector, gps_start, gps_end)
     ts = TimeSeries.fetch_open_data(detector, gps_start, gps_end, sample_rate=sample_rate)
     cache_dir.mkdir(parents=True, exist_ok=True)
