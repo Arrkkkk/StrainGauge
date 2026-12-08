@@ -225,7 +225,18 @@ def search_event(
         ``snr`` (detector -> complex SNR series for the best template),
         ``network_series`` (shape (N,)), ``peak_time`` (detector -> GPS s),
         ``peak_snr`` (detector -> |SNR| at its peak time), ``bank_network_snr``
-        (peak network SNR per template).
+        (peak network SNR per template), ``network_snr_uncorrected`` and
+        ``peak_snr_uncorrected``.
+
+    Notes
+    -----
+    All SNRs except the ``*_uncorrected`` entries use the PSD in ``whitened[d]["psd"]``,
+    i.e. the Welch PSD multiplied by the Tukey power correction ``c = mean(w**2)``. That
+    is the correct normalisation for whitened noise, but the signal sits in the flat
+    part of the window, so it raises signal SNRs by ``1 / sqrt(c)`` (about 3% for
+    alpha = 0.1). The ``*_uncorrected`` entries use ``whitened[d]["psd_raw"]`` instead;
+    since data, template and template norm each scale as ``c**-0.5``, they equal the
+    corrected values times ``sqrt(c)`` exactly.
     """
     dets = list(whitened)
     if len(dets) != 2:
@@ -269,5 +280,10 @@ def search_event(
     best["peak_time"] = {d: float(times[best["peak_index"][d]]) for d in dets}
     best["peak_snr"] = {d: float(np.abs(best["snr"][d][best["peak_index"][d]])) for d in dets}
     best["bank_network_snr"] = bank_net
+    corr = {d: float(np.median(whitened[d]["psd"] / whitened[d]["psd_raw"])) for d in dets}
+    best["peak_snr_uncorrected"] = {d: best["peak_snr"][d] * np.sqrt(corr[d]) for d in dets}
+    best["network_snr_uncorrected"] = float(
+        np.sqrt(sum(v**2 for v in best["peak_snr_uncorrected"].values()))
+    )
     logger.info("Peak network SNR %.2f (template %d)", best["network_snr"], best["template_index"])
     return best
