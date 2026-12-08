@@ -392,7 +392,8 @@ def generate_bank(
             basis_path=str(compress),
             basis_sha256=file_sha256(compress),
             rank_stored=store_rank,
-            default_rank=int(basis.rank),
+            default_rank=int(cfg["bank"]["default_rank"]),
+            min_rank_meeting_targets=int(basis.rank),
             svd_index_ranges={
                 "train": [0, n_tr],
                 "validation": [n_tr, n_tr + n_va],
@@ -450,7 +451,7 @@ def load_compressed_bank(
     basis : SVDBasis
         The basis whose SHA-256 is in the manifest (checked by the caller).
     rank : int, optional
-        Coefficients used, ``<= rank_stored``; default ``basis.rank``.
+        Coefficients used, ``<= rank_stored``; default the manifest's ``default_rank``.
     indices : slice, optional
         Global waveform indices to return; default all.
 
@@ -464,7 +465,7 @@ def load_compressed_bank(
 
     out = Path(out_dir)
     man = json.loads((out / "manifest.json").read_text())
-    r = int(rank or basis.rank)
+    r = int(rank or man.get("default_rank", basis.rank))
     if r > man["rank_stored"]:
         raise ValueError(f"rank {r} > rank_stored {man['rank_stored']}")
     sel = indices or slice(0, man["n"])

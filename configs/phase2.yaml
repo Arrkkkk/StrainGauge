@@ -31,6 +31,7 @@ bank:
   seed: 20261209
   out_dir: data/bank          # raw bank (only used for the SVD fit)
   compressed_out_dir: data/bank_svd
+  default_rank: 100           # rank used when loading the compressed bank
   workers: 0                  # 0 = os.cpu_count()
 
 svd:
