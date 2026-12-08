@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Robustness of amortized gravitational-wave parameter estimation to non-Gaussian detector noise"
 readme = "README.md"
 authors = [{ name = "Rajit Agrawal" }]
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "numpy==2.5.5",
     "scipy==1.18.1",
