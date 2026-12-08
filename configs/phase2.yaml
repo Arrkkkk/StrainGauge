@@ -29,7 +29,8 @@ bank:
   n: 500000
   shard_size: 10000
   seed: 20261209
-  out_dir: data/bank
+  out_dir: data/bank          # raw bank (only used for the SVD fit)
+  compressed_out_dir: data/bank_svd
   workers: 0                  # 0 = os.cpu_count()
 
 svd:
@@ -39,6 +40,7 @@ svd:
   min_rank: 10
   max_rank: 400
   rank_step: 5
+  store_rank: 100             # coefficients kept in the compressed bank
   # Rank: smallest meeting both targets on the validation split under EVERY stage-A
   # reference PSD (H1 and L1). The basis is whitened with the first detector's PSD.
   median_mismatch: 1.0e-4     # section 8.2 targets

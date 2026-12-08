@@ -19,6 +19,7 @@ import logging
 import multiprocessing as mp
 import os
 import platform
+import shutil
 import time
 from collections.abc import Mapping
 from pathlib import Path
@@ -206,6 +207,63 @@ def _write_shard(job: tuple[dict, int, int, str]) -> str:
     return path.name
 
 
+def _write_compressed_shard(job: tuple[dict, int, int, str, str, int]) -> str:
+    """Generate one shard raw into a temporary file, compress it with the saved basis,
+    write coefficients up to ``store_rank`` (complex64), norms and params, then delete
+    the temporary raw file (worker entry point; resumable)."""
+    import h5py
+
+    from .priors import INTRINSIC_KEYS
+
+    cfg, index, size, out_dir, basis_path, store_rank = job
+    out = Path(out_dir)
+    path = out / f"shard_{index:05d}.h5"
+    if path.exists():
+        return path.name
+    raw_tmp = out / f"shard_{index:05d}.raw.tmp"
+    seg, wcfg = cfg["segment"], cfg["waveform"]
+    band = band_frequencies(seg["f_min"], seg["f_max"], wcfg["delta_f"])
+    params = _shard_params(cfg, index, size)
+    with h5py.File(raw_tmp, "w") as f:
+        f.create_dataset(
+            "h", data=np.stack([band_waveform(p, wcfg, band) for p in params]).astype(np.complex64)
+        )
+    with h5py.File(raw_tmp, "r") as f:
+        raw = f["h"][:]
+    basis = SVDBasis.load(basis_path)
+    coeffs, norms = basis.compress(raw, rank=store_rank)
+    tmp = path.with_suffix(".tmp")
+    with h5py.File(tmp, "w") as f:
+        f.create_dataset("params", data=params)
+        f.create_dataset("coeffs", data=coeffs.astype(np.complex64))
+        f.create_dataset("norms", data=norms)
+        f.attrs["param_names"] = list(INTRINSIC_KEYS)
+        f.attrs["shard_index"] = index
+        f.attrs["rank_stored"] = store_rank
+    tmp.rename(path)
+    raw_tmp.unlink()
+    return path.name
+
+
+def compressed_bytes_per_waveform(store_rank: int) -> int:
+    """complex64 coefficients + float64 norm + 4 float64 parameters."""
+    return 8 * store_rank + 8 + 4 * 8
+
+
+def estimate_disk(
+    n_remaining: int, shard_size: int, n_bins: int, store_rank: int, workers: int
+) -> int:
+    """Bytes needed: final compressed shards plus one raw complex64 temporary shard
+    per concurrent worker."""
+    final = n_remaining * compressed_bytes_per_waveform(store_rank)
+    raw_peak = min(workers, -(-n_remaining // shard_size)) * shard_size * n_bins * 8
+    return final + raw_peak
+
+
+def file_sha256(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def config_hash(cfg: Mapping[str, Any]) -> str:
     """SHA-256 of the prior, waveform and segment blocks (canonical JSON)."""
     blob = json.dumps(
@@ -232,6 +290,8 @@ def generate_bank(
     n: int | None = None,
     out_dir: str | Path | None = None,
     workers: int | None = None,
+    compress: str | Path | None = None,
+    store_rank: int | None = None,
 ) -> Path:
     """Generate (or resume) the waveform bank as HDF5 shards plus ``manifest.json``.
 
@@ -250,28 +310,57 @@ def generate_bank(
         Output directory; default ``cfg["bank"]["out_dir"]``.
     workers : int, optional
         Processes; default ``cfg["bank"]["workers"]`` (0 = all CPUs).
+    compress : path, optional
+        Saved :class:`SVDBasis`. If given, each shard is generated raw into a temporary
+        file, compressed, and only coefficients (up to ``store_rank``, complex64),
+        whitened norms and parameters are kept. Default output directory is
+        ``cfg["bank"]["compressed_out_dir"]``. Refuses to start unless at least twice
+        the estimated disk need (:func:`estimate_disk`) is free.
+    store_rank : int, optional
+        Coefficients kept per waveform; default ``cfg["svd"]["store_rank"]``.
 
     Returns
     -------
     Path
         The manifest path.
     """
-    bcfg = cfg["bank"]
+    bcfg, seg, wcfg = cfg["bank"], cfg["segment"], cfg["waveform"]
     n = int(n or bcfg["n"])
-    out = Path(out_dir or bcfg["out_dir"])
+    default_out = bcfg["compressed_out_dir"] if compress else bcfg["out_dir"]
+    out = Path(out_dir or default_out)
     out.mkdir(parents=True, exist_ok=True)
     size = int(bcfg["shard_size"])
     sizes = [min(size, n - i * size) for i in range(-(-n // size))]
-    jobs = [(dict(cfg), i, s, str(out)) for i, s in enumerate(sizes)]
     workers = int(workers if workers is not None else bcfg["workers"]) or os.cpu_count() or 1
+    n_bins = len(band_frequencies(seg["f_min"], seg["f_max"], wcfg["delta_f"]))
+    if compress:
+        store_rank = int(store_rank or cfg["svd"]["store_rank"])
+        basis = SVDBasis.load(compress)
+        if len(basis.vh) < store_rank:
+            raise ValueError(f"basis holds {len(basis.vh)} vectors < store_rank {store_rank}")
+        for p in out.glob("shard_*.raw.tmp"):  # leftovers of an interrupted run (ours)
+            p.unlink()
+        todo = [s for i, s in enumerate(sizes) if not (out / f"shard_{i:05d}.h5").exists()]
+        need = estimate_disk(sum(todo), size, n_bins, store_rank, workers)
+        free = shutil.disk_usage(out).free
+        logger.info("Disk: need %.2f GB (estimate), free %.2f GB", need / 1e9, free / 1e9)
+        if free < 2 * need:
+            raise RuntimeError(
+                f"Need 2 x {need / 1e9:.2f} GB free for the compressed bank, have "
+                f"{free / 1e9:.2f} GB. Free space or reduce --workers."
+            )
+        jobs = [(dict(cfg), i, s, str(out), str(compress), store_rank) for i, s in enumerate(sizes)]
+        worker_fn = _write_compressed_shard
+    else:
+        jobs = [(dict(cfg), i, s, str(out)) for i, s in enumerate(sizes)]
+        worker_fn = _write_shard
     t0 = time.perf_counter()
     if workers == 1:
-        names = [_write_shard(j) for j in jobs]
+        names = [worker_fn(j) for j in jobs]
     else:
         with mp.get_context("spawn").Pool(workers) as pool:
-            names = list(pool.imap(_write_shard, jobs))
+            names = list(pool.imap(worker_fn, jobs))
     elapsed = time.perf_counter() - t0
-    seg, wcfg = cfg["segment"], cfg["waveform"]
     manifest = {
         "n": n,
         "shard_size": size,
@@ -293,6 +382,23 @@ def generate_bank(
         "generation_seconds": round(elapsed, 1),
         "workers": workers,
     }
+    if compress:
+        sv = cfg["svd"]
+        n_tr, n_va, n_te = sv["n_train"], sv["n_validation"], sv["n_test"]
+        manifest.update(
+            format="svd",
+            content="SVD coefficients (complex64) of whitened unit-norm h_plus at iota = 0, "
+            "phase 0, reference distance, plus whitened norms; see SVDBasis",
+            basis_path=str(compress),
+            basis_sha256=file_sha256(compress),
+            rank_stored=store_rank,
+            default_rank=int(basis.rank),
+            svd_index_ranges={
+                "train": [0, n_tr],
+                "validation": [n_tr, n_tr + n_va],
+                "test": [n_tr + n_va, n_tr + n_va + n_te],
+            },
+        )
     path = out / "manifest.json"
     path.write_text(json.dumps(manifest, indent=2))
     logger.info(
@@ -328,6 +434,52 @@ def load_bank(out_dir: str | Path, *, limit: int | None = None) -> tuple[np.ndar
     return (p, h) if limit is None else (p[:limit], h[:limit])
 
 
+def load_compressed_bank(
+    out_dir: str | Path,
+    basis: SVDBasis,
+    *,
+    rank: int | None = None,
+    indices: slice | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Read a compressed bank and decompress on demand at ``rank``.
+
+    Parameters
+    ----------
+    out_dir : path
+        Directory with ``manifest.json`` and compressed shards.
+    basis : SVDBasis
+        The basis whose SHA-256 is in the manifest (checked by the caller).
+    rank : int, optional
+        Coefficients used, ``<= rank_stored``; default ``basis.rank``.
+    indices : slice, optional
+        Global waveform indices to return; default all.
+
+    Returns
+    -------
+    params : ndarray, shape (m, 4)
+    h : ndarray of complex128, shape (m, n_bins)
+        Reconstructed waveforms (1/Hz), amplitude restored from the stored norms.
+    """
+    import h5py
+
+    out = Path(out_dir)
+    man = json.loads((out / "manifest.json").read_text())
+    r = int(rank or basis.rank)
+    if r > man["rank_stored"]:
+        raise ValueError(f"rank {r} > rank_stored {man['rank_stored']}")
+    sel = indices or slice(0, man["n"])
+    start, stop = sel.start or 0, sel.stop if sel.stop is not None else man["n"]
+    size = man["shard_size"]
+    params, hs = [], []
+    for k in range(start // size, -(-stop // size)):
+        lo, hi = max(start - k * size, 0), min(stop - k * size, size)
+        with h5py.File(out / man["shards"][k], "r") as f:
+            params.append(f["params"][lo:hi])
+            c = f["coeffs"][lo:hi, :r].astype(complex)
+            hs.append(basis.decompress(c, f["norms"][lo:hi]))
+    return np.concatenate(params), np.concatenate(hs)
+
+
 def main(argv: list[str] | None = None) -> None:
     from straingauge.data import load_config
 
@@ -336,9 +488,18 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--n", type=int, help="number of waveforms (default from config)")
     ap.add_argument("--out", help="output directory (default from config)")
     ap.add_argument("--workers", type=int, help="processes (0 = all CPUs)")
+    ap.add_argument("--compress", help="saved SVD basis (.npz): write a compressed bank")
+    ap.add_argument("--store-rank", type=int, help="coefficients kept (default from config)")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO)
-    generate_bank(load_config(args.config), n=args.n, out_dir=args.out, workers=args.workers)
+    generate_bank(
+        load_config(args.config),
+        n=args.n,
+        out_dir=args.out,
+        workers=args.workers,
+        compress=args.compress,
+        store_rank=args.store_rank,
+    )
 
 
 if __name__ == "__main__":
@@ -454,12 +615,15 @@ class SVDBasis:
         h = h.astype(complex)
         return np.stack([mismatch(h, self.decompress(c[:, :r], norms), weights)[0] for r in ranks])
 
-    def save(self, path: str | Path, **meta: Any) -> None:
+    def save(self, path: str | Path, store_rank: int | None = None, **meta: Any) -> None:
+        """Save the first ``store_rank`` (default ``rank``) vectors; ``rank`` is the
+        default rank used by :meth:`compress` after loading."""
+        k = int(store_rank or self.rank)
         np.savez(
             path,
-            vh=self.vh[: self.rank],
+            vh=self.vh[:k],
             weights=self.weights,
-            singular_values=self.singular_values[: self.rank],
+            singular_values=self.singular_values[:k],
             rank=self.rank,
             meta=json.dumps(meta),
         )
