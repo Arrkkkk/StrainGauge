@@ -104,3 +104,46 @@ def normality_statistics(d_w: np.ndarray) -> dict[str, float]:
         "ad_crit_5": AD_CRIT_5,
         "ad_pvalue": pvalue,
     }
+
+
+GAUSSIAN_TAIL_3SIGMA = float(2 * stats.norm.sf(3.0))  # P(|x| > 3) = 0.0027
+
+
+def whitening_diagnostics(
+    segments_w: np.ndarray, freqs: np.ndarray, *, line_threshold: float = 3.0
+) -> dict[str, object]:
+    """Whitening validation statistics of BLUEPRINT.md section 6.1.
+
+    Parameters
+    ----------
+    segments_w : ndarray of complex, shape (n_segments, n_bins)
+        Whitened in-band noise from several independent segments.
+    freqs : ndarray, shape (n_bins,)
+        Frequencies of the bins, Hz.
+    line_threshold : float
+        Per-bin variance above which a bin is listed in the line census.
+
+    Returns
+    -------
+    dict
+        Everything from :func:`normality_statistics`, plus ``bin_var`` (per-bin
+        variance per real/imag component, averaged over segments, shape (n_bins,)),
+        ``line_fraction`` (fraction of bins with ``bin_var > line_threshold``),
+        ``line_freqs`` (their frequencies, Hz), ``tail_fraction`` (fraction of
+        components with ``|x| > 3``) and ``tail_ratio`` (``tail_fraction`` divided by
+        the Gaussian value 0.0027).
+    """
+    segments_w = np.atleast_2d(segments_w)
+    bin_var = np.mean(np.abs(segments_w) ** 2, axis=0) / 2.0
+    lines = bin_var > line_threshold
+    x = whitened_components(segments_w)
+    tail = float(np.mean(np.abs(x) > 3.0))
+    out: dict[str, object] = dict(normality_statistics(segments_w))
+    out.update(
+        bin_var=bin_var,
+        line_fraction=float(np.mean(lines)),
+        line_freqs=np.asarray(freqs)[lines],
+        tail_fraction=tail,
+        tail_ratio=tail / GAUSSIAN_TAIL_3SIGMA,
+    )
+    return out

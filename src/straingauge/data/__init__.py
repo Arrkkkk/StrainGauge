@@ -18,6 +18,7 @@ from .whiten import (
     optimal_snr,
     whiten,
     whitened_components,
+    whitening_diagnostics,
 )
 
 __all__ = [
@@ -44,4 +45,5 @@ __all__ = [
     "whiten",
     "whiten_detector_segment",
     "whitened_components",
+    "whitening_diagnostics",
 ]
