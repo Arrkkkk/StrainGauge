@@ -47,7 +47,7 @@ training:
   seed: 20261211
   val_seed: 20261212
   checkpoint_minutes: 20
-  session_hours: 9                       # per-session limit; confirm in the Kaggle UI
+  session_hours: 8                       # per-session limit; confirm in the Kaggle UI
   session_margin_minutes: 15
   snr_bins: [0, 8, 12, 20, 40, 1.0e9]
 
