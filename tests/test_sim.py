@@ -681,3 +681,25 @@ def test_compressed_bank_cli(small_compressed, tmp_path):
     assert r.returncode == 0, r.stderr[-2000:]
     man = json.loads((out / "manifest.json").read_text())
     assert man["n"] == 25 and man["format"] == "svd" and len(man["shards"]) == 2
+
+
+def test_load_compressed_coefficients(small_compressed):
+    from straingauge.sim.waveforms import (
+        SVDBasis,
+        load_compressed_bank,
+        load_compressed_coefficients,
+    )
+
+    small, tmp = small_compressed
+    out = tmp / "cc"
+    generate_bank(small, n=50, out_dir=out, workers=1, compress=tmp / "basis.npz")
+    basis = SVDBasis.load(tmp / "basis.npz")
+    params, coeffs, norms = load_compressed_coefficients(out, [(5, 25), (40, 50)])
+    assert coeffs.dtype == np.complex64 and coeffs.shape == (30, 25)  # default rank 25
+    p_ref, h_ref = load_compressed_bank(out, basis, indices=slice(5, 25))
+    assert np.array_equal(params[:20], p_ref)
+    assert np.allclose(basis.decompress(coeffs[:20].astype(complex), norms[:20]), h_ref)
+    p2, _ = load_compressed_bank(out, basis, indices=slice(40, 50))
+    assert np.array_equal(params[20:], p2)
+    with pytest.raises(ValueError):
+        load_compressed_coefficients(out, [(45, 51)])

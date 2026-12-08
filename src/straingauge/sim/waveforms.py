@@ -21,7 +21,7 @@ import os
 import platform
 import shutil
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -504,6 +504,50 @@ def main(argv: list[str] | None = None) -> None:
 
 
 # --------------------------------------------------------------------------- SVD
+
+
+def load_compressed_coefficients(
+    out_dir: str | Path,
+    ranges: Sequence[tuple[int, int]],
+    *,
+    rank: int | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Read compressed-bank rows without decompressing them.
+
+    Parameters
+    ----------
+    out_dir : path
+        Directory with ``manifest.json`` and compressed shards.
+    ranges : sequence of (start, stop)
+        Half-open global index ranges, concatenated in the order given.
+    rank : int, optional
+        Coefficients kept, ``<= rank_stored``; default the manifest's ``default_rank``.
+
+    Returns
+    -------
+    params : ndarray, shape (m, 4)
+    coeffs : ndarray of complex64, shape (m, rank)
+    norms : ndarray of float64, shape (m,)
+    """
+    import h5py
+
+    out = Path(out_dir)
+    man = json.loads((out / "manifest.json").read_text())
+    r = int(rank or man["default_rank"])
+    if r > man["rank_stored"]:
+        raise ValueError(f"rank {r} > rank_stored {man['rank_stored']}")
+    size = man["shard_size"]
+    params, coeffs, norms = [], [], []
+    for start, stop in ranges:
+        if not 0 <= start < stop <= man["n"]:
+            raise ValueError(f"range ({start}, {stop}) outside the bank of {man['n']}")
+        for k in range(start // size, -(-stop // size)):
+            lo, hi = max(start - k * size, 0), min(stop - k * size, size)
+            with h5py.File(out / man["shards"][k], "r") as f:
+                params.append(f["params"][lo:hi])
+                coeffs.append(f["coeffs"][lo:hi, :r])
+                norms.append(f["norms"][lo:hi])
+    return np.concatenate(params), np.concatenate(coeffs), np.concatenate(norms)
 
 
 def whitening_weights(psd: np.ndarray, delta_f: float) -> np.ndarray:
