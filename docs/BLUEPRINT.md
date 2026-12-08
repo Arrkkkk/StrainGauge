@@ -277,7 +277,7 @@ Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test
 | Simulated noise through the pipeline (16 × 4 s) | variance 0.9997, line bins 0, tail ratio 0.95, AD 0.39 |
 | End-to-end with Phase 1 search | arrival times recovered within 0.12 samples; H1−L1 delay 7.079 ms injected, 7.080 ms recovered |
 
-Open: publication of the compressed bank as a Kaggle Dataset.
+Closed: compressed bank published as a Kaggle Dataset: https://www.kaggle.com/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/data
 
 ## 15. Risks and Mitigations
 

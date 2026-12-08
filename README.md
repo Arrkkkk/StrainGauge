@@ -27,6 +27,10 @@ make lint
 
 - [Gravitational-wave signal processing from scratch](https://www.kaggle.com/code/rajitagrawall/gravitational-wave-signal-processing-from-scratch) (Phase 1)
 
+## Datasets
+
+- [StrainGauge BBH waveform bank (SVD-compressed)](https://www.kaggle.com/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/data) (Phase 2): 500,000 IMRPhenomD aligned-spin waveforms, complex64 SVD coefficients to rank 100
+
 ## Data and acknowledgement
 
 This research uses data obtained from the Gravitational Wave Open Science Center
