@@ -140,7 +140,8 @@ def whiten_detector_segment(
 ) -> dict[str, Any]:
     """Estimate the off-source PSD and whiten the analysis segment for one detector.
 
-    The Welch PSD is multiplied by the Tukey power correction ``mean(w**2)`` so that
+    The Welch PSD uses the same Tukey(``tukey_alpha``) window as the segment (BLUEPRINT.md
+    section 6.2) and is multiplied by the power correction ``c = mean(w**2)`` so that
     whitened, windowed noise has unit variance per component.
 
     Parameters
@@ -158,7 +159,8 @@ def whiten_detector_segment(
     before, after, tukey_alpha : float
         Segment layout and window.
     psd_kwargs : mapping, optional
-        Passed to :func:`estimate_psd`.
+        Passed to :func:`estimate_psd` (``seg_len``, ``overlap``, ``average``). The
+        window is always ``("tukey", tukey_alpha)``; passing ``window`` raises.
 
     Returns
     -------
@@ -169,7 +171,10 @@ def whiten_detector_segment(
     seg = extract_segment(on_source, on_t0, sample_rate, t_trigger, before=before, after=after)
     i0 = int(round((t_trigger - before - on_t0) * sample_rate))
     freqs, d_f = to_frequency_domain(seg, sample_rate, tukey_alpha=tukey_alpha)
-    pf, p = estimate_psd(off_source, sample_rate, **dict(psd_kwargs or {}))
+    psd_kwargs = dict(psd_kwargs or {})
+    if "window" in psd_kwargs:
+        raise ValueError("The PSD window follows tukey_alpha; do not pass 'window'.")
+    pf, p = estimate_psd(off_source, sample_rate, window=("tukey", tukey_alpha), **psd_kwargs)
     psd_raw = interpolate_psd(pf, p, freqs)
     psd = psd_raw * tukey_power_correction(len(seg), tukey_alpha)
     df = float(freqs[1] - freqs[0])

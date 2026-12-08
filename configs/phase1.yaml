@@ -19,7 +19,7 @@ off_source:
 psd:
   seg_len: 4.0               # s
   overlap: 0.5               # fraction
-  window: hann
+  # window: always Tukey(segment.tukey_alpha), identical to the analysis segment
   average: median
 
 band:

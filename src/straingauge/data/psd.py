@@ -1,7 +1,10 @@
 """One-sided PSD estimation (Welch, median average) and window power correction.
 
 Conventions follow BLUEPRINT.md section 6: one-sided PSD from off-source data,
-4 s Hann segments with 50% overlap and median averaging.
+4 s segments with 50% overlap and median averaging, using the same Tukey(alpha = 0.1)
+window as the analysis segment. A lower-leakage Welch window (e.g. Hann) lets strong
+spectral lines leak into neighbouring bins of the segment spectrum without appearing in
+the PSD.
 """
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ def estimate_psd(
     *,
     seg_len: float = 4.0,
     overlap: float = 0.5,
-    window: str = "hann",
+    window: str | tuple = ("tukey", 0.1),
     average: str = "median",
 ) -> tuple[np.ndarray, np.ndarray]:
     """Estimate the one-sided noise PSD with Welch's method.
@@ -34,8 +37,9 @@ def estimate_psd(
         Welch segment length, s. Sets the frequency resolution 1/seg_len.
     overlap : float
         Fractional overlap of Welch segments.
-    window : str
-        Window applied to each Welch segment.
+    window : str or tuple
+        Window applied to each Welch segment (any ``scipy.signal.get_window`` spec).
+        Must match the analysis-segment window; default Tukey(0.1).
     average : {"median", "mean"}
         Periodogram averaging.
 
