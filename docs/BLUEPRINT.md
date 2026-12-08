@@ -155,13 +155,16 @@ Matched-filter network SNRs are reported both with the window power correction (
 - Distance scaling: h ∝ 1/d_L.
 
 ### 8.4 Noise
-- Stage A: stationary coloured Gaussian noise from one fixed O3a reference PSD per detector.
+- Stage A: stationary coloured Gaussian noise from one fixed O3a reference PSD per detector. Training draws it directly in the whitened domain: each real and imaginary part is independent N(0, 1) (`E|n|² = 2` per complex bin), the variance of real data after `d / sqrt(c S / (4 df))`. This omits the neighbour-bin correlation the Tukey(0.1) window introduces (measured −0.064 for the full pipeline vs −0.066 analytic, −0.002 for the direct sampler; variance, tails and Anderson-Darling agree). A second calibration test set built through the full coloured-noise, window and whitening pipeline measures the cost of this shortcut.
 - Robustness stage: real O3 strain segments (clean and glitched), whitened with (a) the training PSD and (b) an on-source PSD estimate.
 
 ## 9. Model Specification
 
 - **Input:** whitened strain for H1 and L1, real and imaginary parts, 20–512 Hz → 2 × 2 × 1,969 values.
 - **Embedding:** per-detector linear projection initialised with the SVD basis (trainable), followed by a residual MLP (e.g. 6 blocks, width 512, layer norm, GELU) → context c ∈ ℝ¹²⁸.
+  - The initialisation basis is fitted per detector on noise-free, whitened, unit-norm signals projected with fresh extrinsics (Δt_c over its full ±0.1 s range plus detector delays), in the training frame with the constant segment ramp `exp(−2πi f · 3 s)` removed. It is separate from the bank's compression basis.
+  - Rank 200 per detector, chosen from the captured signal power on held-out validation rows. Residual power fraction (median / p99 / max, H1): rank 100: 1.7e-4 / 4.5e-2 / 8.3e-2; rank 150: 4.1e-7 / 9.4e-5 / 2.6e-4; rank 200: 3.6e-13 / 2.2e-10 / 2.2e-9; ranks 300 and 400 add only directions at the float32 floor (eigenvalue fraction 2.6e-12 at rank 200, 2e-16 beyond). The sharp cutoff is the time-bandwidth count: about 0.4 s of whitened signal support (including the ±0.11 s shifts) × 492 Hz ≈ 200. The layer is trainable, so this is only an initialisation.
+  - Stage A infers cos ι rather than ι (same prior, uniform in cos ι); the spin difference, ψ, φ_c and Δt_c are marginalised implicitly; ra and dec enter as known context `(cos ra, sin ra, sin dec)`.
 - **Flow:** conditional neural spline flow (`zuko.flows.NSF`), 10–15 transforms, 8 spline bins, hidden width 256–512.
 - **Outputs:**
   - Stage A: (M_c, q, χ_eff, d_L, ι) with sky fixed to the prior-sampled true value given as known
@@ -172,7 +175,9 @@ Matched-filter network SNRs are reported both with the window power correction (
 
 - Loss: negative log-likelihood −log q(θ | d), averaged over the batch.
 - Optimiser: AdamW (lr 3e-4 to 1e-3, weight decay 1e-4), cosine schedule with warm-up, gradient clipping at 1.0.
-- Batch size 4,096 to 8,192; mixed precision (bf16 or fp16 with loss scaling).
+- Batch size 4,096 to 8,192. Precision: float32 throughout as the baseline; fp16 autocast of the embedding (with loss scaling, flow kept in float32) is an optional flag, enabled only if the throughput needs it and the first 2,000 steps' loss curve matches float32. Simulator geometry and the delay phase `2πf(Δt_c + Δt_det)` are computed in float64 before the cast to complex64 (float32 signal vs float64: max relative error 3.7e-7).
+- Epochs: data are generated on the fly, so an epoch is a fixed number of steps; checkpoints are also written on a wall-clock timer and before a configurable per-session time limit.
+- Data split (bank rows): training [0, 55,000) ∪ [65,000, 480,000) (470,000 rows), validation [480,000, 500,000); neither touches the SVD test range [55,000, 65,000). Calibration test sets use fresh intrinsic draws from a separate seed, generated uncompressed.
 - Fresh noise draw and fresh extrinsic parameters every step. Intrinsic parameters are drawn from the bank.
 - Validation: fixed set of 20,000 simulated examples (fixed seed).
 - Checkpoint every epoch (model, optimiser, scheduler, RNG states, standardisation statistics, config hash). Training must resume exactly after a Kaggle session timeout.
@@ -278,6 +283,27 @@ Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test
 | End-to-end with Phase 1 search | arrival times recovered within 0.12 samples; H1−L1 delay 7.079 ms injected, 7.080 ms recovered |
 
 Closed: compressed bank published as a Kaggle Dataset: https://www.kaggle.com/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/data
+
+### 14.2 Phase 3 status (measured; stage A pipeline, CPU smoke scale only)
+
+| Item | Result |
+|---|---|
+| Torch decompression vs NumPy | float64 equal to rounding; complex64 max relative error 2.6e-7 |
+| Offset-free projection vs `project(before = 3 s)` × ramp removal (float64) | max relative error 2.2e-13 |
+| Simulator float32 vs float64 | max relative error 3.7e-7; error power 2.8e-14 of the signal |
+| Direct whitened noise vs full pipeline (64 × 4 s, 126,016 values) | variance 0.998 / 1.002, tail ratio 0.93 / 1.00, AD 0.44 / 0.40; neighbour-bin correlation −0.002 / −0.064 (analytic −0.066) |
+| Full pipeline on noise-free signals vs training frame | mismatch ≤ 2.6e-5 (window taper only) |
+| Embedding rank | 200 per detector (see §9) |
+| Model size (full config) | projection 3.15 M, MLP 3.63 M, flow 4.70 M; total 11.5 M parameters |
+| Standardised logit range vs zuko NSF spline bound ±5 (100,000 prior draws) | fraction outside: M_c 8.6e-4, q 1.0e-4, χ_eff 6.0e-5, d_L 4.7e-4, cos ι 3.1e-4 (outside, the spline is the identity) |
+| Training-data optimal network SNR (with c) | median 8.7; p1 1.5, p99 47; 46% below 8, 1.6% above 40 |
+| Exact resume | bit-identical next-step losses (unit test); CLI run interrupted at step 120 and resumed ends at the same validation NLL (11.6900) as the uninterrupted run |
+| CPU smoke run (3.5 M parameters, batch 128, 300 steps, 20,000 rows) | 38 s wall, ≈ 4,300 examples/s; validation NLL 11.89 → 11.69 (n = 512); train − val gap −0.056 ± 0.061 (consistent with zero) |
+| Smoke-model calibration diagnostic (1,000 fresh injections, 1,000 samples each) | direct noise: all five P-P curves inside the 99% simultaneous band (lowest KS p: cos ι 0.004); full pipeline: cos ι leaves the band (KS p 0.002), the other four stay inside; out-of-prior (mass constraint) 4.1% of samples. The smoke model is barely trained, so these numbers only show the diagnostics run end to end |
+
+Verified in Phase 3: the on-the-fly simulator against the Phase 2 projection, float32 accuracy, the noise shortcut's statistics, the parameter map and Jacobian, the posterior wrapper's normalisation, exact checkpoint resume, the split guard, and the P-P machinery (simultaneous-band coverage 105 / 2,000 at α = 0.05; a flow trained on a known Gaussian passes, a half-width posterior fails).
+
+Not verified yet: nothing has run on a GPU or at full scale. GPU throughput, the step count that fits the 20 GPU-hour budget, the full-size model's convergence, the validation-loss plateau, the train − validation gap at 20,000 examples (standard error ≈ 0.01) and the calibration of a trained model are all open. `configs/phase3_kaggle.yaml` (200,000 steps) and `notebooks/02_stage_a_training.ipynb` are untested drafts. The Phase 3 exit criterion (validation loss plateaus; sensible posteriors on test injections) is not met.
 
 ## 15. Risks and Mitigations
 
