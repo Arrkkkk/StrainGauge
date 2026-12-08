@@ -23,6 +23,10 @@ make test-offline  # tests that need no internet
 make lint
 ```
 
+## Notebooks
+
+- [Gravitational-wave signal processing from scratch](https://www.kaggle.com/code/rajitagrawall/gravitational-wave-signal-processing-from-scratch) (Phase 1)
+
 ## Data and acknowledgement
 
 This research uses data obtained from the Gravitational Wave Open Science Center
