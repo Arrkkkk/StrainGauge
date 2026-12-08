@@ -244,6 +244,32 @@ Each mitigation is evaluated on the same clean and corrupted test sets.
 | 5 | 5: Robustness | Bias heat maps, OOD AUROC, one mitigation evaluated; notebook 3 published |
 | 6 | 6: Packaging | README, reproducibility targets, technical report |
 
+### 14.1 Phase 2 status (measured)
+
+Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test_sim.py`.
+
+| Item | Result |
+|---|---|
+| Prior (M_c, q) region with 10–80 M☉ constraint | area 28.8560 by quadrature (dense-grid check 28.8559) |
+| Lowest-M_c corner duration from 20 Hz (IMRPhenomD group delay) | max 2.674 s at q = 0.32, χ₁ = χ₂ = +0.9 (limit 2.7 s) |
+| Bank convention | h₊ at ι = 0, φ_c = 0, 1 Mpc, 20–512 Hz (1,969 bins); h× = −i h₊ exactly; envelope peak at −3.4 to −4.6 ms |
+| Polarisations vs PyCBC | h₊ = h₀(1+cos²ι)/2·e^{+2iφ_c}, h× = −i cos ι·h₀·e^{+2iφ_c} (agreement ~1e-15) |
+| Bank generation | 1,000 waveforms in 1.6 s (one process); 100,000 of 500,000 generated so far (10 shards) |
+| SVD | one complex basis (the (2,2) mode needs no second polarisation), fitted on 50,000, whitened with the O3a H1 reference PSD |
+| SVD rank | smallest meeting both §8.2 targets on 5,000 validation waveforms under both O3a reference PSDs: 55 (H1 alone: 40; L1: 55) |
+| SVD held-out (10,000), O3a H1 | median 8.9e-8, p99 7.3e-6, max 2.6e-3 |
+| SVD held-out, O3a L1 | median 1.6e-6, p99 9.0e-5, max 1.7e-2 |
+| SVD held-out, O1-like H1 / L1 (GW150914 off-source) | median 1.8e-6 / 8.6e-7, p99 1.0e-4 / 5.1e-5, max 1.9e-2 / 1.1e-2 |
+| Antenna patterns, delays vs PyCBC (200 draws, same GMST) | max error F₊ 6.9e-12, F× 6.9e-12, Δt 8.9e-14 s |
+| GMST definition | LAL GMST is 1.844e-5 rad (0.253 s) behind PyCBC's default at GW150914; effect max ΔF 2.9e-5, Δt 3.4e-7 s |
+| Projection vs PyCBC FD route (50 draws × 2 detectors) | worst mismatch 4.4e-16 |
+| Projection vs PyCBC TD route (get_td_waveform → project_wave) | mismatch (time-maximised) 2.0e-9 (H1), 3.3e-9 (L1) |
+| SNR vs distance | ratio exact to 1e-13 |
+| Simulated noise through the pipeline (16 × 4 s) | variance 0.9997, line bins 0, tail ratio 0.95, AD 0.39 |
+| End-to-end with Phase 1 search | arrival times recovered within 0.12 samples; H1−L1 delay 7.079 ms injected, 7.080 ms recovered |
+
+Open: full 500,000-waveform bank and its publication; choice of GMST definition.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
