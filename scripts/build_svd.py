@@ -104,11 +104,22 @@ def main() -> None:
             psds[f"compare_{d}"] = whitening_weights(
                 _band_psd(Path(args.compare_psd), d, band), w["delta_f"]
             )
+    store = sv["store_rank"]
+    recon_store = basis.decompress(*basis.compress(test, rank=store))
+    report[f"test_rank_{store}"] = {}
     for name, wt in psds.items():
         plain, phase_max = mismatch(test.astype(complex), recon, wt)
         report["test"][name] = {"plain": _stats(plain), "phase_max": _stats(phase_max)}
         logger.info(
-            "test mismatch %-12s median %.2e p99 %.2e max %.2e", name, *_stats(plain).values()
+            "rank %d test %-12s median %.2e p99 %.2e max %.2e", rank, name, *_stats(plain).values()
+        )
+        plain_s, _ = mismatch(test.astype(complex), recon_store, wt)
+        report[f"test_rank_{store}"][name] = _stats(plain_s)
+        logger.info(
+            "rank %d test %-12s median %.2e p99 %.2e max %.2e",
+            store,
+            name,
+            *_stats(plain_s).values(),
         )
     # Whitened norm of the reconstruction vs the stored norm (amplitude restoration).
     rec_norm = np.linalg.norm(recon * basis.weights, axis=1)
@@ -118,6 +129,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     basis.save(
         out / "basis.npz",
+        store_rank=sv["store_rank"],
         rank=rank,
         reference_psd_sha256=hashlib.sha256(ref.read_bytes()).hexdigest(),
     )
