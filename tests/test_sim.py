@@ -556,3 +556,91 @@ def test_end_to_end_phase1_recovers_arrival_times(cfg, network, band):
         "H1 - L1 delay: injected %.3f ms, recovered %.3f ms", 1e3 * (dt[0] - dt[1]), 1e3 * meas
     )
     assert abs(meas - (dt[0] - dt[1])) <= 1.0 / fs
+
+
+# --------------------------------------------------------------------------- compressed bank
+
+
+@pytest.fixture(scope="module")
+def small_compressed(cfg, small_bank, tmp_path_factory):
+    """A basis fitted on 300 prior waveforms, and a 50-waveform raw bank (shards of 20)."""
+    from straingauge.sim.waveforms import SVDBasis
+
+    h, w = small_bank
+    tmp = tmp_path_factory.mktemp("cbank")
+    basis = SVDBasis.fit(h, w, max_rank=40)
+    basis.rank = 25
+    basis.save(tmp / "basis.npz", store_rank=40)
+    small = {
+        **cfg,
+        "bank": {**cfg["bank"], "shard_size": 20},
+        "svd": {**cfg["svd"], "store_rank": 40},
+    }
+    generate_bank(small, n=50, out_dir=tmp / "raw", workers=1)
+    return small, tmp
+
+
+def test_compressed_bank_round_trip(small_compressed):
+    from straingauge.sim.waveforms import SVDBasis, load_compressed_bank, mismatch
+
+    small, tmp = small_compressed
+    man_path = generate_bank(small, n=50, out_dir=tmp / "c1", workers=1, compress=tmp / "basis.npz")
+    basis = SVDBasis.load(tmp / "basis.npz")
+    p_raw, h_raw = load_bank(tmp / "raw")
+    man = json.loads(man_path.read_text())
+    assert man["format"] == "svd" and man["rank_stored"] == 40 and man["default_rank"] == 25
+    assert len(man["basis_sha256"]) == 64 and "svd_index_ranges" in man
+    assert not list((tmp / "c1").glob("*.raw.tmp"))
+    # Same parameters (same per-shard seeds) as the raw bank.
+    p, rec = load_compressed_bank(tmp / "c1", basis, rank=40)
+    assert np.array_equal(p, p_raw)
+    # Reconstruction equals compressing the raw waveforms directly, up to complex64
+    # rounding of the stored coefficients (~1e-7 relative).
+    direct = basis.decompress(*basis.compress(h_raw, rank=40))
+    assert np.allclose(rec, direct, rtol=0, atol=1e-6 * np.abs(direct).max())
+    mm_40, _ = mismatch(h_raw.astype(complex), rec, basis.weights)
+    _, rec25 = load_compressed_bank(tmp / "c1", basis)  # default rank 25
+    mm_25, _ = mismatch(h_raw.astype(complex), rec25, basis.weights)
+    assert np.median(mm_40) <= np.median(mm_25)
+    # Amplitude restored: whitened norm of the rank-40 reconstruction ~ stored norm.
+    _, norms = basis.compress(h_raw, rank=40)
+    ratio = np.linalg.norm(rec * basis.weights, axis=1) / norms
+    assert np.all(ratio <= 1 + 1e-6) and np.median(ratio) > 0.99
+    # Slicing across a shard boundary returns the same rows.
+    p_s, h_s = load_compressed_bank(tmp / "c1", basis, rank=40, indices=slice(15, 45))
+    assert np.array_equal(p_s, p[15:45]) and np.allclose(h_s, rec[15:45])
+    with pytest.raises(ValueError):
+        load_compressed_bank(tmp / "c1", basis, rank=41)
+
+
+def test_compressed_bank_resume_and_workers(small_compressed):
+    import h5py
+
+    small, tmp = small_compressed
+    generate_bank(small, n=50, out_dir=tmp / "w1", workers=1, compress=tmp / "basis.npz")
+    generate_bank(small, n=50, out_dir=tmp / "w2", workers=2, compress=tmp / "basis.npz")
+
+    def read(d):
+        out = []
+        for k in range(3):
+            with h5py.File(d / f"shard_{k:05d}.h5") as f:
+                out += [f["params"][:], f["coeffs"][:], f["norms"][:]]
+        return out
+
+    a = read(tmp / "w1")
+    assert all(np.array_equal(x, y) for x, y in zip(a, read(tmp / "w2"), strict=True))
+    # Resume: remove one shard and leave a stale temporary raw file; rerun.
+    (tmp / "w1" / "shard_00001.h5").unlink()
+    (tmp / "w1" / "shard_00002.raw.tmp").write_bytes(b"partial")
+    generate_bank(small, n=50, out_dir=tmp / "w1", workers=1, compress=tmp / "basis.npz")
+    assert all(np.array_equal(x, y) for x, y in zip(a, read(tmp / "w1"), strict=True))
+    assert not list((tmp / "w1").glob("*.raw.tmp"))
+
+
+def test_disk_estimate():
+    from straingauge.sim.waveforms import compressed_bytes_per_waveform, estimate_disk
+
+    assert compressed_bytes_per_waveform(100) == 840
+    # 500,000 waveforms at rank 100 + 4 workers x one raw complex64 shard of 10,000.
+    need = estimate_disk(500_000, 10_000, 1969, 100, 4)
+    assert need == 500_000 * 840 + 4 * 10_000 * 1969 * 8
