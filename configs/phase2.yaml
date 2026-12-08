@@ -36,8 +36,11 @@ svd:
   n_train: 50000
   n_validation: 5000          # used to choose the rank
   n_test: 10000               # held out, reported
-  min_rank: 50
+  min_rank: 10
   max_rank: 400
+  rank_step: 5
+  # Rank: smallest meeting both targets on the validation split under EVERY stage-A
+  # reference PSD (H1 and L1). The basis is whitened with the first detector's PSD.
   median_mismatch: 1.0e-4     # section 8.2 targets
   p99_mismatch: 1.0e-3
 

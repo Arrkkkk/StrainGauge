@@ -302,13 +302,22 @@ def generate_bank(
 
 
 def load_bank(out_dir: str | Path, *, limit: int | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """Read ``(params [n, 4], h [n, n_bins] complex64)`` from a bank directory."""
+    """Read ``(params [n, 4], h [n, n_bins] complex64)`` from a bank directory.
+
+    Shards are read in manifest order (or, without a manifest, completed shards in
+    index order) until ``limit`` waveforms are loaded.
+    """
     import h5py
 
     out = Path(out_dir)
-    manifest = json.loads((out / "manifest.json").read_text())
+    man_path = out / "manifest.json"
+    if man_path.exists():
+        names = json.loads(man_path.read_text())["shards"]
+    else:  # bank still being generated: use the completed shards in index order
+        names = sorted(p.name for p in out.glob("shard_*.h5"))
+        logger.warning("No manifest in %s; reading %d completed shards", out, len(names))
     params, hs, total = [], [], 0
-    for name in manifest["shards"]:
+    for name in names:
         with h5py.File(out / name, "r") as f:
             params.append(f["params"][:])
             hs.append(f["h"][:])
@@ -334,3 +343,138 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# --------------------------------------------------------------------------- SVD
+
+
+def whitening_weights(psd: np.ndarray, delta_f: float) -> np.ndarray:
+    """``1 / sqrt(S / (4 df))``: multiplying by this whitens per BLUEPRINT.md 6.3.
+
+    The window power correction ``c`` is a global scale and does not change an SVD
+    basis or a mismatch, so it is omitted here.
+    """
+    return 1.0 / np.sqrt(psd / (4.0 * delta_f))
+
+
+def mismatch(
+    h: np.ndarray, h_hat: np.ndarray, weights: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Mismatch between waveforms under a PSD (given as whitening weights).
+
+    Parameters
+    ----------
+    h, h_hat : ndarray of complex, shape (n, n_bins)
+        Waveforms on the same band grid.
+    weights : ndarray, shape (n_bins,)
+        :func:`whitening_weights` of the PSD.
+
+    Returns
+    -------
+    plain : ndarray, shape (n,)
+        ``1 - Re<h, h_hat> / sqrt(<h, h><h_hat, h_hat>)`` (no maximisation).
+    phase_max : ndarray, shape (n,)
+        Same with ``|<h, h_hat>|`` (maximised over a constant phase).
+    """
+    a, b = h * weights, h_hat * weights
+    ip = np.sum(np.conj(a) * b, axis=-1)
+    norm = np.sqrt(np.sum(np.abs(a) ** 2, axis=-1) * np.sum(np.abs(b) ** 2, axis=-1))
+    return 1.0 - ip.real / norm, 1.0 - np.abs(ip) / norm
+
+
+class SVDBasis:
+    """Complex SVD basis of whitened, unit-norm waveforms.
+
+    ``compress`` whitens with fixed weights, stores the whitened norm separately and
+    projects the unit-norm waveform onto the first ``rank`` right-singular vectors;
+    ``decompress`` restores the amplitude and un-whitens.
+
+    Parameters
+    ----------
+    vh : ndarray of complex, shape (max_rank, n_bins)
+        Orthonormal basis rows (descending singular value).
+    weights : ndarray, shape (n_bins,)
+        Whitening weights used for fitting.
+    singular_values : ndarray, shape (max_rank,)
+    rank : int, optional
+        Number of basis vectors used; default all.
+    """
+
+    def __init__(
+        self,
+        vh: np.ndarray,
+        weights: np.ndarray,
+        singular_values: np.ndarray,
+        rank: int | None = None,
+    ) -> None:
+        self.vh = vh
+        self.weights = weights
+        self.singular_values = singular_values
+        self.rank = int(rank or len(vh))
+
+    @classmethod
+    def fit(cls, h: np.ndarray, weights: np.ndarray, max_rank: int, chunk: int = 5000) -> SVDBasis:
+        """Fit on ``h`` (n, n_bins) via the Gram matrix ``X^H X`` in complex128."""
+        n_bins = h.shape[1]
+        gram = np.zeros((n_bins, n_bins), dtype=complex)
+        for i in range(0, len(h), chunk):
+            x = h[i : i + chunk].astype(complex) * weights
+            x /= np.linalg.norm(x, axis=1, keepdims=True)
+            gram += x.conj().T @ x
+        evals, evecs = np.linalg.eigh(gram)
+        order = np.argsort(evals)[::-1][:max_rank]
+        vh = evecs[:, order].conj().T  # rows: x ≈ c @ vh with c = x @ vh^H
+        return cls(vh, weights, np.sqrt(np.clip(evals[order], 0, None)))
+
+    def compress(self, h: np.ndarray, rank: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Return ``(coefficients [n, rank], whitened norms [n])``."""
+        r = int(rank or self.rank)
+        x = h.astype(complex) * self.weights
+        norms = np.linalg.norm(x, axis=-1)
+        return (x / norms[..., None]) @ self.vh[:r].conj().T, norms
+
+    def decompress(self, coeffs: np.ndarray, norms: np.ndarray) -> np.ndarray:
+        """Waveforms (n, n_bins) from coefficients and norms."""
+        r = coeffs.shape[-1]
+        return (coeffs @ self.vh[:r]) * norms[..., None] / self.weights
+
+    def fitting_mismatch_curve(self, h: np.ndarray, ranks: np.ndarray) -> np.ndarray:
+        """Mismatch on the fitting PSD for each rank, shape (len(ranks), n).
+
+        The reconstruction is an orthogonal projection of the unit-norm whitened
+        waveform, so ``<x, x_r> = |c_{1:r}|^2`` and the mismatch is ``1 - |c_{1:r}|``.
+        """
+        c, _ = self.compress(h, rank=int(max(ranks)))
+        cum = np.sqrt(np.cumsum(np.abs(c) ** 2, axis=-1))
+        return np.stack([1.0 - cum[:, r - 1] for r in ranks])
+
+    def mismatch_curve(self, h: np.ndarray, ranks: np.ndarray, weights: np.ndarray) -> np.ndarray:
+        """Plain mismatch under any PSD for each rank, shape (len(ranks), n)."""
+        c, norms = self.compress(h, rank=int(max(ranks)))
+        h = h.astype(complex)
+        return np.stack([mismatch(h, self.decompress(c[:, :r], norms), weights)[0] for r in ranks])
+
+    def save(self, path: str | Path, **meta: Any) -> None:
+        np.savez(
+            path,
+            vh=self.vh[: self.rank],
+            weights=self.weights,
+            singular_values=self.singular_values[: self.rank],
+            rank=self.rank,
+            meta=json.dumps(meta),
+        )
+
+    @classmethod
+    def load(cls, path: str | Path) -> SVDBasis:
+        d = np.load(path)
+        return cls(d["vh"], d["weights"], d["singular_values"], int(d["rank"]))
+
+
+def select_rank(
+    curve: np.ndarray, ranks: np.ndarray, median_target: float, p99_target: float
+) -> int | None:
+    """Smallest rank whose median and 99th-percentile mismatch meet both targets."""
+    for r, mm in zip(ranks, curve, strict=True):
+        if np.median(mm) < median_target and np.percentile(mm, 99) < p99_target:
+            return int(r)
+    return None
