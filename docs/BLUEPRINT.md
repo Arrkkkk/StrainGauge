@@ -255,12 +255,20 @@ Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test
 | Lowest-M_c corner duration from 20 Hz (IMRPhenomD group delay) | max 2.674 s at q = 0.32, χ₁ = χ₂ = +0.9 (limit 2.7 s) |
 | Bank convention | h₊ at ι = 0, φ_c = 0, 1 Mpc, 20–512 Hz (1,969 bins); h× = −i h₊ exactly; envelope peak at −3.4 to −4.6 ms |
 | Polarisations vs PyCBC | h₊ = h₀(1+cos²ι)/2·e^{+2iφ_c}, h× = −i cos ι·h₀·e^{+2iφ_c} (agreement ~1e-15) |
-| Bank generation | 1,000 waveforms in 1.6 s (one process); 100,000 of 500,000 generated so far (10 shards) |
+| Raw bank (SVD fit only) | 1,000 waveforms in 1.6 s (one process); shards 0–6 (70,000 waveforms) kept for refitting |
 | SVD | one complex basis (the (2,2) mode needs no second polarisation), fitted on 50,000, whitened with the O3a H1 reference PSD |
-| SVD rank | smallest meeting both §8.2 targets on 5,000 validation waveforms under both O3a reference PSDs: 55 (H1 alone: 40; L1: 55) |
-| SVD held-out (10,000), O3a H1 | median 8.9e-8, p99 7.3e-6, max 2.6e-3 |
-| SVD held-out, O3a L1 | median 1.6e-6, p99 9.0e-5, max 1.7e-2 |
-| SVD held-out, O1-like H1 / L1 (GW150914 off-source) | median 1.8e-6 / 8.6e-7, p99 1.0e-4 / 5.1e-5, max 1.9e-2 / 1.1e-2 |
+| SVD rank | minimum meeting both §8.2 targets on 5,000 validation waveforms under both O3a reference PSDs: 55 (H1 alone: 40; L1: 55). Basis stores 100 vectors; **default bank rank 100** |
+| SVD held-out (10,000), rank 55: O3a H1 | median 8.94e-8, p99 7.33e-6, max 2.61e-3 |
+| rank 55: O3a L1 | median 1.63e-6, p99 8.97e-5, max 1.73e-2 |
+| rank 55: O1-like H1 (GW150914 off-source) | median 1.84e-6, p99 1.03e-4, max 1.88e-2 |
+| rank 55: O1-like L1 | median 8.60e-7, p99 5.13e-5, max 1.08e-2 |
+| SVD held-out, rank 100: O3a H1 | median 1.46e-10, p99 1.09e-9, max 5.98e-8 |
+| rank 100: O3a L1 | median 2.58e-10, p99 3.55e-9, max 1.97e-7 |
+| rank 100: O1-like H1 | median 2.55e-10, p99 5.78e-9, max 4.57e-7 |
+| rank 100: O1-like L1 | median 2.23e-10, p99 2.22e-9, max 1.06e-7 |
+| Compressed path (complex64 coefficients, via the bank writer) | reproduces the held-out statistics above to 3 significant figures at ranks 55 and 100 |
+| Compressed bank (`data/bank_svd`) | 500,000 waveforms, 50 shards; complex64 coefficients to rank 100 + norms + parameters; 401 MB on disk; 92.3 s generation (93.6 s wall), 2 workers |
+| Compressed bank spot check (shards 0, 25, 49; 200 rows each; rank 100 vs fresh waveforms) | median 1.4e-10 to 2.9e-10, max 2.0e-8 over all four PSDs; parameters equal the per-shard seed draws |
 | Antenna patterns, delays vs PyCBC (200 draws, same GMST) | max error F₊ 6.9e-12, F× 6.9e-12, Δt 8.9e-14 s |
 | GMST definition (decision: keep LAL) | LAL GMST is 1.844e-5 rad (≈ 3.8 arcsec, 0.253 s) behind PyCBC's default at GW150914; effect max ΔF 2.9e-5, Δt 3.4e-7 s; known, negligible (§8.3) |
 | Projection vs PyCBC FD route (50 draws × 2 detectors) | worst mismatch 4.4e-16 |
@@ -269,7 +277,7 @@ Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test
 | Simulated noise through the pipeline (16 × 4 s) | variance 0.9997, line bins 0, tail ratio 0.95, AD 0.39 |
 | End-to-end with Phase 1 search | arrival times recovered within 0.12 samples; H1−L1 delay 7.079 ms injected, 7.080 ms recovered |
 
-Open: full 500,000-waveform bank and its publication.
+Open: publication of the compressed bank as a Kaggle Dataset.
 
 ## 15. Risks and Mitigations
 
