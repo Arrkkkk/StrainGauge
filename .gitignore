@@ -1,5 +1,3 @@
-# Local assistant files (never commit)
-
 # Data and large artefacts
 /data/
 checkpoints/
