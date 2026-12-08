@@ -23,6 +23,9 @@ from straingauge.sim.waveforms import config_hash, file_sha256
 
 logger = logging.getLogger("stage_kaggle_bank")
 REPO_URL = "https://github.com/Arrkkkk/StrainGauge"
+KAGGLE_OWNER = "rajitagrawall"
+KAGGLE_SLUG = "straingauge-bbh-waveform-bank-svd-compressed"
+KAGGLE_MOUNT = f"/kaggle/input/datasets/{KAGGLE_OWNER}/{KAGGLE_SLUG}"
 PSD_EVENTS = ("GW190521_074359", "GW150914")
 
 
@@ -120,9 +123,10 @@ Rank {store}:
 ```python
 from straingauge.sim.waveforms import SVDBasis, load_compressed_bank
 
-basis = SVDBasis.load("svd/basis.npz")
+d = "{KAGGLE_MOUNT}"
+basis = SVDBasis.load(f"{{d}}/svd/basis.npz")
 # rank defaults to the manifest's default_rank ({man["default_rank"]})
-params, h = load_compressed_bank(".", basis, indices=slice(0, 1000))
+params, h = load_compressed_bank(d, basis, indices=slice(0, 1000))
 # params: [1000, 4] (chirp_mass, mass_ratio, chi1z, chi2z)
 # h: [1000, {man["frequency_grid"]["n_bins"]}] complex, h+ at iota = 0, phi_c = 0, 1 Mpc
 ```
