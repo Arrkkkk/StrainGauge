@@ -84,13 +84,13 @@ Criteria for real off-source noise, applied in the 20 to 512 Hz band with the ma
 1. Whitened variance per real/imaginary component within [0.95, 1.05].
 2. Fewer than 0.5% of frequency bins with per-bin variance > 3 (a line census listing their frequencies is reported, not masked).
 3. Fraction of |x| > 3 within a factor 2 of the Gaussian expectation (0.27%).
-4. The Anderson-Darling statistic is reported next to the value obtained when the identical pipeline is run on simulated stationary Gaussian noise. A value far above the simulated one is flagged and discussed, not silently accepted or loosened.
+4. The Anderson-Darling statistic is reported next to the value obtained when the identical pipeline is run on simulated stationary Gaussian noise. A value far above the simulated one (more than 3x) is flagged and discussed, not silently accepted or loosened. In Phase 1 the simulated value itself reached 0.98, above the textbook 5% critical value of 0.752, because the PSD is estimated and neighbouring bins are correlated; this is why a strict pass/fail on Anderson-Darling is not used.
 
 Known persistent lines (e.g. 60 Hz in H1, 307.5 Hz in L1 in the tested segments) are documented, not removed. They are genuine non-stationary features and are relevant to the Phase 5 robustness study.
 
 ### 6.2 SNR reporting
 
-Matched-filter network SNRs are reported both with the window power correction (the whitening convention) and without it. The signal lies in the flat part of the window, so the corrected value is larger by 1/sqrt(c) ≈ 1.033. For GW150914 the Phase 1 values are 24.74 (corrected) and 23.95 (uncorrected). Published pipeline values are about 24; acceptance range for tests: 22 to 26.
+Matched-filter network SNRs are reported both with the window power correction (the whitening convention) and without it. The signal lies in the flat part of the window, so the corrected value is larger by 1/sqrt(c) ≈ 1.033. For GW150914 the Phase 1 values with the matched-window PSD are 23.84 (corrected) and 23.08 (uncorrected), best template Mc = 31.0 Msun (the earlier mismatched Hann PSD gave 24.74 / 23.95, which was inflated by spectral leakage). Published pipeline values are about 24; acceptance range for tests: 22 to 26.
 
 ## 7. System Architecture
 
