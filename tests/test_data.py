@@ -22,6 +22,7 @@ from straingauge.data import (
     tukey_power_correction,
     whiten,
     whiten_detector_segment,
+    whitening_diagnostics,
 )
 
 log = logging.getLogger(__name__)
@@ -150,7 +151,9 @@ def test_whitening_matches_gwpy():
         .value
     )
 
-    f_psd, p = estimate_psd(x, FS)
+    # gwpy estimates its ASD with a Hann window and the series is not tapered, so the
+    # comparison uses a Hann Welch PSD on both sides.
+    f_psd, p = estimate_psd(x, FS, window="hann")
     f, d_f = to_frequency_domain(x, FS, tukey_alpha=0.0)
     m = band_mask(f)
     d_w = np.where(m, whiten(d_f, interpolate_psd(f_psd, p, f), f[1] - f[0]), 0)
@@ -231,6 +234,7 @@ def test_injection_recovered_at_correct_time_and_snr():
 
 
 def _whiten_real(cfg, t, data, segment_trigger):
+    """Whiten the segment around ``segment_trigger``; ``data`` maps det -> (array, t0)."""
     fs = cfg["sample_rate"]
     off_start, off_end = off_source_window(
         t,
@@ -239,13 +243,12 @@ def _whiten_real(cfg, t, data, segment_trigger):
         gap=cfg["off_source"]["gap"],
     )
     out = {}
-    for det, ts in data.items():
-        t0 = float(ts.t0.value)
+    for det, (x, t0) in data.items():
         i0, i1 = int(round((off_start - t0) * fs)), int(round((off_end - t0) * fs))
         out[det] = whiten_detector_segment(
-            ts.value,
+            x,
             t0,
-            ts.value[i0:i1],
+            x[i0:i1],
             fs,
             segment_trigger,
             before=cfg["segment"]["before"],
@@ -256,31 +259,79 @@ def _whiten_real(cfg, t, data, segment_trigger):
     return out
 
 
-@pytest.mark.network
-@pytest.mark.parametrize("event", ["GW150914", "GW190521_074359"])
-def test_real_offsource_noise_is_gaussian(cfg, event_data, event):
-    """Eight 4 s noise segments after the event, whitened with the off-source PSD."""
-    t, data = event_data(event)
-    m = None
-    pooled = {d: [] for d in cfg["detectors"]}
+def _arrays(data):
+    return {d: (ts.value, float(ts.t0.value)) for d, ts in data.items()}
+
+
+def _noise_diagnostics(cfg, t, data):
+    """Section 6.1 diagnostics of eight noise-only 4 s segments after the event."""
+    pooled = {d: [] for d in data}
     for k in range(8):
         trig = t + 4.0 + 4.0 * k + cfg["segment"]["before"]
         w = _whiten_real(cfg, t, data, trig)
         for d in w:
             m = band_mask(w[d]["freqs"], cfg["band"]["f_min"], cfg["band"]["f_max"])
             pooled[d].append(w[d]["d_w"][m])
-    for d, segs in pooled.items():
-        s = normality_statistics(np.array(segs))
-        log.warning("%s %s normality: %s", event, d, s)
-        assert abs(s["mean"]) < 0.03
-        assert abs(s["var"] - 1) < 0.1
-        assert s["ad_stat"] < s["ad_crit_5"], (event, d, s)
+    freqs = w[d]["freqs"][m]
+    return {d: whitening_diagnostics(np.array(v), freqs) for d, v in pooled.items()}
+
+
+def _simulated_twin(cfg, t, data, seed):
+    """Stationary Gaussian noise with each detector's off-source PSD, same layout."""
+    rng = np.random.default_rng(seed)
+    w = _whiten_real(cfg, t, data, t)
+    twin = {}
+    for d, (x, t0) in data.items():
+        f, psd_raw = w[d]["freqs"], w[d]["psd_raw"]
+        twin[d] = (
+            coloured_noise(
+                len(x), cfg["sample_rate"], rng, lambda ff, f=f, p=psd_raw: np.interp(ff, f, p)
+            ),
+            t0,
+        )
+    return twin
+
+
+@pytest.mark.network
+@pytest.mark.parametrize("event", ["GW150914", "GW190521_074359"])
+def test_real_offsource_noise_whitening(cfg, event_data, event):
+    """BLUEPRINT.md section 6.1 criteria for whitened real off-source noise."""
+    t, ts = event_data(event)
+    data = _arrays(ts)
+    real = _noise_diagnostics(cfg, t, data)
+    sim = _noise_diagnostics(cfg, t, _simulated_twin(cfg, t, data, cfg["seeds"]["tests"]))
+    for d, s in real.items():
+        log.warning(
+            "%s %s: var %.4f, lines %d (%.3f%%) at %s Hz, tail ratio %.2f, "
+            "AD %.2f (simulated twin %.2f)",
+            event,
+            d,
+            s["var"],
+            len(s["line_freqs"]),
+            100 * s["line_fraction"],
+            s["line_freqs"].tolist(),
+            s["tail_ratio"],
+            s["ad_stat"],
+            sim[d]["ad_stat"],
+        )
+        if s["ad_stat"] > 3 * sim[d]["ad_stat"]:
+            log.warning(
+                "%s %s: AD %.2f exceeds 3x the simulated value %.2f",
+                event,
+                d,
+                s["ad_stat"],
+                sim[d]["ad_stat"],
+            )
+        # Criteria and thresholds are fixed by BLUEPRINT.md section 6.1.
+        assert 0.95 <= s["var"] <= 1.05, (event, d, s["var"])
+        assert s["line_fraction"] < 0.005, (event, d, s["line_freqs"])
+        assert 0.5 <= s["tail_ratio"] <= 2.0, (event, d, s["tail_ratio"])
 
 
 @pytest.mark.network
 def test_gw150914_recovered(cfg, event_data):
-    t, data = event_data("GW150914")
-    w = _whiten_real(cfg, t, data, t)
+    t, ts = event_data("GW150914")
+    w = _whiten_real(cfg, t, _arrays(ts), t)
     tc = cfg["templates"]
     mc = np.arange(tc["mc_min"], tc["mc_max"] + tc["mc_step"] / 2, tc["mc_step"])
     bank = chirp_mass_template_bank(
