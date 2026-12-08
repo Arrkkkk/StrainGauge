@@ -573,7 +573,7 @@ def small_compressed(cfg, small_bank, tmp_path_factory):
     basis.save(tmp / "basis.npz", store_rank=40)
     small = {
         **cfg,
-        "bank": {**cfg["bank"], "shard_size": 20},
+        "bank": {**cfg["bank"], "shard_size": 20, "default_rank": 25},
         "svd": {**cfg["svd"], "store_rank": 40},
     }
     generate_bank(small, n=50, out_dir=tmp / "raw", workers=1)
@@ -588,7 +588,8 @@ def test_compressed_bank_round_trip(small_compressed):
     basis = SVDBasis.load(tmp / "basis.npz")
     p_raw, h_raw = load_bank(tmp / "raw")
     man = json.loads(man_path.read_text())
-    assert man["format"] == "svd" and man["rank_stored"] == 40 and man["default_rank"] == 25
+    assert man["format"] == "svd" and man["rank_stored"] == 40
+    assert man["default_rank"] == 25 and man["min_rank_meeting_targets"] == 25
     assert len(man["basis_sha256"]) == 64 and "svd_index_ranges" in man
     assert not list((tmp / "c1").glob("*.raw.tmp"))
     # Same parameters (same per-shard seeds) as the raw bank.
