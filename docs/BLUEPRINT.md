@@ -1,0 +1,257 @@
+# StrainGauge — Project Blueprint: Robustness of Amortized Gravitational-Wave Parameter Estimation to Non-Gaussian Detector Noise
+
+**Repository:** `straingauge`  **Python package:** `straingauge`
+**Author:** Rajit Agrawal
+**Version:** 1.0 (December 2026)
+**Status:** Planning complete, implementation not started
+
+---
+
+## 1. Abstract
+
+Neural posterior estimation (NPE) with normalizing flows can infer the source parameters of a binary black hole (BBH) merger from gravitational-wave strain data in seconds. Classical stochastic samplers take hours to days for the same task. However, NPE networks are trained on simulated signals in idealised, stationary Gaussian noise. Real LIGO–Virgo data contains transient non-Gaussian artefacts ("glitches"), and its noise power spectral density (PSD) drifts over an observing run.
+
+This project builds an NPE pipeline for aligned-spin BBH signals in the two LIGO detectors. It validates the pipeline's calibration on simulations and on real O3 events. It then systematically measures how posterior accuracy and calibration degrade under real glitches and PSD mismatch. Finally, it develops an out-of-distribution (OOD) detector that flags when an amortized posterior should not be trusted, and it evaluates at least one mitigation strategy. All code is released on GitHub, and the work is presented as three Kaggle notebooks with a published dataset and model.
+
+## 2. Motivation and Prior Work
+
+- **Classical inference.** LVK parameter estimation uses stochastic sampling of a Gaussian likelihood (e.g. LALInference, bilby with dynesty). This approach is accurate but costly.
+- **Amortized inference.** Dax et al. (2021, 2023) introduced DINGO, an NPE method that matches classical posteriors. DINGO-IS adds importance sampling for correction and a quality measure.
+- **Gap addressed.** The literature has not systematically characterised NPE posterior *bias and coverage* under real glitch morphologies at controlled time offsets and under PSD drift. Practical, cheap trust diagnostics are also underdeveloped. This project does **not** claim to improve on DINGO's accuracy. Its contribution is a robustness characterisation and a diagnostic.
+
+## 3. Research Questions and Hypotheses
+
+| ID | Question | Hypothesis |
+|---|---|---|
+| RQ1 | Can a compact NPE trained within free Kaggle compute produce calibrated posteriors for aligned-spin BBHs? | Yes, for a reduced parameter set. The P-P plot stays within the 3σ band. |
+| RQ2 | How do glitch class and glitch–merger time offset affect posterior bias and coverage? | Bias is largest for glitches overlapping the merger in time and frequency (e.g. Blip). Low-frequency scattered light mainly biases chirp mass and distance. |
+| RQ3 | How sensitive is a fixed-PSD network to PSD drift? | Coverage degrades roughly with the mismatch between training and true PSD over the sensitive band. |
+| RQ4 | Can cheap diagnostics detect untrustworthy posteriors? | A combination of importance-sampling efficiency, residual Gaussianity and embedding density achieves AUROC ≥ 0.9 for loud glitches. |
+| RQ5 | Does a mitigation (glitch augmentation, gating or PSD conditioning) restore calibration? | Glitch augmentation reduces bias at a small cost in clean-data precision. |
+
+## 4. Scope
+
+**In scope**
+- BBH signals, waveform approximant `IMRPhenomD` (aligned spins, dominant (2,2) mode)
+- Detectors H1 and L1, O3 data
+- 4-second analysis segments, 20–512 Hz
+- Reduced inference set in stage A, full aligned-spin set in stage B
+
+**Out of scope (unless time remains)**
+- Precession and higher-order modes (IMRPhenomXPHM)
+- Virgo, KAGRA, O4 data
+- Binary neutron stars and neutron star–black hole systems, tidal effects
+- Detector calibration uncertainty marginalisation
+- Cosmological mass redshifting: masses are treated as detector-frame masses throughout
+
+## 5. Data Sources
+
+| Source | Content | Access | Licence |
+|---|---|---|---|
+| GWOSC | O1/O3 strain (4096 Hz), event GPS times | `gwosc`, `gwpy.TimeSeries.fetch_open_data` | CC BY 4.0 |
+| GWTC-2.1 / GWTC-3 data releases (Zenodo) | Official posterior samples | `pesummary` | CC BY 4.0 |
+| Gravity Spy (Zenodo release) | O3 glitch times and class labels | CSV download | Per release terms |
+| Self-generated | Waveform bank (SVD-compressed) | Published as a Kaggle Dataset | Project licence |
+
+Every notebook and the README must cite GWOSC and the LVK as the data source.
+
+## 6. Conventions (binding)
+
+These conventions are the most common source of silent bugs. Every function must follow them, and tests must check them.
+
+1. **Fourier transform:** d̃(f) = Δt · FFT(d), where Δt = 1/f_s, T = segment length and Δf = 1/T.
+2. **PSD:** one-sided S_n(f), estimated with Welch's method (median averaging, 4 s segments, 50% overlap, Hann window) from off-source data.
+3. **Whitening:** d_w(f) = d̃(f) / sqrt(S_n(f) / (4Δf)). Each real and imaginary component of whitened noise then has unit variance.
+4. **Noise-weighted inner product:** ⟨a, b⟩ = 4 Re Σ_f a*(f) b(f) / S_n(f) · Δf = Σ_f Re(a_w* b_w).
+5. **Log-likelihood:** log L(θ) = −½ Σ_f |d_w − h_w(θ)|² + const.
+6. **Optimal SNR:** ρ_opt = sqrt(⟨h, h⟩). Network SNR is the root-sum-square over detectors.
+7. **Time:** all times are GPS seconds. t_c is defined at the geocentre. Detector arrival time is t_c + Δt_det(ra, dec, t_c).
+8. **Segment placement:** the analysis segment is [t_trigger − 3 s, t_trigger + 1 s]. A Tukey window (α = 0.1) is applied before the FFT, and its power loss is accounted for when estimating the PSD.
+9. **Frequency band:** 20 ≤ f ≤ 512 Hz. Only these bins are passed to the network (1,969 bins per detector at Δf = 0.25 Hz).
+10. **Units:** masses in solar masses (detector frame), distance in Mpc, angles in radians.
+
+## 7. System Architecture
+
+```
+            ┌───────────────── Simulation (on GPU, on the fly) ─────────────────┐
+ prior ──► intrinsic θ_in ──► SVD waveform bank ──► h+, h× (1 Mpc, ι=0, φ=0)   │
+       └─► extrinsic θ_ex ──► ι factors · antenna patterns · time shifts · 1/d_L ──► h_H1, h_L1
+                                                                               │
+ reference PSD ──► coloured Gaussian noise ──► d = h + n ──► whitening ──► d_w ┘
+                                                                     │
+                 embedding network (SVD-initialised linear + residual MLP)
+                                                                     │
+                       context c ──► conditional neural spline flow q(θ | c)
+                                                                     │
+          samples ──► importance sampling (true likelihood) ──► posterior + efficiency
+```
+
+### 7.1 Package layout
+
+| Module | Responsibility |
+|---|---|
+| `straingauge.data` | Strain download and caching, PSD estimation, windowing, whitening, segment extraction |
+| `straingauge.sim.priors` | Prior distributions, constraints, sampling, standardisation |
+| `straingauge.sim.waveforms` | Waveform bank generation (multiprocessing), SVD basis, compression and reconstruction |
+| `straingauge.sim.projection` | Detector response, time shifts, distance and inclination scaling (torch, batched) |
+| `straingauge.sim.noise` | Coloured Gaussian noise; real noise and glitch segment loaders |
+| `straingauge.models` | Embedding network, flow wrapper, sampling API |
+| `straingauge.likelihood` | Whitened Gaussian likelihood, importance sampling, effective sample size |
+| `straingauge.train` | Training loop, checkpointing and resume, logging |
+| `straingauge.evaluate` | P-P plots, SBC, TARP, JS divergence, corner plots, comparison with bilby and GWTC |
+| `straingauge.robustness` | Glitch injection, PSD drift experiments, OOD scores, mitigation experiments |
+
+## 8. Simulator Specification
+
+### 8.1 Priors
+
+| Parameter | Symbol | Prior | Range |
+|---|---|---|---|
+| Chirp mass | M_c | Uniform | 15–60 M☉ |
+| Mass ratio | q = m₂/m₁ | Uniform | 0.125–1 |
+| Constraint | m₁, m₂ | Rejection | 10–80 M☉ each |
+| Aligned spins | χ₁z, χ₂z | Uniform | −0.9 to 0.9 |
+| Luminosity distance | d_L | ∝ d_L² | 100–2,000 Mpc |
+| Inclination | ι | Uniform in cos ι | [0, π] |
+| Right ascension | ra | Uniform | [0, 2π) |
+| Declination | dec | Uniform in sin(dec) | [−π/2, π/2] |
+| Polarisation | ψ | Uniform | [0, π) |
+| Coalescence phase | φ_c | Uniform | [0, 2π) |
+| Merger time offset | Δt_c | Uniform | ±0.1 s |
+
+### 8.2 Waveform bank
+- 500,000 intrinsic samples (M_c, q, χ₁z, χ₂z), generated with PyCBC `get_fd_waveform` (IMRPhenomD, f_lower = 20 Hz, Δf = 0.25 Hz) at d_L = 1 Mpc, ι = 0, φ_c = 0.
+- SVD basis fitted on 50,000 waveforms. Keep n = 200 components per polarisation, or more if needed to meet the mismatch target.
+- Target: median mismatch < 10⁻⁴ and 99th percentile < 10⁻³ on 10,000 held-out waveforms.
+- Storage format: float32/complex64 coefficients in HDF5 or `.npy` shards with a metadata JSON (parameters, basis, frequency grid, code version).
+
+### 8.3 Extrinsic projection
+- Inclination factors for the (2,2) mode applied to h₊ and h×; phase and inclination sign conventions **must be verified against full PyCBC generation with nonzero ι and φ_c in tests**.
+- Antenna patterns F₊, F× and delays Δt_det from `pycbc.detector.Detector`, vectorised in torch. Precompute detector tensors once.
+- Time shift: h(f) · exp(−2πi f (Δt_c + Δt_det)).
+- Distance scaling: h ∝ 1/d_L.
+
+### 8.4 Noise
+- Stage A: stationary coloured Gaussian noise from one fixed O3a reference PSD per detector.
+- Robustness stage: real O3 strain segments (clean and glitched), whitened with (a) the training PSD and (b) an on-source PSD estimate.
+
+## 9. Model Specification
+
+- **Input:** whitened strain for H1 and L1, real and imaginary parts, 20–512 Hz → 2 × 2 × 1,969 values.
+- **Embedding:** per-detector linear projection initialised with the SVD basis (trainable), followed by a residual MLP (e.g. 6 blocks, width 512, layer norm, GELU) → context c ∈ ℝ¹²⁸.
+- **Flow:** conditional neural spline flow (`zuko.flows.NSF`), 10–15 transforms, 8 spline bins, hidden width 256–512.
+- **Outputs:**
+  - Stage A: (M_c, q, χ_eff, d_L, ι) with sky fixed to the prior-sampled true value given as known
+  - Stage B: (M_c, q, χ₁z, χ₂z, d_L, ι, ra, dec, ψ, Δt_c). φ_c is omitted and therefore marginalised implicitly.
+- **Standardisation:** parameters are mapped to unbounded or standardised space using statistics stored with the checkpoint.
+
+## 10. Training Protocol
+
+- Loss: negative log-likelihood −log q(θ | d), averaged over the batch.
+- Optimiser: AdamW (lr 3e-4 to 1e-3, weight decay 1e-4), cosine schedule with warm-up, gradient clipping at 1.0.
+- Batch size 4,096 to 8,192; mixed precision (bf16 or fp16 with loss scaling).
+- Fresh noise draw and fresh extrinsic parameters every step. Intrinsic parameters are drawn from the bank.
+- Validation: fixed set of 20,000 simulated examples (fixed seed).
+- Checkpoint every epoch (model, optimiser, scheduler, RNG states, standardisation statistics, config hash). Training must resume exactly after a Kaggle session timeout.
+- Compute budget: ≤ 20 GPU-hours per training run on a Kaggle T4/P100.
+
+## 11. Evaluation Protocol
+
+| Test | Data | Metric | Pass criterion |
+|---|---|---|---|
+| P-P plot | 1,000 simulated injections | Per-parameter KS p-value; combined p-value | All curves within 3σ band; combined p > 0.01 |
+| SBC | 1,000 injections, 1,000 samples each | Rank histogram uniformity (χ²) | No systematic ∪ or ∩ shape |
+| TARP | 1,000 injections | Expected coverage vs credibility | Within bootstrap band |
+| Importance sampling | 200 injections, 10⁴ samples each | Sample efficiency ε = ESS / N | Median ε ≥ 1% |
+| Classical baseline | 5 injections | JS divergence vs bilby/dynesty per parameter | JS ≤ 0.05 bits for well-measured parameters |
+| Real events | 5–10 O3 events within prior, network SNR ≥ 12 | JS divergence vs GWTC samples | Reported with discussion of waveform and calibration differences |
+
+## 12. Robustness Study Design
+
+### 12.1 Glitch injection
+- Glitch catalogue: Gravity Spy O3 labels with confidence ≥ 0.9.
+- Classes: Blip, Scattered_Light, Koi_Fish, Tomte (add others if time permits).
+- For each class: 100 glitch instances × 9 time offsets (−2, −1, −0.5, −0.25, 0, 0.25, 0.5, 1, 2 s relative to merger) × 3 signal SNR levels (10, 20, 40).
+- Control: identical injections into nearby clean O3 noise.
+
+### 12.2 PSD drift
+- Train on the reference PSD. Test on clean O3 segments from at least 10 dates spread across O3a and O3b.
+- Quantify mismatch as the SNR-weighted log ratio between true and training PSDs over 20–512 Hz.
+
+### 12.3 Metrics
+- Bias: (posterior median − truth) / posterior standard deviation, per parameter.
+- Coverage: P-P curves per condition.
+- Importance-sampling efficiency per condition.
+- Primary figure: heat map of bias versus glitch class × time offset, for M_c and d_L.
+
+### 12.4 OOD detector
+Scores:
+1. s_IS = −log ε (importance-sampling inefficiency)
+2. s_res = residual Gaussianity statistic after subtracting the maximum-posterior waveform (band-wise χ² plus Anderson–Darling, combined)
+3. s_emb = Mahalanobis distance (or density-model negative log-density) of the context vector relative to clean training contexts
+
+Combine the scores with logistic regression fitted on a held-out calibration split. Report AUROC, and TPR at 5% FPR, overall and per class.
+
+### 12.5 Mitigations (at least one required)
+- **M1, glitch augmentation:** during training, add a real Gravity Spy glitch to noise with probability p ∈ {0.1, 0.3}.
+- **M2, gating:** apply an inverse Tukey window around excess-power times before whitening.
+- **M3, PSD conditioning:** give the network a compressed representation of the PSD as extra context.
+
+Each mitigation is evaluated on the same clean and corrupted test sets.
+
+## 13. Deliverables
+
+| Deliverable | Platform | Phase |
+|---|---|---|
+| Notebook 1: "Gravitational-wave signal processing from scratch" | Kaggle | 1 |
+| Waveform bank dataset | Kaggle Dataset | 2 |
+| Notebook 2: "Amortized inference for black hole mergers" with validation | Kaggle | 4 |
+| Trained model | Kaggle Model | 4 |
+| Notebook 3: "When neural posteriors fail: glitches and PSD drift" | Kaggle | 5 |
+| Python package, tests, configs, figure scripts | GitHub | All |
+| Technical report (4–6 pages) | GitHub (PDF) | 6 |
+
+## 14. Milestones
+
+| Week | Phase | Exit criterion |
+|---|---|---|
+| 1 | 0–1: Setup, signal processing | GW150914 recovered with network SNR ≈ 20–24; whitened noise passes normality test; notebook 1 published |
+| 2 | 2: Simulator | Projection matches PyCBC; SVD mismatch targets met; bank published |
+| 2–3 | 3: Model and training (stage A) | Validation loss plateaus; sensible posteriors on test injections |
+| 4 | 4: Validation (stage B if time) | Pass criteria in §11; notebook 2 and model published |
+| 5 | 5: Robustness | Bias heat maps, OOD AUROC, one mitigation evaluated; notebook 3 published |
+| 6 | 6: Packaging | README, reproducibility targets, technical report |
+
+## 15. Risks and Mitigations
+
+| Risk | Likelihood | Impact | Response |
+|---|---|---|---|
+| Normalisation or time-convention bug | High | High | Conventions in §6 enforced by unit tests against gwpy and PyCBC |
+| Kaggle session timeouts | High | Medium | Exact-resume checkpointing |
+| Training does not converge in budget | Medium | High | Stage A reduced parameter set; smaller flow; fewer frequency bins |
+| Real events at prior edges | Medium | Medium | Select events by catalogue median values inside prior with margin |
+| Gravity Spy labels noisy | Medium | Low | Confidence threshold ≥ 0.9; visual spot checks via Q-transform |
+| Library installation problems on Kaggle | Medium | Medium | Pinned versions; install cell tested at start of each notebook |
+| Scope creep (precession, more detectors) | Medium | Medium | Out-of-scope list in §4; only after Phase 5 |
+
+## 16. Reproducibility Requirements
+
+- All randomness seeded and recorded; configs stored as YAML and hashed into checkpoint metadata.
+- `make test`, `make figures` and `make reproduce-<experiment>` targets.
+- Pinned dependency versions in `pyproject.toml`.
+- Each figure in the report is produced by one script in `scripts/figures/`.
+
+## 17. References
+
+- Abbott et al. (LVK), GWTC-3: Compact binary coalescences observed during the second part of the third observing run.
+- Abbott et al. (LVK), Open data from the third observing run of LIGO, Virgo, KAGRA and GEO.
+- Ashton et al., Bilby: a user-friendly Bayesian inference library for gravitational-wave astronomy.
+- Cutler & Flanagan, Gravitational waves from merging compact binaries: how accurately can one extract the binary's parameters from the inspiral waveform?
+- Dax et al., Real-time gravitational wave science with neural posterior estimation.
+- Dax et al., Neural importance sampling for rapid and reliable gravitational-wave inference.
+- Durkan et al., Neural spline flows.
+- Glanzer et al., Data quality up to the third observing run of Advanced LIGO: Gravity Spy glitch classifications.
+- Husa et al. and Khan et al., Frequency-domain gravitational waves from non-precessing black-hole binaries (IMRPhenomD, parts I and II).
+- Lemos et al., Sampling-based accuracy testing of posterior estimators for general inference (TARP).
+- Talts et al., Validating Bayesian inference algorithms with simulation-based calibration.
+- Zevin et al., Gravity Spy: integrating Advanced LIGO detector characterization, machine learning, and citizen science.
