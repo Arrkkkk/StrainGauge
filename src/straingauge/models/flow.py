@@ -71,15 +71,22 @@ class PosteriorModel(nn.Module):
             hidden_features=tuple(int(h) for h in flow["hidden"]),
         )
 
-    def context(self, data: torch.Tensor, sky: torch.Tensor) -> torch.Tensor:
-        """Context [B, out_features + 3] from whitened data [B, D, F] and sky [B, 2]."""
-        e = self.embedding(data)
+    def context(self, data: torch.Tensor, sky: torch.Tensor, *, amp: bool = False) -> torch.Tensor:
+        """Context [B, out_features + 3] from whitened data [B, D, F] and sky
+        [B, 2]. ``amp`` runs the embedding under float16 autocast (optional) and returns
+        the context in float32, the flow's precision."""
+        with torch.autocast(data.device.type, dtype=torch.float16, enabled=amp):
+            e = self.embedding(data)
+        if amp:
+            e = e.float()
         return torch.cat([e, sky_features(sky).to(e.dtype)], dim=-1)
 
-    def log_prob(self, theta: torch.Tensor, data: torch.Tensor, sky: torch.Tensor) -> torch.Tensor:
+    def log_prob(
+        self, theta: torch.Tensor, data: torch.Tensor, sky: torch.Tensor, *, amp: bool = False
+    ) -> torch.Tensor:
         """``log q(theta | d)`` [B] in physical units (float32)."""
         z, logdet = self.params(theta)
-        ctx = self.context(data, sky)
+        ctx = self.context(data, sky, amp=amp)
         return self.flow(ctx).log_prob(z.to(ctx.dtype)) + logdet.to(ctx.dtype)
 
     @torch.no_grad()

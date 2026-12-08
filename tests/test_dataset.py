@@ -134,61 +134,12 @@ T_TRIGGER = 1242459857.4  # GW190521_074359 (any GPS time would do)
 
 
 @pytest.fixture(scope="module")
-def setup(cfg):
-    """12 bank-convention waveforms, an exact (full-rank) basis and two analytic PSDs."""
-    from straingauge.data import tukey_power_correction
-    from straingauge.sim.priors import INTRINSIC_KEYS, priors_from_config
-    from straingauge.sim.projection import DetectorNetwork
-    from straingauge.sim.waveforms import (
-        SVDBasis,
-        band_frequencies,
-        band_waveform,
-        whitening_weights,
-    )
-
-    s, w = cfg["segment"], cfg["waveform"]
-    band = band_frequencies(s["f_min"], s["f_max"], w["delta_f"])
-    intr, _ = priors_from_config(cfg)
-    draw = intr.sample(12, np.random.default_rng(SEED))
-    params = np.stack([draw[k] for k in INTRINSIC_KEYS], axis=1)
-    h0 = np.stack([band_waveform(t, w, band) for t in params]).astype(complex)
-    psd = np.stack([analytic_psd(band), 1.3 * analytic_psd(band * 1.05)])
-    basis = SVDBasis.fit(h0, whitening_weights(psd[0], w["delta_f"]), max_rank=12)
-    coeffs, norms = basis.compress(h0)
-    c = tukey_power_correction(int(s["duration"] * s["sample_rate"]), s["tukey_alpha"])
-    return {
-        "band": band,
-        "h0": basis.decompress(coeffs, norms),
-        "params": params,
-        "psd": psd,
-        "basis": basis,
-        "coeffs": coeffs,
-        "norms": norms,
-        "c": c,
-        "net": DetectorNetwork(("H1", "L1"), T_TRIGGER),
-    }
+def setup(stage_a_setup):
+    return stage_a_setup
 
 
 def _simulator(cfg, st, dtype):
-    from straingauge.sim.dataset import StageASimulator
-
-    p = cfg["priors"]
-    return StageASimulator(
-        torch.tensor(st["coeffs"]),
-        torch.tensor(st["norms"]),
-        torch.tensor(st["params"]),
-        torch.tensor(st["basis"].vh),
-        torch.tensor(st["basis"].weights),
-        torch.tensor(st["psd"]),
-        torch.tensor(st["band"]),
-        st["net"],
-        T_TRIGGER,
-        st["c"],
-        cfg["waveform"]["delta_f"],
-        tuple(p["luminosity_distance"]),
-        tuple(p["delta_tc"]),
-        dtype=dtype,
-    )
+    return st["make"](dtype)
 
 
 def _reference(cfg, st, rows, ext):

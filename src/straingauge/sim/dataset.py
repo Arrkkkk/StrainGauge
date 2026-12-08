@@ -214,6 +214,27 @@ class StageASimulator:
             reference_distance=self.reference_distance,
         )
 
+    def stage_a_theta(self, rows: torch.Tensor, ext: dict[str, torch.Tensor]) -> torch.Tensor:
+        """Stage-A parameters [B, 5] (``STAGE_A_KEYS``) for bank rows and extrinsics."""
+        p = self.params[rows]
+        return torch.stack(
+            [
+                p[:, 0],
+                p[:, 1],
+                chi_eff(p[:, 1], p[:, 2], p[:, 3]),
+                ext["luminosity_distance"],
+                torch.cos(ext["inclination"]),
+            ],
+            dim=-1,
+        )
+
+    def sample_theta(self, n: int, generator: torch.Generator) -> torch.Tensor:
+        """Prior draw of stage-A parameters [n, 5] without simulating data."""
+        dev = generator.device
+        rows = torch.randint(self.n_rows, (n,), generator=generator, device=dev)
+        ext = sample_extrinsic(n, self.distance, self.delta_tc, generator)
+        return self.stage_a_theta(rows, ext)
+
     def sample(
         self,
         batch: int,
@@ -245,17 +266,7 @@ class StageASimulator:
             from .noise import whitened_noise
 
             h = h + whitened_noise(tuple(h.shape), generator, dtype=self.dtype)
-        p = self.params[rows]
-        theta = torch.stack(
-            [
-                p[:, 0],
-                p[:, 1],
-                chi_eff(p[:, 1], p[:, 2], p[:, 3]),
-                ext["luminosity_distance"],
-                torch.cos(ext["inclination"]),
-            ],
-            dim=-1,
-        )
+        theta = self.stage_a_theta(rows, ext)
         sky = torch.stack([ext["ra"], ext["dec"]], dim=-1)
         return {"theta": theta, "sky": sky, "data": h, "snr": snr, "extrinsic": ext, "rows": rows}
 

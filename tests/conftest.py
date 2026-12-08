@@ -1,4 +1,5 @@
-"""Shared fixtures: configuration, synthetic coloured noise and cached GWOSC data."""
+"""Shared fixtures: configuration, synthetic coloured noise, cached GWOSC data and a
+toy stage-A bank that needs no downloaded data."""
 
 from __future__ import annotations
 
@@ -10,6 +11,8 @@ import pytest
 from straingauge.data import event_gps, fetch_strain, load_config, off_source_window
 
 ROOT = Path(__file__).resolve().parents[1]
+SEED = 20261209
+T_TRIGGER = 1242459857.4  # GW190521_074359 (any GPS time would do)
 
 
 @pytest.fixture(scope="session")
@@ -71,3 +74,65 @@ def event_data(cfg):
         return cache[event]
 
     return _load
+
+
+@pytest.fixture(scope="session")
+def stage_a_setup():
+    """12 bank-convention waveforms, an exact (full-rank) basis, two analytic PSDs and
+    a factory ``make(dtype)`` for a :class:`StageASimulator` over them."""
+    torch = pytest.importorskip("torch")
+    from straingauge.data import load_config, tukey_power_correction
+    from straingauge.sim.dataset import StageASimulator
+    from straingauge.sim.priors import INTRINSIC_KEYS, priors_from_config
+    from straingauge.sim.projection import DetectorNetwork
+    from straingauge.sim.waveforms import (
+        SVDBasis,
+        band_frequencies,
+        band_waveform,
+        whitening_weights,
+    )
+
+    cfg = load_config(ROOT / "configs" / "phase2.yaml")
+    s, w, p = cfg["segment"], cfg["waveform"], cfg["priors"]
+    band = band_frequencies(s["f_min"], s["f_max"], w["delta_f"])
+    intr, _ = priors_from_config(cfg)
+    draw = intr.sample(12, np.random.default_rng(SEED))
+    params = np.stack([draw[k] for k in INTRINSIC_KEYS], axis=1)
+    h0 = np.stack([band_waveform(t, w, band) for t in params]).astype(complex)
+    psd = np.stack([analytic_psd(band), 1.3 * analytic_psd(band * 1.05)])
+    basis = SVDBasis.fit(h0, whitening_weights(psd[0], w["delta_f"]), max_rank=12)
+    coeffs, norms = basis.compress(h0)
+    c = tukey_power_correction(int(s["duration"] * s["sample_rate"]), s["tukey_alpha"])
+    net = DetectorNetwork(("H1", "L1"), T_TRIGGER)
+
+    def make(dtype=torch.complex64, rows=slice(None)):
+        return StageASimulator(
+            torch.tensor(coeffs[rows]),
+            torch.tensor(norms[rows]),
+            torch.tensor(params[rows]),
+            torch.tensor(basis.vh),
+            torch.tensor(basis.weights),
+            torch.tensor(psd),
+            torch.tensor(band),
+            net,
+            T_TRIGGER,
+            c,
+            w["delta_f"],
+            tuple(p["luminosity_distance"]),
+            tuple(p["delta_tc"]),
+            dtype=dtype,
+        )
+
+    return {
+        "cfg": cfg,
+        "band": band,
+        "h0": basis.decompress(coeffs, norms),
+        "params": params,
+        "psd": psd,
+        "basis": basis,
+        "coeffs": coeffs,
+        "norms": norms,
+        "c": c,
+        "net": net,
+        "make": make,
+    }
