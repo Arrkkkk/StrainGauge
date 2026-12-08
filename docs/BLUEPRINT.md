@@ -60,8 +60,8 @@ Every notebook and the README must cite GWOSC and the LVK as the data source.
 These conventions are the most common source of silent bugs. Every function must follow them, and tests must check them.
 
 1. **Fourier transform:** d̃(f) = Δt · FFT(d), where Δt = 1/f_s, T = segment length and Δf = 1/T.
-2. **PSD:** one-sided S_n(f), estimated with Welch's method (median averaging, 4 s segments, 50% overlap, Hann window) from off-source data.
-3. **Whitening:** d_w(f) = d̃(f) / sqrt(S_n(f) / (4Δf)). Each real and imaginary component of whitened noise then has unit variance.
+2. **PSD:** one-sided S_n(f), estimated with Welch's method (median averaging, 4 s segments, 50% overlap) from off-source data. **The Welch window must be identical to the analysis-segment window, Tukey(α = 0.1).** A PSD estimated with a lower-leakage window (e.g. Hann) than the segment window lets strong spectral lines leak into neighbouring bins of the segment spectrum without appearing in the PSD; this inflated the whitened variance by up to ~2,000× in single bins in Phase 1 (see §6.1).
+3. **Whitening:** d_w(f) = d̃(f) / sqrt(c · S_n(f) / (4Δf)), where c = mean(w²) is the window power correction (c = 0.9375 for Tukey α = 0.1). Each real and imaginary component of whitened noise then has unit variance. This is the same role as bilby's window factor.
 4. **Noise-weighted inner product:** ⟨a, b⟩ = 4 Re Σ_f a*(f) b(f) / S_n(f) · Δf = Σ_f Re(a_w* b_w).
 5. **Log-likelihood:** log L(θ) = −½ Σ_f |d_w − h_w(θ)|² + const.
 6. **Optimal SNR:** ρ_opt = sqrt(⟨h, h⟩). Network SNR is the root-sum-square over detectors.
@@ -69,6 +69,28 @@ These conventions are the most common source of silent bugs. Every function must
 8. **Segment placement:** the analysis segment is [t_trigger − 3 s, t_trigger + 1 s]. A Tukey window (α = 0.1) is applied before the FFT, and its power loss is accounted for when estimating the PSD.
 9. **Frequency band:** 20 ≤ f ≤ 512 Hz. Only these bins are passed to the network (1,969 bins per detector at Δf = 0.25 Hz).
 10. **Units:** masses in solar masses (detector frame), distance in Mpc, angles in radians.
+
+### 6.1 Whitening validation criteria (real data)
+
+Real detector data is not exactly Gaussian, and whitening with an estimated PSD adds a small scatter, so a strict goodness-of-fit pass on ~30,000 values is the wrong test. Phase 1 results (8 off-source segments, 31,504 values, GW150914 and GW190521_074359, H1 and L1) showed:
+
+| PSD window | Whitened variance | Anderson-Darling | Bins with variance > 3 |
+|---|---|---|---|
+| Hann (original convention) | 1.01 to 10.2 | 2.5 to 4,321 | 14 to 103 |
+| Tukey(α = 0.1), matched to segment | 0.99 to 1.02 | 0.46 to 1.23 | 0 to 4 |
+
+Criteria for real off-source noise, applied in the 20 to 512 Hz band with the matched-window PSD:
+
+1. Whitened variance per real/imaginary component within [0.95, 1.05].
+2. Fewer than 0.5% of frequency bins with per-bin variance > 3 (a line census listing their frequencies is reported, not masked).
+3. Fraction of |x| > 3 within a factor 2 of the Gaussian expectation (0.27%).
+4. The Anderson-Darling statistic is reported next to the value obtained when the identical pipeline is run on simulated stationary Gaussian noise. A value far above the simulated one is flagged and discussed, not silently accepted or loosened.
+
+Known persistent lines (e.g. 60 Hz in H1, 307.5 Hz in L1 in the tested segments) are documented, not removed. They are genuine non-stationary features and are relevant to the Phase 5 robustness study.
+
+### 6.2 SNR reporting
+
+Matched-filter network SNRs are reported both with the window power correction (the whitening convention) and without it. The signal lies in the flat part of the window, so the corrected value is larger by 1/sqrt(c) ≈ 1.033. For GW150914 the Phase 1 values are 24.74 (corrected) and 23.95 (uncorrected). Published pipeline values are about 24; acceptance range for tests: 22 to 26.
 
 ## 7. System Architecture
 
@@ -215,7 +237,7 @@ Each mitigation is evaluated on the same clean and corrupted test sets.
 
 | Week | Phase | Exit criterion |
 |---|---|---|
-| 1 | 0–1: Setup, signal processing | GW150914 recovered with network SNR ≈ 20–24; whitened noise passes normality test; notebook 1 published |
+| 1 | 0–1: Setup, signal processing | GW150914 recovered with network SNR in 22–26 (reported with and without window correction), peak times within ±50 ms of the catalogue; whitened off-source noise meets the §6.1 criteria; notebook 1 published |
 | 2 | 2: Simulator | Projection matches PyCBC; SVD mismatch targets met; bank published |
 | 2–3 | 3: Model and training (stage A) | Validation loss plateaus; sensible posteriors on test injections |
 | 4 | 4: Validation (stage B if time) | Pass criteria in §11; notebook 2 and model published |
