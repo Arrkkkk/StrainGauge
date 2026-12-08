@@ -296,13 +296,18 @@ def test_gw150914_recovered(cfg, event_data):
         w, bank, cfg["sample_rate"], t, f_min=cfg["band"]["f_min"], f_max=cfg["band"]["f_max"]
     )
     log.warning(
-        "GW150914: network SNR %.3f, Mc %.1f, peak times %s, peak SNRs %s",
+        "GW150914: network SNR %.3f (uncorrected %.3f), Mc %.1f, peak times %s, peak SNRs %s",
         res["network_snr"],
+        res["network_snr_uncorrected"],
         mc[res["template_index"]],
         res["peak_time"],
         res["peak_snr"],
     )
-    assert 20.0 <= res["network_snr"] <= 24.0
+    # Published pipeline matched-filter network SNRs for GW150914 are about 24. The
+    # original [20, 24] range was an unjustified estimate; [22, 26] brackets the
+    # published value with room for our coarse, non-spinning template grid and the
+    # ~3% Tukey power correction (see search_event Notes).
+    assert 22.0 <= res["network_snr"] <= 26.0
     # Catalogue GPS is geocentric and rounded to 0.1 s: +/- 50 ms.
     for det_t in res["peak_time"].values():
         assert abs(det_t - cfg["event"]["gps"]) <= 0.050
