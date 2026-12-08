@@ -258,3 +258,48 @@ class StageASimulator:
         )
         sky = torch.stack([ext["ra"], ext["dec"]], dim=-1)
         return {"theta": theta, "sky": sky, "data": h, "snr": snr, "extrinsic": ext, "rows": rows}
+
+
+def fit_signal_basis(
+    sim: StageASimulator,
+    rows: torch.Tensor,
+    generator: torch.Generator,
+    max_rank: int,
+    *,
+    batch: int = 2000,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Per-detector complex SVD basis of noise-free whitened, unit-norm signals.
+
+    Each bank row in ``rows`` is projected once with fresh extrinsic parameters (so
+    ``delta_tc`` and the detector delays cover their full range) and normalised to
+    unit norm per detector; the basis is the top eigenvectors of the Gram matrix,
+    accumulated in complex128.
+
+    Returns
+    -------
+    vh : complex128 tensor [D, max_rank, F]
+        Orthonormal rows per detector, descending eigenvalue.
+    eigenvalues : float64 tensor [D, max_rank]
+    """
+    gram = None
+    for i in range(0, len(rows), batch):
+        r = rows[i : i + batch]
+        ext = sample_extrinsic(len(r), sim.distance, sim.delta_tc, generator)
+        x = sim.signals(r, ext).to(torch.complex128)
+        x = x / torch.linalg.vector_norm(x, dim=-1, keepdim=True)
+        g = torch.einsum("bdi,bdj->dij", x.conj(), x)
+        gram = g if gram is None else gram + g
+    evals, evecs = torch.linalg.eigh(gram)
+    order = torch.argsort(evals, dim=-1, descending=True)[:, :max_rank]
+    vecs = torch.stack([evecs[d][:, order[d]] for d in range(len(order))])
+    vals = torch.stack([evals[d][order[d]] for d in range(len(order))])
+    return vecs.conj().transpose(-2, -1), vals
+
+
+def captured_fraction(vh: torch.Tensor, h: torch.Tensor, rank: int) -> torch.Tensor:
+    """Fraction of each signal's power in the span of the first ``rank`` rows, [B, D].
+
+    ``vh`` is [D, r_max, F]; ``h`` is [B, D, F].
+    """
+    c = torch.einsum("bdf,drf->bdr", h, vh[:, :rank].conj())
+    return (c.abs() ** 2).sum(-1) / (h.abs() ** 2).sum(-1)

@@ -277,3 +277,22 @@ def test_torch_extrinsic_prior_matches_numpy_prior(cfg):
         # Seven tests at a fixed seed; under the null each p is uniform, so 1e-3
         # rejects a correct sampler with probability < 1%.
         assert pv > 1e-3, (k, pv)
+
+
+def test_fit_signal_basis_is_orthonormal_and_captures_fit_set(cfg, setup):
+    from straingauge.sim.dataset import captured_fraction, fit_signal_basis, sample_extrinsic
+
+    sim = _simulator(cfg, setup, torch.complex128)
+    rows = torch.arange(12).repeat(5)  # 60 projections of 12 waveforms
+    vh, ev = fit_signal_basis(sim, rows, torch.Generator().manual_seed(1), 80, batch=25)
+    assert vh.shape == (2, 80, len(setup["band"])) and torch.all(ev[:, :-1] >= ev[:, 1:])
+    eye = torch.eye(80, dtype=torch.complex128)
+    assert torch.allclose(vh @ vh.conj().transpose(-2, -1), eye.expand(2, 80, 80), atol=1e-10)
+    # Rank 80 > 60 fitted signals: their span is captured exactly (same generator seed
+    # reproduces the extrinsics drawn during the fit).
+    gen = torch.Generator().manual_seed(1)
+    ext = [sample_extrinsic(m, sim.distance, sim.delta_tc, gen) for m in (25, 25, 10)]
+    ext = {k: torch.cat([e[k] for e in ext]) for k in ext[0]}
+    frac = captured_fraction(vh, sim.signals(rows, ext), 80)
+    assert torch.allclose(frac, torch.ones_like(frac), atol=1e-10)
+    assert torch.all(captured_fraction(vh, sim.signals(rows, ext), 10) <= 1 + 1e-12)
