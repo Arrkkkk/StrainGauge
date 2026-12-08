@@ -1,0 +1,40 @@
+# Phase 1: signal-processing foundations (BLUEPRINT.md section 6).
+event:
+  name: GW150914
+  gps: 1126259462.4          # catalogue geocentric GPS, rounded to 0.1 s
+comparison_event:
+  name: GW190521_074359
+detectors: [H1, L1]
+sample_rate: 4096            # Hz
+
+segment:
+  before: 3.0                # s before trigger
+  after: 1.0                 # s after trigger
+  tukey_alpha: 0.1
+
+off_source:
+  duration: 256.0            # s
+  gap: 2.0                   # s between off-source end and analysis-segment start
+
+psd:
+  seg_len: 4.0               # s
+  overlap: 0.5               # fraction
+  window: hann
+  average: median
+
+band:
+  f_min: 20.0                # Hz
+  f_max: 512.0               # Hz
+
+templates:
+  approximant: IMRPhenomD
+  mc_min: 20.0               # Msun, detector frame
+  mc_max: 40.0
+  mc_step: 0.5
+  q: 0.8
+  spin1z: 0.0
+  spin2z: 0.0
+  f_lower: 20.0              # Hz
+
+seeds:
+  tests: 20261208
