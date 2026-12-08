@@ -371,7 +371,7 @@ def test_fetch_strain_crops_covering_cache(tmp_path):
     from straingauge.data import fetch_strain
 
     x = np.arange(64 * 16, dtype=float)
-    ts = TimeSeries(x, t0=1000.0, sample_rate=16)
+    ts = TimeSeries(x, t0=1000.0, sample_rate=16, name="H1:TEST")
     ts.write(tmp_path / "H1_1000.000_1064.000_16.hdf5", format="hdf5")
     out = fetch_strain("H1", 1010.5, 1020.5, sample_rate=16, cache_dir=tmp_path)
     assert len(out) == 160
