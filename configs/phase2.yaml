@@ -1,0 +1,52 @@
+# Phase 2: priors, waveform bank and extrinsic projection (BLUEPRINT.md section 8).
+
+priors:                       # section 8.1
+  chirp_mass: [15.0, 60.0]    # Msun, detector frame, uniform
+  mass_ratio: [0.125, 1.0]    # q = m2/m1, uniform
+  component_mass: [10.0, 80.0]  # Msun, rejection on m1 and m2
+  chi: [-0.9, 0.9]            # aligned spins chi1z, chi2z, uniform
+  luminosity_distance: [100.0, 2000.0]  # Mpc, p ∝ d_L^2
+  delta_tc: [-0.1, 0.1]       # s, geocentric t_c = t_trigger + delta_tc
+  # inclination: uniform in cos; ra uniform [0, 2pi); dec uniform in sin;
+  # polarization uniform [0, pi); phase uniform [0, 2pi)
+
+segment:                      # Phase 1 conventions (BLUEPRINT.md section 6)
+  sample_rate: 4096           # Hz
+  duration: 4.0               # s
+  before: 3.0                 # s of segment before t_trigger
+  tukey_alpha: 0.1
+  f_min: 20.0                 # Hz
+  f_max: 512.0                # Hz
+
+waveform:                     # section 8.2
+  approximant: IMRPhenomD
+  f_lower: 20.0               # Hz
+  delta_f: 0.25               # Hz
+  reference_distance: 1.0     # Mpc
+  max_duration: 2.7           # s: 3 s pre-trigger - 0.1 s max |delta_tc| - 0.2 s Tukey taper
+
+bank:
+  n: 500000
+  shard_size: 10000
+  seed: 20261209
+  out_dir: data/bank
+  workers: 0                  # 0 = os.cpu_count()
+
+svd:
+  n_train: 50000
+  n_validation: 5000          # used to choose the rank
+  n_test: 10000               # held out, reported
+  min_rank: 50
+  max_rank: 400
+  median_mismatch: 1.0e-4     # section 8.2 targets
+  p99_mismatch: 1.0e-3
+
+reference_psd:                # section 8.4: one fixed O3a PSD per detector
+  event: GW190521_074359
+  detectors: [H1, L1]
+  off_source_duration: 256.0  # s
+  gap: 2.0                    # s
+  path: data/reference_psd/GW190521_074359.npz
+
+seeds:
+  tests: 20261209
