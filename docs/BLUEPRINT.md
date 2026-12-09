@@ -360,22 +360,84 @@ Not verified: calibration below the ≈ 0.03 resolution above, and amp (fp16) th
 
 ### 14.3 Phase 4a status
 
-Not yet run. Phase 4a is the calibration-at-scale baseline of the stage-A model that every later robustness result is compared with. The Phase 3 test (1,000 injections) could not resolve biases below about 0.03 in ECDF deviation.
+Run on Kaggle (v1): code commit `8362c0e`, one Tesla T4, 591.9 s in total (10 shards of about 51 s), 5,000 injections, seed 20261401. The shards in `data/phase4a/` (git-ignored; the Kaggle v1 output) are the record. `docs/results/phase4a/report.json` and the figures are recomputed from them with `scripts/summarise_calibration.py`. The Kaggle-generated report, which predates the data-based bins, is kept as `docs/results/phase4a/report_kaggle_v1.json`.
 
-Design:
+Phase 4a is the calibration-at-scale baseline that every later robustness result is compared with. The Phase 3 test (1,000 injections) could not resolve biases below about 0.03 in ECDF deviation.
+
+#### Results (generated from `docs/results/phase4a/report.json`)
+
+Overall, all 5,000 injections (cells: KS p / max |ECDF − level|; all inside the 99% band unless marked OUT):
+
+| Route | M_c | q | χ_eff | d_L | cos ι | Fisher p (descriptive) | TARP inside / max dev / KS p |
+|---|---|---|---|---|---|---|---|
+| direct | 0.402 / 0.012 | 0.364 / 0.012 | 0.013 / 0.022 | 0.719 / 0.010 | 0.143 / 0.015 | 0.073 | yes / 0.006 / 0.966 |
+| full | 0.083 / 0.017 | 0.263 / 0.014 | 0.118 / 0.015 | 0.695 / 0.009 | 0.788 / 0.008 | 0.216 | yes / 0.013 / 0.345 |
+
+Fraction of P-P curves outside their own 99% band:
+
+| Route | overall | precision quintiles | true-SNR bins (diagnostic) |
+|---|---|---|---|
+| direct | 0.000 | 0.000 | 0.000 |
+| full | 0.000 | 0.000 | 0.040 |
+
+Coverage cells (parameter × level 50/68/90/95%) whose 95% binomial interval excludes the nominal value:
+
+| Route | overall | precision quintiles | true-SNR bins (diagnostic) |
+|---|---|---|---|
+| direct | 2 / 20 | 4 / 100 | 3 / 100 |
+| full | 0 / 20 | 7 / 100 | 8 / 100 |
+
+Full minus direct, all injections (paired, same truths): coverage difference at 50 / 68 / 90 / 95% and maximum P-P curve difference:
+
+| Parameter | Δ coverage 50 / 68 / 90 / 95% | max P-P difference |
+|---|---|---|
+| M_c | -0.0100 / -0.0186 / -0.0166 / -0.0048 | 0.021 |
+| q | -0.0098 / -0.0152 / -0.0100 / -0.0034 | 0.016 |
+| χ_eff | -0.0110 / -0.0172 / -0.0054 / -0.0050 | 0.016 |
+| d_L | -0.0020 / -0.0100 / -0.0016 / -0.0016 | 0.010 |
+| cos ι | +0.0056 / +0.0022 / +0.0016 / +0.0036 | 0.014 |
+
+Data-based precision quintiles (valid calibration test; equal-count quintiles of posterior std of M_c / prior std, per route; cells: max |ECDF − level|, all inside unless marked OUT):
+
+| Route | Quintile (ratio range) | n | M_c | q | χ_eff | d_L | cos ι | TARP | Coverage cells outside |
+|---|---|---|---|---|---|---|---|---|---|
+| direct | Q1 [0.0207, 0.179] | 1000 | 0.026 | 0.017 | 0.023 | 0.038 | 0.028 | in | 3 / 20 |
+| direct | Q2 [0.179, 0.302] | 1000 | 0.023 | 0.039 | 0.029 | 0.016 | 0.020 | in | 0 / 20 |
+| direct | Q3 [0.302, 0.468] | 1000 | 0.028 | 0.024 | 0.039 | 0.035 | 0.013 | in | 0 / 20 |
+| direct | Q4 [0.468, 0.721] | 1000 | 0.011 | 0.026 | 0.034 | 0.021 | 0.021 | in | 1 / 20 |
+| direct | Q5 [0.721, 1.31] | 1000 | 0.021 | 0.028 | 0.019 | 0.026 | 0.026 | in | 0 / 20 |
+| full | Q1 [0.02, 0.18] | 1000 | 0.026 | 0.028 | 0.021 | 0.033 | 0.036 | in | 1 / 20 |
+| full | Q2 [0.18, 0.303] | 1000 | 0.027 | 0.026 | 0.021 | 0.017 | 0.033 | in | 2 / 20 |
+| full | Q3 [0.304, 0.474] | 1000 | 0.039 | 0.034 | 0.027 | 0.025 | 0.011 | in | 2 / 20 |
+| full | Q4 [0.474, 0.709] | 1000 | 0.026 | 0.026 | 0.046 | 0.023 | 0.036 | in | 2 / 20 |
+| full | Q5 [0.71, 1.19] | 1000 | 0.015 | 0.043 | 0.026 | 0.020 | 0.029 | in | 0 / 20 |
+
+True-SNR bins (conditioned on true SNR: diagnostic, not a calibration test), n per bin: [0, 8) 2321, [8, 12) 1143, [12, 20) 1015, [20, 40) 455, [40, inf) 66.
+P-P curves outside their band in these bins: full, [0, 8), d_L (max deviation 0.026, KS p 0.073).
+
+The one band exceedance in the true-SNR diagnostic bins is a single grid point at credible level 0.0297: the ECDF is 0.0177 and the band's lower edge is 0.0181, an excess of 0.0004 (41 rather than 42 of 2,321 injections). The band in the check and the band in `pp_by_snr.png` are the same object (same grid, α and γ).
+
+How to read these numbers:
+
+- Bands and intervals are per curve and are not corrected across panels. With about a dozen panels per route, five parameters and two routes, a few exceedances are expected by chance at α = 0.01; coverage cells use 95% intervals, so about 1 in 20 is expected outside.
+- The optimal-SNR bins select on the truth (the optimal SNR is a function of the true parameters). Ranks within them are not uniform even for an exact posterior (`tests/test_scale.py`), so they are diagnostic only. The data-based precision quintiles are the valid binned test.
+- The high-SNR bins (n = 455 and n = 66) are underpowered.
+- The Phase 3 distance and inclination pattern is not reproduced at n = 5,000 overall: every overall P-P curve, in both routes, is inside its band.
+
+#### Design
 
 - **Model:** the weights-only release `stage_a_weights.pt` (SHA-256 `e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9`), loaded with `straingauge.models.export.load_export`.
 - **Injections:** N = 5,000 (configurable). They are the intrinsic parameters of the first N bank rows of the held-out SVD test range [55,000, 65,000), with waveforms regenerated uncompressed. Extrinsics and noise are fresh, from seed 20261401. ra and dec are given as known context, as in training.
 - **Noise routes:** every injection is evaluated under both routes with the same truths, so the routes can be compared in pairs: direct whitened noise, and the full coloured-noise, Tukey-window and whitening pipeline. There are 1,000 posterior samples per injection.
 - **Shards:** 500 injections each, resumable; existing shards are skipped. Shard k uses seed s = 20261401 + 10k: extrinsics s, direct noise s + 1, full noise s + 2, posterior sampling s + 3 (direct) and s + 4 (full), TARP references s + 5. Prior widths use seed 20261401 + 100,000.
 - **Shard contents:** per route, the truth rank among the samples, the out-of-prior fraction, the posterior mean and std, the fraction of samples within 5% of a prior edge, and the TARP statistic. Truths, optimal SNR, sky position and TARP reference points are shared between the routes. Raw samples are not stored.
-- **Statistics** (`straingauge.evaluate.scale`), overall and in SNR bins [0, 8), [8, 12), [12, 20), [20, 40), [40, ∞):
+- **Statistics** (`straingauge.evaluate.scale`), computed overall, in data-based precision quintiles (equal-count quintiles of the posterior std of M_c divided by its prior std, per route; a valid calibration test) and in optimal-SNR bins [0, 8), [8, 12), [12, 20), [20, 40), [40, ∞) (conditioned on true SNR: diagnostic, not a calibration test):
   - P-P curves with the 99% simultaneous ECDF-difference band for each bin's own n, and the fraction of curves outside their band.
   - SBC rank histograms (20 bins) with exact binomial 99% intervals per bin.
   - TARP expected coverage: references are uniform in the unit prior box (parameters scaled by their prior bounds) and distances are Euclidean in that box.
   - Central credible-interval coverage at 50, 68, 90 and 95% with Clopper-Pearson 95% intervals.
   - Tail fractions (credible level below 0.01 or above 0.99), the posterior-to-prior std ratio, the prior-edge fraction and the out-of-prior fraction.
-  - The paired full-minus-direct comparison: maximum P-P curve difference and coverage difference.
+  - The paired full-minus-direct comparison: maximum P-P curve difference and coverage difference, overall and in the true-SNR bins (diagnostic). Precision quintiles differ between routes, so they are not used for the paired comparison.
 - **Multiple testing:** bands and intervals are per curve and are not corrected across the many panels. p-values are descriptive; pass/fail uses the bands only.
 - **Entry points:**
   - `scripts/calibrate_stage_a.py` writes the shards.
@@ -387,8 +449,10 @@ Output files (in `/kaggle/working/phase4a` on Kaggle, `data/phase4a` locally):
 
 - `run.json`
 - `shard_0000.npz` … `shard_0009.npz`
-- `report.json`
-- `pp_overall.png`, `pp_by_snr.png`, `sbc_by_snr.png`, `tarp.png`, `coverage.png`
+- `report.json` (and `report_kaggle_v1.json`)
+- `pp_overall.png`
+- data-based bins: `pp_by_precision.png`, `sbc_by_precision.png`, `tarp_by_precision.png`, `coverage_by_precision.png`
+- true-SNR diagnostic bins: `pp_by_snr.png`, `sbc_by_snr.png`, `tarp.png`, `coverage.png`
 
 ## 15. Risks and Mitigations
 
