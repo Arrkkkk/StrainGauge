@@ -510,6 +510,15 @@ The reference validates the network against the Gaussian whitened-noise model of
 - `notebooks/04_reference_validation.ipynb` runs it on a Kaggle CPU session.
 - Outputs go to `/kaggle/working/phase4b` on Kaggle and `data/phase4b` locally.
 
+#### Implementation notes (not amendments), 2026-12-09
+
+- **v1 skipped dynesty.** The first Kaggle run of notebook 04 skipped the dynesty cross-checks. Its report showed "dynesty used: False" and "reference accepted: None". The cause was a bug: inside `run()`, `import dynesty` rebound the argument `dynesty` (the mode string) to the module, so the cross-check was disabled whenever dynesty was installed.
+- **The fix does not change the protocol.** The argument is now `dynesty_mode`, with a regression test. dynesty can also evaluate the likelihood on a worker pool (`--dynesty-workers`), and dynesty is resumable per injection (`dyn_<row>.npz`, with checkpoint and restore). The rows, seeds, nlive, dlogz, IS settings and thresholds are unchanged.
+  - A pooled run batches proposals, so its chain differs from a serial run with the same seed.
+- **Reuse of v1 IS outputs.** The v1 importance-sampling outputs (`inj_<row>.npz`, all 20 injections) are reused unchanged. The fix does not touch the IS code path.
+- **Where the cross-checks run.** The 5 cross-checks run locally on a 4-process pool against those outputs.
+- **Added diagnostics.** `report.json` gains descriptive diagnostics that do not enter the acceptance rule: IS against dynesty log evidence, and flow against dynesty statistics on the cross-check rows.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
