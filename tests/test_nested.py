@@ -50,3 +50,33 @@ def test_dynesty_import_is_lazy():
     import straingauge.evaluate.nested  # noqa: F401
 
     assert "dynesty" not in sys.modules  # imported only inside run_dynesty
+
+
+def _toy_log_l(x):
+    return -0.5 * float(np.sum(((x - 0.5) / 0.05) ** 2))
+
+
+def _identity(u):
+    return u
+
+
+def test_pooled_sampler_resumes_from_checkpoint(tmp_path):
+    """A 2-worker run, stopped and restored from its checkpoint, finishes with the same
+    evidence as an uninterrupted run; both match the analytic Gaussian evidence."""
+    pytest.importorskip("dynesty")
+    from straingauge.evaluate.nested import sample
+
+    kw = {"seed": 3, "nlive": 100, "dlogz": 0.1, "workers": 2}
+    full = sample(_toy_log_l, _identity, 3, **kw)
+    ck = tmp_path / "toy.ckpt"
+    import dynesty
+
+    s = dynesty.NestedSampler(_toy_log_l, _identity, 3, nlive=100, rstate=np.random.default_rng(3))
+    s.run_nested(maxiter=200, print_progress=False, checkpoint_file=str(ck), checkpoint_every=0)
+    assert ck.exists()
+    resumed = sample(_toy_log_l, _identity, 3, checkpoint_file=ck, **kw)
+    assert resumed.niter > 200
+    analytic = 3 * np.log(0.05 * np.sqrt(2 * np.pi))
+    # nested-sampling evidence error ~ sqrt(H / nlive) ~ 0.2 here; allow 4 sigma
+    for r in (full, resumed):
+        assert abs(r.logz[-1] - analytic) < 4 * max(r.logzerr[-1], 0.2)

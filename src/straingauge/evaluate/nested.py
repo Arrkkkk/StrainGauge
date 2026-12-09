@@ -16,13 +16,17 @@ the Phase 4b notebook).
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from ..likelihood import WhitenedLikelihood
 from ..sim.priors import priors_from_config
+
+log = logging.getLogger(__name__)
 
 NAMES = (
     "chirp_mass",
@@ -102,6 +106,74 @@ def make_log_likelihood(
     return log_l
 
 
+_LOG_L: Callable[[np.ndarray], float] | None = None
+
+
+def _log_l(x: np.ndarray) -> float:
+    """Module-level indirection to the active log-likelihood, so that dynesty can pickle
+    it by reference (worker pool and checkpoint files)."""
+    assert _LOG_L is not None
+    return _LOG_L(x)
+
+
+def sample(
+    log_l: Callable[[np.ndarray], float],
+    transform: Callable[[np.ndarray], np.ndarray],
+    ndim: int,
+    *,
+    seed: int,
+    nlive: int,
+    dlogz: float,
+    workers: int = 1,
+    checkpoint_file: str | Path | None = None,
+    checkpoint_every: float = 60.0,
+) -> Any:
+    """Static nested sampling of ``log_l`` [ndim] -> float; returns dynesty's results.
+
+    ``workers > 1`` evaluates the likelihood in a ``fork`` multiprocessing pool (POSIX
+    only; workers inherit the likelihood). Proposals are then batched (queue size
+    ``workers``), so the chain differs from a serial run with the same ``seed``.
+    With ``checkpoint_file``, the sampler state is saved every ``checkpoint_every`` s and
+    an existing file is restored and continued (the transform must be picklable).
+    """
+    import multiprocessing
+
+    import dynesty
+
+    global _LOG_L
+    _LOG_L = log_l
+    pool = multiprocessing.get_context("fork").Pool(workers) if workers > 1 else None
+    ckpt = (
+        {}
+        if checkpoint_file is None
+        else {"checkpoint_file": str(checkpoint_file), "checkpoint_every": checkpoint_every}
+    )
+    try:
+        if checkpoint_file is not None and Path(checkpoint_file).exists():
+            sampler = dynesty.NestedSampler.restore(str(checkpoint_file), pool=pool)
+            log.info(
+                "restored %s at iteration %d (%d calls)", checkpoint_file, sampler.it, sampler.ncall
+            )
+            sampler.run_nested(dlogz=dlogz, print_progress=False, resume=True, **ckpt)
+        else:
+            sampler = dynesty.NestedSampler(
+                _log_l,
+                transform,
+                ndim=ndim,
+                nlive=nlive,
+                rstate=np.random.default_rng(seed),
+                pool=pool,
+                queue_size=workers if pool is not None else None,
+            )
+            sampler.run_nested(dlogz=dlogz, print_progress=False, **ckpt)
+        return sampler.results
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()
+        _LOG_L = None
+
+
 def run_dynesty(
     likelihood: WhitenedLikelihood,
     sim_cfg: Mapping[str, Any],
@@ -112,24 +184,26 @@ def run_dynesty(
     nlive: int = 1000,
     dlogz: float = 0.1,
     n_samples: int = 5000,
+    workers: int = 1,
+    checkpoint_file: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Run dynesty's static nested sampler; return equal-weight samples of ``x`` and
-    ``theta_A``, the log evidence (simulator prior, against noise) and run statistics."""
+    """Run dynesty's static nested sampler (:func:`sample`); return equal-weight samples
+    of ``x`` and ``theta_A``, the log evidence (simulator prior, against noise) and run
+    statistics. ``seconds`` counts this call only (not time before a restored checkpoint)."""
     import time
-
-    import dynesty
 
     t0 = time.monotonic()
     tr = PriorTransform(sim_cfg)
-    sampler = dynesty.NestedSampler(
+    res = sample(
         make_log_likelihood(likelihood, tr, waveform, sky),
         tr,
-        ndim=7,
+        7,
+        seed=seed,
         nlive=nlive,
-        rstate=np.random.default_rng(seed),
+        dlogz=dlogz,
+        workers=workers,
+        checkpoint_file=checkpoint_file,
     )
-    sampler.run_nested(dlogz=dlogz, print_progress=False)
-    res = sampler.results
     rng = np.random.default_rng(seed + 1)
     w = np.exp(res.logwt - res.logz[-1])
     idx = rng.choice(len(w), size=n_samples, replace=True, p=w / w.sum())
@@ -142,5 +216,6 @@ def run_dynesty(
         "n_calls": int(np.sum(res.ncall)),
         "nlive": nlive,
         "dlogz": dlogz,
+        "workers": workers,
         "seconds": time.monotonic() - t0,
     }
