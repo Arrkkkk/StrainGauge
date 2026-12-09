@@ -78,6 +78,133 @@ def fresh_intrinsics(sim_cfg: Mapping[str, Any], n: int, seed: int) -> np.ndarra
     return np.stack([draw[k] for k in INTRINSIC_KEYS], axis=1)
 
 
+def prior_theta(sim_cfg: Mapping[str, Any], n: int, seed: int) -> np.ndarray:
+    """``n`` stage-A parameter vectors [n, 5] from the prior (``seed``: intrinsics,
+    ``seed + 1``: extrinsics). Used for the prior widths in calibration diagnostics."""
+    intr = fresh_intrinsics(sim_cfg, n, seed)
+    p = sim_cfg["priors"]
+    ext = sample_extrinsic(
+        n,
+        tuple(p["luminosity_distance"]),
+        tuple(p["delta_tc"]),
+        torch.Generator().manual_seed(seed + 1),
+    )
+    return _stage_a_theta(intr, ext)
+
+
+def _stage_a_theta(intr: np.ndarray, ext: Mapping[str, torch.Tensor]) -> np.ndarray:
+    return np.stack(
+        [
+            intr[:, 0],
+            intr[:, 1],
+            chi_eff(*(torch.tensor(intr[:, j]) for j in (1, 2, 3))).numpy(),
+            ext["luminosity_distance"].numpy(),
+            np.cos(ext["inclination"].numpy()),
+        ],
+        axis=1,
+    )
+
+
+def injection_signals(
+    sim_cfg: Mapping[str, Any],
+    psd_freqs: np.ndarray,
+    psd: Mapping[str, np.ndarray],
+    detectors: Sequence[str],
+    t_trigger: float,
+    intrinsic: np.ndarray,
+    extrinsic_seed: int,
+) -> dict[str, Any]:
+    """Noise-free whitened stage-A signals for given intrinsic parameters.
+
+    Waveforms are generated uncompressed (:func:`band_waveform`, float64) and projected
+    with extrinsics drawn from ``extrinsic_seed``. Add noise with :func:`add_noise`;
+    calling it once per route on the same signals gives paired test sets with identical
+    truths.
+
+    Parameters
+    ----------
+    intrinsic : ndarray [n, 4]
+        ``(Mc, q, chi1z, chi2z)`` (detector-frame Msun).
+
+    Returns
+    -------
+    dict
+        ``hw`` complex128 tensor [n, D, F] (whitened signal), ``sigma`` [D, F]
+        (``sqrt(c S / (4 df))``), ``band`` [F] (Hz), ``theta`` [n, 5], ``sky`` [n, 2]
+        (ra, dec in rad), ``snr`` [n] (optimal network SNR with ``c``), ``intrinsic``,
+        plus the configs needed by :func:`add_noise`.
+    """
+    from ..data import tukey_power_correction
+    from ..sim.projection import DetectorNetwork
+    from ..sim.waveforms import band_frequencies, band_waveform
+
+    s, w, p = sim_cfg["segment"], sim_cfg["waveform"], sim_cfg["priors"]
+    band = band_frequencies(s["f_min"], s["f_max"], w["delta_f"])
+    n_t = int(s["duration"] * s["sample_rate"])
+    c = tukey_power_correction(n_t, s["tukey_alpha"])
+    S = np.stack([np.interp(band, psd_freqs, psd[d]) for d in detectors])
+    sigma = np.sqrt(c * S / (4.0 * w["delta_f"]))
+    n = len(intrinsic)
+    h0 = np.stack([band_waveform(t, w, band) for t in intrinsic]).astype(complex)
+    ext = sample_extrinsic(
+        n,
+        tuple(p["luminosity_distance"]),
+        tuple(p["delta_tc"]),
+        torch.Generator().manual_seed(extrinsic_seed),
+    )
+    net = DetectorNetwork(tuple(detectors), t_trigger)
+    hw = project_whitened(
+        torch.tensor(h0),
+        torch.tensor(1.0 / sigma),
+        torch.tensor(band),
+        ext,
+        net,
+        t_trigger,
+        reference_distance=w["reference_distance"],
+    )  # complex128 [n, D, F]
+    snr = torch.sqrt(torch.sum(torch.abs(hw) ** 2, dim=(-2, -1))).numpy()
+    return {
+        "hw": hw,
+        "sigma": sigma,
+        "band": band,
+        "theta": _stage_a_theta(intrinsic, ext),
+        "sky": np.stack([ext["ra"].numpy(), ext["dec"].numpy()], axis=1),
+        "snr": snr,
+        "intrinsic": intrinsic,
+        "segment": s,
+        "psd_freqs": psd_freqs,
+        "psd": psd,
+        "detectors": tuple(detectors),
+    }
+
+
+def add_noise(signals: Mapping[str, Any], noise: str, seed: int) -> np.ndarray:
+    """Data [n, D, F] complex64 from :func:`injection_signals` output and a noise route.
+
+    ``noise`` is ``"direct"`` (torch whitened noise from ``seed``), ``"full"`` (numpy
+    coloured noise from ``seed`` through the full pipeline) or ``"none"``.
+    """
+    from ..sim.noise import coloured_noise, whitened_noise
+
+    hw, sigma, s = signals["hw"], signals["sigma"], signals["segment"]
+    if noise == "direct":
+        gen = torch.Generator().manual_seed(seed)
+        data = (hw + whitened_noise(tuple(hw.shape), gen, dtype=torch.complex128)).numpy()
+    elif noise == "full":
+        rng = np.random.default_rng(seed)
+        fs, n_t = s["sample_rate"], int(s["duration"] * s["sample_rate"])
+        x = segment_signals(hw.numpy() * sigma, signals["band"], s)  # [n, D, n_t]
+        for i in range(len(x)):
+            for k, d in enumerate(signals["detectors"]):
+                x[i, k] += coloured_noise(signals["psd_freqs"], signals["psd"][d], n_t, fs, rng)
+        data = to_training_frame(x, sigma, s)
+    elif noise == "none":
+        data = hw.numpy()
+    else:
+        raise ValueError(f"unknown noise route {noise!r}")
+    return data.astype(np.complex64)
+
+
 def make_injections(
     sim_cfg: Mapping[str, Any],
     psd_freqs: np.ndarray,
@@ -89,7 +216,7 @@ def make_injections(
     *,
     noise: str = "direct",
 ) -> dict[str, Any]:
-    """Build ``n`` stage-A injections.
+    """Build ``n`` stage-A injections from fresh intrinsic draws.
 
     Parameters
     ----------
@@ -112,65 +239,12 @@ def make_injections(
         [n, D, F] complex64, ``snr`` [n] (optimal network SNR with ``c``),
         ``intrinsic`` [n, 4].
     """
-    from ..data import tukey_power_correction
-    from ..sim.noise import coloured_noise, whitened_noise
-    from ..sim.projection import DetectorNetwork
-    from ..sim.waveforms import band_frequencies, band_waveform
-
-    s, w, p = sim_cfg["segment"], sim_cfg["waveform"], sim_cfg["priors"]
-    band = band_frequencies(s["f_min"], s["f_max"], w["delta_f"])
-    fs, n_t = s["sample_rate"], int(s["duration"] * s["sample_rate"])
-    c = tukey_power_correction(n_t, s["tukey_alpha"])
-    S = np.stack([np.interp(band, psd_freqs, psd[d]) for d in detectors])
-    sigma = np.sqrt(c * S / (4.0 * w["delta_f"]))
     intr = fresh_intrinsics(sim_cfg, n, seed)
-    h0 = np.stack([band_waveform(t, w, band) for t in intr]).astype(complex)
-    ext = sample_extrinsic(
-        n,
-        tuple(p["luminosity_distance"]),
-        tuple(p["delta_tc"]),
-        torch.Generator().manual_seed(seed + 1),
-    )
-    net = DetectorNetwork(tuple(detectors), t_trigger)
-    hw = project_whitened(
-        torch.tensor(h0),
-        torch.tensor(1.0 / sigma),
-        torch.tensor(band),
-        ext,
-        net,
-        t_trigger,
-        reference_distance=w["reference_distance"],
-    )  # complex128 [n, D, F]
-    snr = torch.sqrt(torch.sum(torch.abs(hw) ** 2, dim=(-2, -1))).numpy()
-    if noise == "direct":
-        gen = torch.Generator().manual_seed(seed + 2)
-        data = (hw + whitened_noise(tuple(hw.shape), gen, dtype=torch.complex128)).numpy()
-    elif noise == "full":
-        rng = np.random.default_rng(seed + 2)
-        x = segment_signals(hw.numpy() * sigma, band, s)  # [n, D, n_t]
-        for i in range(n):
-            for k, d in enumerate(detectors):
-                x[i, k] += coloured_noise(psd_freqs, psd[d], n_t, fs, rng)
-        data = to_training_frame(x, sigma, s)
-    elif noise == "none":
-        data = hw.numpy()
-    else:
-        raise ValueError(f"unknown noise route {noise!r}")
-    theta = np.stack(
-        [
-            intr[:, 0],
-            intr[:, 1],
-            chi_eff(*(torch.tensor(intr[:, j]) for j in (1, 2, 3))).numpy(),
-            ext["luminosity_distance"].numpy(),
-            np.cos(ext["inclination"].numpy()),
-        ],
-        axis=1,
-    )
-    sky = np.stack([ext["ra"].numpy(), ext["dec"].numpy()], axis=1)
+    sig = injection_signals(sim_cfg, psd_freqs, psd, detectors, t_trigger, intr, seed + 1)
     return {
-        "theta": theta,
-        "sky": sky,
-        "data": data.astype(np.complex64),
-        "snr": snr,
+        "theta": sig["theta"],
+        "sky": sig["sky"],
+        "data": add_noise(sig, noise, seed + 2),
+        "snr": sig["snr"],
         "intrinsic": intr,
     }

@@ -123,20 +123,29 @@ def stratified_summary(
     return out
 
 
-def out_of_prior_fraction(
+def out_of_prior_per_injection(
     samples: np.ndarray, component_mass: tuple[float, float]
-) -> dict[str, float]:
-    """Fraction of stage-A samples ``(Mc, q, ...)`` [N, L, P] whose component masses
-    fall outside ``component_mass`` (Msun). The logit map keeps every sample inside the
-    parameter box, so the mass constraint is the only way out of the prior."""
+) -> np.ndarray:
+    """Per-injection fraction [N] of stage-A samples ``(Mc, q, ...)`` [N, L, P] whose
+    component masses fall outside ``component_mass`` (Msun). The logit map keeps every
+    sample inside the parameter box, so the mass constraint is the only way out of the
+    prior."""
     from ..sim.priors import component_masses
 
     m1, m2 = component_masses(samples[..., 0], samples[..., 1])
     lo, hi = component_mass
     bad = (m1 < lo) | (m1 > hi) | (m2 < lo) | (m2 > hi)
-    per = bad.mean(axis=1)
+    return bad.mean(axis=1)
+
+
+def out_of_prior_fraction(
+    samples: np.ndarray, component_mass: tuple[float, float]
+) -> dict[str, float]:
+    """Overall, median and maximum of :func:`out_of_prior_per_injection` (equal sample
+    counts per injection, so the overall fraction is the mean of the per-injection ones)."""
+    per = out_of_prior_per_injection(samples, component_mass)
     return {
-        "overall": float(bad.mean()),
+        "overall": float(per.mean()),
         "median_per_injection": float(np.median(per)),
         "max_per_injection": float(per.max()),
     }
