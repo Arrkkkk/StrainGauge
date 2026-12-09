@@ -652,6 +652,131 @@ Spearman correlations (n = 20): missing SNR vs agreement count ρ = -0.456 (p = 
 - The IS efficiency (ESS divided by the number of proposals) is a candidate out-of-distribution score. *Not yet tested.*
 - If time allows, a stage A v2 with a larger or learned input stage is an option. *Not yet tested.*
 
+### 14.6 Phase 4c protocol (pre-registered, not yet run)
+
+Phase 4c measures how the stage-A v1 posteriors change when simulated contamination is added to the data. This protocol is committed before any contaminated run. Its grid and thresholds are not to be changed after results are seen.
+
+#### 14.6.0 Scope decisions
+
+These are amendments, dated 2026-12-09, recorded before any contamination run. No robustness result exists yet.
+
+- **What 4c and 4d cover.** 4c is the simulated-contamination subset of section 12, run on stage A v1. 4d is the OOD detector and the mitigations (sections 12.4 and 12.5).
+  - Real Gravity Spy glitches, real O3 PSDs from several dates (12.2), and their strain downloads move to Phase 5.
+  - The milestone-5 scope itself is unchanged.
+- **Offsets.** The offsets +1 s and +2 s of 12.1 are dropped: they fall at or after the end of the segment.
+- **Signal SNR.** The fixed signal SNR levels 10, 20 and 40 of 12.1 are replaced by SNR strata of prior-drawn Phase 4a injections. Fixed-SNR cells are not draws from the prior, so they break calibration tests.
+- **Why these changes are not results-driven.** They come from the design review of 2026-12-09, and nothing contaminated has been run.
+
+#### 14.6.1 Design
+
+**Injections and pairing**
+
+- **Injection pool.** The Phase 4a injections (seed 20261401, rows as in `run.json`), on the full route (coloured noise, Tukey window, whitening), with 1,000 flow samples per injection.
+- **Clean partner.** The clean partner of every contaminated datum is the Phase 4a full-route datum, rebuilt from the shard seeds.
+- **Where contamination enters.** It is added in the time domain to the same noise realisation, before whitening.
+- **Common base samples.** The flow is sampled with the same base samples z for the clean and the contaminated datum.
+
+**Strata and headline cells**
+
+- **SNR strata.** Selection is on the true optimal SNR, which is allowed because the comparisons are paired. The strata are [8, 12), [18, 25) and [25, 40), each taking its first 200 rows in row order.
+  - Because the strata are selected on the true SNR, their rank statistics are not calibration tests and are not used for coverage.
+- **Headline cells at n = 1,000.** These use the first 1,000 rows (prior-drawn, no selection):
+  - blip, ρ_g = 20 and 50, at offset 0;
+  - scattered light, ρ_g = 20 and 50, at offset 0;
+  - all 9 drift settings (A in {0.8, 0.9, 1.1, 1.25, 1.5}; β in {−0.5, −0.25, +0.25, +0.5}).
+- **Where coverage is measured.** Coverage and rank statistics use only the unselected headline cells. The 200-row stratum cells for drift stay as designed, for the paired-shift decisions by SNR stratum.
+
+**Contamination families**
+
+1. **Blip.**
+   - A sine-Gaussian with f₀ in {60, 150, 300} Hz and Q in {3, 10}.
+   - Envelope σ_t = Q / (2π f₀); phase uniform.
+   - The morphology is drawn uniformly from these six combinations per injection.
+2. **Scattered light.**
+   - 2 or 3 sine-Gaussian arches, each with envelope σ_t = 0.4 s.
+   - Centre frequency f₀ uniform in [15, f_max] Hz, with f_max in {25, 40, 60} drawn per injection.
+   - Spacing between arches uniform in [0.7, 1.2] s; relative amplitudes uniform in [0.5, 1]; phase uniform.
+   - The glitch time is the centre of the arch group.
+3. **PSD drift (both detectors).**
+   - **(a) Amplitude:** S_true = A S_train, with A in {0.8, 0.9, 1.1, 1.25, 1.5}.
+   - **(b) Tilt:** S_true = S_train (f / 100 Hz)^β, with β in {−0.5, −0.25, +0.25, +0.5}.
+   - The data are whitened with the training PSD; the signals are unchanged.
+   - The mismatch is reported descriptively as the SNR-weighted log ratio between S_true and S_train over 20–512 Hz.
+
+**Glitch placement and strength**
+
+- **Detector.** On the grid, glitches go into H1 only. An L1 replicate (same procedure, glitch in L1) runs on two headline cells: blip ρ_g = 20 at offset 0, and scattered light ρ_g = 20 at offset 0.
+- **Strength.** ρ_g is the norm of the whitened glitch in the glitched detector, in the same inner-product convention as the optimal SNR, with the training whitening. The grid is ρ_g in {5, 10, 20, 50}.
+- **What ρ_g measures.** It is the norm of the in-segment, Tukey-windowed, whitened glitch.
+  - A glitch that lies partly outside the segment or inside the taper (for example scattered light at the early offsets) is therefore scaled up to reach that norm.
+  - The fraction of the unwindowed glitch energy that lies inside the segment is reported per offset as a descriptive quantity.
+- **Offsets.** The glitch-time offset is the glitch centre minus the merger time, in {−2, −1, −0.5, −0.25, 0, +0.25, +0.5} s.
+
+**Grid, seeds and control**
+
+- **Grid cells.**
+  - 2 families × 4 strengths × 7 offsets × 3 strata = 168 glitch cells of 200 injections.
+  - 9 drift settings × 3 strata = 27 drift cells of 200.
+- **Seeds.** The contamination base seed is 20261501. The per-injection draw of morphology, phase and amplitudes is a documented deterministic function of (base seed, cell identifier, row), fixed in the implementation before the first run.
+- **Control.** The control is the pairing itself. At ρ_g = 0, A = 1 and β = 0, the contaminated datum equals the clean datum exactly and every paired metric is exactly zero; this is an implementation test. The sampling-noise floor is measured separately (14.6.2).
+
+#### 14.6.2 Metrics
+
+Metrics are computed per injection and stage-A parameter. The primary parameters are M_c and d_L; q, χ_eff and cos ι are secondary and descriptive.
+
+1. **Paired median shift:** (median of the contaminated posterior − median of the clean posterior) / std of the clean posterior.
+2. **JS divergence** (bits) between the clean and contaminated flow posteriors, with the Phase 4b estimator. Its floor is the JS between two independent 1,000-sample draws from the clean posterior of the same injection (independent seeds), per injection and parameter.
+3. **Change in log q(θ_true | data).**
+4. **Rank statistics** (P-P with the 99% simultaneous band, SBC and TARP, as in Phase 4a) on the headline cells only. They are compared with the clean statistics on the same 1,000 rows. They are not computed on the SNR strata.
+5. **IS efficiency** (ESS / proposals) on the first 20 rows of each headline cell: 10⁵ proposals, K = 1, no escalation, run locally.
+   - This is descriptive only.
+   - The Gaussian likelihood is not valid for glitched data, so no reference accuracy is claimed there.
+6. **Descriptive, per cell:**
+   - η = |P g_w|² / |g_w|² per detector, with P the projector of 14.5.1.
+   - The gain-weighted ratio |W g_w|² / |g_w|², divided by the same ratio for the true signals.
+   - The effective glitch SNR, ρ_g √η.
+   - The reference value of η for a random vector is k / 2F = 400 / 7,876 per detector.
+
+#### 14.6.3 Decision rules
+
+These are fixed in advance and reused from 14.4 without new tuning.
+
+- **Robust cell.** A cell is robust if all three of the following hold for both M_c and d_L:
+  - the median of |paired shift| ≤ 0.2;
+  - the 95% confidence interval of the mean paired shift lies within ±0.2;
+  - the fraction of injections whose JS exceeds max(3 × floor, 0.01 bits) is ≤ 10%.
+- **Breakdown strength.** Per family, stratum, offset and primary parameter: the smallest grid strength at which the cell is not robust, reported with its grid neighbours.
+  - Monotonicity is not assumed.
+  - If no cell fails, the report says "not reached at the largest strength".
+- **Confirmatory tests.** Four in total, with α = 0.05 / 4. All are one-sided Wilcoxon signed-rank tests on paired per-injection differences, except C3, which is a one-sided Spearman correlation.
+  - **C1 (RQ2, "bias is largest for glitches overlapping the merger").** For blips at ρ_g = 20, the M_c |paired shift| is larger at offset 0 than at offset −2 s (strata pooled, n = 600).
+  - **C2a and C2b (RQ2, "low-frequency scattered light mainly biases chirp mass and distance").** For scattered light at ρ_g = 20 and offset 0 (strata pooled, n = 600), the |paired shift| of M_c (C2a) and of d_L (C2b) is larger than the mean |paired shift| of q, χ_eff and cos ι of the same injection.
+  - **C3 (RQ3, "coverage degrades roughly with the mismatch between training and true PSD").** Across the 9 drift headline settings, the Spearman correlation is positive between:
+    - the mismatch magnitude: the SNR-weighted absolute log ratio of 12.2, with weights equal to the injection-averaged signal SNR² density over 20–512 Hz;
+    - and the increase of the M_c maximum |P-P deviation| over the clean value on the same 1,000 rows.
+
+    With n = 9 settings this test has low power. It is stated here so the result can be reported with its n.
+- **RQ4.** RQ4 (diagnostics for untrustworthy posteriors) is addressed in 4d; 4c makes no RQ4 test.
+- **Everything else** is descriptive and is reported with its n and an interval. No other significance claim is made.
+
+#### 14.6.4 Not claimed
+
+This protocol makes no claim about:
+
+- generality to real glitches or real PSD drift;
+- any OOD-detector performance, and no hypothesis about RQ4;
+- any mitigation effect;
+- behaviour outside the stage-A prior and segment;
+- causes of any degradation;
+- the validity of the Gaussian noise model;
+- reference accuracy on glitched data.
+
+For the drift families, an IS reference with the true PSD would be valid, but it is not part of this protocol.
+
+#### 14.6.5 Deviations
+
+Any change after the first contaminated run is reported as a deviation, with its date and reason. Thresholds and the grid are not changed after results are seen.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
