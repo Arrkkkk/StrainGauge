@@ -16,9 +16,17 @@ Per injection: flow samples (``--flow-samples``) and an importance-sampled refer
 (:func:`straingauge.evaluate.importance.reference_posterior`) with the escalation
 schedule ``--schedule`` (``proposals:psi_points`` steps, stopping at the first that
 reaches ``--ess-floor``; injections still below it are flagged unreliable). The first
-selected row of each bin also gets a dynesty run (if dynesty is importable) as a
-cross-check of the reference. Writes ``inj_<row>.npz`` per injection (resumable) and
-``report.json``.
+selected row of each bin also gets a dynesty run (``--dynesty``; ``auto`` runs it when
+dynesty is importable) as a cross-check of the reference, after all importance-sampling
+runs and in order of increasing SNR, optionally on a worker pool (``--dynesty-workers``).
+
+Outputs, all resumable per injection: ``inj_<row>.npz`` (flow and reference samples and
+the record) and, for cross-check rows, ``dyn_<row>.npz`` (dynesty samples and record; an
+interrupted dynesty run continues from ``dyn_<row>.ckpt``). A cross-check whose
+``inj_<row>.npz`` exists but whose ``dyn_<row>.npz`` does not is run without touching the
+importance-sampling file. Finally ``report.json``. Only files named ``.npz`` are
+recognised: browsers sometimes rename downloaded ``.npz`` files to ``.zip``, which must be
+renamed back before resuming.
 """
 
 from __future__ import annotations
@@ -89,7 +97,8 @@ def run(
     flow_samples: int = 5000,
     schedule: Sequence[tuple[int, int]] = SCHEDULE,
     ess_floor: float = 500.0,
-    dynesty: str = "auto",
+    dynesty_mode: str = "auto",
+    dynesty_workers: int = 1,
     nlive: int = 1000,
     dlogz: float = 0.1,
     simulator_config: str | Path | None = None,
@@ -158,15 +167,20 @@ def run(
         )
         sel_path.write_text(json.dumps({"settings": settings, "selection": selection}, indent=1))
 
-    try:
-        import dynesty  # noqa: F401
+    if dynesty_mode not in ("auto", "on", "off"):
+        raise ValueError(f"dynesty_mode must be auto, on or off, not {dynesty_mode!r}")
+    try:  # bound to a private name: the old ``import dynesty`` shadowed the mode argument
+        import dynesty as _dynesty  # noqa: F401
 
         have_dynesty = True
     except ImportError:
         have_dynesty = False
-    use_dynesty = dynesty == "on" or (dynesty == "auto" and have_dynesty)
-    if dynesty == "on" and not have_dynesty:
+    use_dynesty = dynesty_mode == "on" or (dynesty_mode == "auto" and have_dynesty)
+    if dynesty_mode == "on" and not have_dynesty:
         raise ImportError("--dynesty on but dynesty is not installed")
+    renamed = sorted(p.name for p in out.glob("*_*.zip"))
+    if renamed:
+        log.warning("ignoring %s: rename them to .npz to resume", renamed)
 
     prior = StageAPrior(sim_cfg)
     network = DetectorNetwork(dets, rel["t_trigger"])
@@ -176,18 +190,13 @@ def run(
         return np.stack([band_waveform(t, w, band) for t in intr]).astype(complex)
 
     cache_band: list[np.ndarray] = []
-    for sel in selection:
-        path = out / f"inj_{sel['row']}.npz"
-        if path.exists():
-            continue
-        k = (sel["row"] - first) // shard_size
-        sig = shard(k)
-        i = sel["row"] - int(sig["rows"][0])
+
+    def injection(row: int) -> tuple[dict[str, Any], int, WhitenedLikelihood]:
+        sig = shard((row - first) // shard_size)
+        i = row - int(sig["rows"][0])
         cache_band[:] = [sig["band"]]
-        data = sig["direct"][i]
-        sky = sig["sky"][i]
         lik = WhitenedLikelihood(
-            data,
+            sig["direct"][i],
             sig["band"],
             sig["sigma"],
             network,
@@ -195,6 +204,15 @@ def run(
             tuple(sim_cfg["priors"]["delta_tc"]),
             reference_distance=w["reference_distance"],
         )
+        return sig, i, lik
+
+    for sel in selection:
+        path = out / f"inj_{sel['row']}.npz"
+        if path.exists():
+            continue
+        sig, i, lik = injection(sel["row"])
+        data = sig["direct"][i]
+        sky = sig["sky"][i]
         data_t = torch.as_tensor(data.astype(np.complex64))[None]
         sky_t = torch.as_tensor(sky.astype(np.float32))[None]
         torch.manual_seed(sel["row"])
@@ -249,30 +267,50 @@ def run(
             "flow_vs_reference": metrics,
         }
         arrays = {"flow": flow, "reference": ref["samples"], "truth": sig["theta"][i]}
-        if sel["cross_check"] and use_dynesty:
-            from straingauge.evaluate.nested import run_dynesty
-
-            dy = run_dynesty(
-                lik,
-                sim_cfg,
-                waveform,
-                sky,
-                seed=sel["row"],
-                nlive=nlive,
-                dlogz=dlogz,
-                n_samples=flow_samples,
-            )
-            arrays["dynesty"] = dy["samples"]
-            rec["dynesty"] = {
-                "log_evidence": dy["log_evidence"],
-                "log_evidence_err": dy["log_evidence_err"],
-                "n_calls": dy["n_calls"],
-                "seconds": dy["seconds"],
-                "reference_vs_dynesty": accuracy.compare(
-                    ref["samples"], dy["samples"], NAMES, np.random.default_rng([sel["row"], 98])
-                ),
-            }
         np.savez(path, record=json.dumps(rec), **arrays)
+    cross = sorted((s for s in selection if s["cross_check"]), key=lambda s: s["snr"])
+    for sel in cross if use_dynesty else []:
+        inj_path, dyn_path = out / f"inj_{sel['row']}.npz", out / f"dyn_{sel['row']}.npz"
+        if not inj_path.exists() or dyn_path.exists():
+            continue
+        from straingauge.evaluate.nested import run_dynesty
+
+        sig, i, lik = injection(sel["row"])
+        log.info("row %d (SNR %.1f): dynesty, %d workers", sel["row"], sel["snr"], dynesty_workers)
+        dy = run_dynesty(
+            lik,
+            sim_cfg,
+            waveform,
+            sig["sky"][i],
+            seed=sel["row"],
+            nlive=nlive,
+            dlogz=dlogz,
+            n_samples=flow_samples,
+            workers=dynesty_workers,
+            checkpoint_file=out / f"dyn_{sel['row']}.ckpt",
+        )
+        with np.load(inj_path) as f:
+            reference, flow = f["reference"], f["flow"]
+        rec = {
+            "row": sel["row"],
+            "snr": sel["snr"],
+            "log_evidence": dy["log_evidence"],
+            "log_evidence_err": dy["log_evidence_err"],
+            "n_calls": dy["n_calls"],
+            "seconds": dy["seconds"],
+            "workers": dynesty_workers,
+            "nlive": nlive,
+            "dlogz": dlogz,
+            "reference_vs_dynesty": accuracy.compare(
+                reference, dy["samples"], NAMES, np.random.default_rng([sel["row"], 98])
+            ),
+            "flow_vs_dynesty": accuracy.compare(
+                flow, dy["samples"], NAMES, np.random.default_rng([sel["row"], 97])
+            ),
+        }
+        log.info("row %d: dynesty %d calls in %.0f s", sel["row"], dy["n_calls"], dy["seconds"])
+        np.savez(dyn_path, record=json.dumps(rec), samples=dy["samples"], x=dy["x"])
+        (out / f"dyn_{sel['row']}.ckpt").unlink(missing_ok=True)
     report = summarise(out, selection, snr_bins, ess_floor, use_dynesty)
     (out / "report.json").write_text(json.dumps(report, indent=1))
     return report
@@ -305,10 +343,16 @@ def summarise(
                 "fraction_agreeing": float(np.mean(pairs)) if pairs else None,
             }
         )
-    cross = [r for r in recs if "dynesty" in r]
-    cross_ok = [
-        all(m["agrees"] for m in r["dynesty"]["reference_vs_dynesty"].values()) for r in cross
-    ]
+    by_row = {r["row"]: r for r in recs}
+    n_cross = sum(1 for s in selection if s["cross_check"])
+    cross = []
+    for sel in selection:
+        path = out / f"dyn_{sel['row']}.npz"
+        if sel["cross_check"] and path.exists() and sel["row"] in by_row:
+            cross.append(json.loads(str(np.load(path)["record"])))
+    cross_ok = [all(m["agrees"] for m in d["reference_vs_dynesty"].values()) for d in cross]
+    # section 14.4: accepted only if IS agrees with dynesty on every cross-check row
+    accepted = all(cross_ok) if used_dynesty and len(cross) == n_cross > 0 else None
     return {
         "n_injections": len(recs),
         "ess_floor": ess_floor,
@@ -319,9 +363,36 @@ def summarise(
         "by_snr": bins,
         "cross_check": {
             "dynesty_used": used_dynesty,
+            "n_expected": n_cross,
             "n": len(cross),
             "agreeing_injections": int(sum(cross_ok)),
-            "reference_accepted": bool(cross and all(cross_ok)) if used_dynesty else None,
+            "reference_accepted": accepted,
+            "rows": [
+                {
+                    "row": d["row"],
+                    "snr": d["snr"],
+                    "agrees": ok,
+                    "n_calls": d["n_calls"],
+                    "seconds": d["seconds"],
+                    "workers": d["workers"],
+                    "reference_vs_dynesty": d["reference_vs_dynesty"],
+                }
+                for d, ok in zip(cross, cross_ok, strict=True)
+            ],
+        },
+        # descriptive only; not part of the acceptance rule
+        "diagnostics": {
+            "log_evidence": [
+                {
+                    "row": d["row"],
+                    "is": by_row[d["row"]]["log_evidence_is"],
+                    "dynesty": d["log_evidence"],
+                    "dynesty_err": d["log_evidence_err"],
+                    "is_minus_dynesty": by_row[d["row"]]["log_evidence_is"] - d["log_evidence"],
+                }
+                for d in cross
+            ],
+            "flow_vs_dynesty": {str(d["row"]): d["flow_vs_dynesty"] for d in cross},
         },
         "injections": recs,
     }
@@ -341,7 +412,8 @@ def headline(report: dict[str, Any]) -> str:
     )
     lines.append(
         f"dynesty cross-check: used {cc['dynesty_used']}, {cc['agreeing_injections']}"
-        f"/{cc['n']} injections agree; reference accepted: {cc['reference_accepted']}"
+        f"/{cc['n']} injections agree ({cc['n_expected']} required); "
+        f"reference accepted: {cc['reference_accepted']}"
     )
     return "\n".join(lines)
 
@@ -358,6 +430,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("--schedule", default="100000:1,100000:8,100000:16,1000000:16")
     ap.add_argument("--ess-floor", type=float, default=500.0)
     ap.add_argument("--dynesty", choices=("auto", "on", "off"), default="auto")
+    ap.add_argument(
+        "--dynesty-workers", type=int, default=1, help="likelihood worker processes for dynesty"
+    )
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument(
         "--out", default=str(KAGGLE_OUT if KAGGLE_OUT.parent.exists() else "data/phase4b")
@@ -377,7 +452,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         flow_samples=args.flow_samples,
         schedule=schedule,
         ess_floor=args.ess_floor,
-        dynesty=args.dynesty,
+        dynesty_mode=args.dynesty,
+        dynesty_workers=args.dynesty_workers,
         simulator_config=args.simulator_config or str(Path(args.bank) / "phase2.yaml"),
         reference_psd=args.reference_psd,
     )
