@@ -284,7 +284,62 @@ Configuration: `configs/phase2.yaml`. Tests: `tests/test_priors.py`, `tests/test
 
 Closed: compressed bank published as a Kaggle Dataset: https://www.kaggle.com/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/data
 
-### 14.2 Phase 3 status (measured; stage A pipeline, CPU smoke scale only)
+### 14.2 Phase 3 status (measured; stage A trained on a Kaggle GPU)
+
+Exit criterion met: the validation loss plateaus, and posteriors on 1,000 fresh test injections are calibrated within what a 1,000-injection P-P test can resolve (below).
+
+#### Training run
+
+| Item | Result |
+|---|---|
+| Code | commit `c2bb114504cb46cb691de45029976bf83f0eb1a3`, `configs/phase3_kaggle.yaml` (config SHA-256 `e990939b…8743`) |
+| Hardware | one Tesla T4, float32 (no amp) |
+| Throughput | ≈ 24,000 examples/s (0.17 s per step at batch 4,096) |
+| Kaggle versions | v1: steps 0–162,439, 7.75 h (stopped at the session limit); v2: resumed from `last.pt` to step 200,000, 1.8 h including calibration |
+| Final validation NLL (20,000 examples) | 7.6333; `best.pt` is step 198,000, equal to step 200,000 to 4 decimals |
+| Train − validation gap | −0.0246, stable since step 18,000 |
+| Validation NLL by optimal network SNR | [0, 8) 9.491; [8, 12) 7.156; [12, 20) 5.836; [20, 40) 4.184; [40, ∞) 1.896 |
+| Weights-only export reloaded on CPU (`scripts/export_model.py`) | validation NLL 7.6287 on the same 20,000 rows and seed. The 0.0046 difference is expected: the CPU generator draws different extrinsics and noise from the CUDA generator used in training (SNR-bin counts differ slightly) |
+
+#### Calibration (1,000 fresh injections, 1,000 posterior samples each; `docs/results/phase3/report.json`, `pp.png`)
+
+Cells are KS p / maximum |ECDF − level|. The 99% simultaneous band is used for pass/fail. KS and Fisher p-values are descriptive.
+
+| Noise route | M_c | q | χ_eff | d_L | cos ι | Fisher p (descriptive) | All inside 99% band |
+|---|---|---|---|---|---|---|---|
+| direct | 0.896 / 0.016 | 0.093 / 0.038 | 0.896 / 0.017 | 0.079 / 0.038 | 0.093 / 0.037 | 0.132 | yes |
+| full | 0.603 / 0.024 | 0.093 / 0.039 | 0.500 / 0.025 | 0.009 / 0.050 | 0.146 / 0.035 | 0.025 | yes |
+
+By SNR (no band; the bins are small, and the deviations grow as about 1/√n):
+
+| SNR bin | n | M_c | q | χ_eff | d_L | cos ι |
+|---|---|---|---|---|---|---|
+| direct [0, 8) | 480 | 0.809 / 0.027 | 0.442 / 0.038 | 0.660 / 0.030 | 0.096 / 0.054 | 0.049 / 0.059 |
+| direct [8, 12) | 235 | 0.883 / 0.036 | 0.062 / 0.081 | 0.349 / 0.059 | 0.277 / 0.061 | 0.705 / 0.043 |
+| direct [12, 20) | 182 | 0.547 / 0.055 | 0.221 / 0.075 | 0.949 / 0.031 | 0.944 / 0.037 | 0.582 / 0.057 |
+| direct [20, 40) | 91 | 0.988 / 0.043 | 0.661 / 0.071 | 0.588 / 0.079 | 0.358 / 0.086 | 0.047 / 0.140 |
+| direct [40, ∞) | 12 | 0.448 / 0.230 | 0.103 / 0.337 | 0.141 / 0.310 | 0.818 / 0.170 | 0.513 / 0.220 |
+| full [0, 8) | 480 | 0.817 / 0.028 | 0.445 / 0.037 | 0.229 / 0.044 | 0.011 / 0.071 | 0.039 / 0.060 |
+| full [8, 12) | 235 | 0.699 / 0.044 | 0.217 / 0.062 | 0.271 / 0.061 | 0.398 / 0.054 | 0.590 / 0.048 |
+| full [12, 20) | 182 | 0.408 / 0.060 | 0.146 / 0.083 | 0.689 / 0.046 | 0.556 / 0.053 | 0.909 / 0.039 |
+| full [20, 40) | 91 | 0.765 / 0.062 | 0.144 / 0.111 | 0.106 / 0.124 | 0.052 / 0.135 | 0.150 / 0.109 |
+| full [40, ∞) | 12 | 0.612 / 0.200 | 0.659 / 0.190 | 0.414 / 0.237 | 0.753 / 0.180 | 0.840 / 0.157 |
+
+| Item | direct | full |
+|---|---|---|
+| Out-of-prior samples (mass constraint), overall | 0.048% | 0.048% |
+| Out-of-prior, maximum per injection | 1.5% | 4.1% |
+| Injection SNR p1 / p10 / p50 / p90 / p99 | 1.22 / 3.21 / 8.30 / 20.44 / 44.33 | same injections |
+
+Full minus direct, maximum credible-level quantile difference per parameter: M_c 0.018, q 0.017, χ_eff 0.025, d_L 0.029, cos ι 0.029. Checkpoint step 198,000; injection seed 20261299.
+
+What these numbers can and cannot show:
+
+- With 1,000 injections, the 99% simultaneous band is about ±0.055 wide in mid-range. Calibration biases below about 0.03 in ECDF deviation cannot be resolved; "inside the band" does not mean "unbiased at that level".
+- Luminosity distance under full-pipeline noise has KS p 0.009 (descriptive, one of ten tests) and maximum deviation 0.050, still inside the band. The low-SNR bin carries it (KS p 0.011 for [0, 8)); the direct route gives p 0.079. This is the first thing to recheck with more injections; no change was made to pass it.
+- In [40, ∞) there are only 12 injections, so those rows say nothing about calibration.
+
+#### Pipeline verification (CPU, before the GPU run)
 
 | Item | Result |
 |---|---|
@@ -297,13 +352,11 @@ Closed: compressed bank published as a Kaggle Dataset: https://www.kaggle.com/da
 | Model size (full config) | projection 3.15 M, MLP 3.63 M, flow 4.70 M; total 11.5 M parameters |
 | Standardised logit range vs zuko NSF spline bound ±5 (100,000 prior draws) | fraction outside: M_c 8.6e-4, q 1.0e-4, χ_eff 6.0e-5, d_L 4.7e-4, cos ι 3.1e-4 (outside, the spline is the identity) |
 | Training-data optimal network SNR (with c) | median 8.7; p1 1.5, p99 47; 46% below 8, 1.6% above 40 |
-| Exact resume | bit-identical next-step losses (unit test); CLI run interrupted at step 120 and resumed ends at the same validation NLL (11.6900) as the uninterrupted run |
-| CPU smoke run (3.5 M parameters, batch 128, 300 steps, 20,000 rows) | 38 s wall, ≈ 4,300 examples/s; validation NLL 11.89 → 11.69 (n = 512); train − val gap −0.056 ± 0.061 (consistent with zero) |
-| Smoke-model calibration diagnostic (1,000 fresh injections, 1,000 samples each) | direct noise: all five P-P curves inside the 99% simultaneous band (lowest KS p: cos ι 0.004); full pipeline: cos ι leaves the band (KS p 0.002), the other four stay inside; out-of-prior (mass constraint) 4.1% of samples. The smoke model is barely trained, so these numbers only show the diagnostics run end to end |
+| Exact resume | bit-identical next-step losses (unit test); on Kaggle, v2 resumed v1's `last.pt` with matching config and bank hashes |
 
 Verified in Phase 3: the on-the-fly simulator against the Phase 2 projection, float32 accuracy, the noise shortcut's statistics, the parameter map and Jacobian, the posterior wrapper's normalisation, exact checkpoint resume, the split guard, and the P-P machinery (simultaneous-band coverage 105 / 2,000 at α = 0.05; a flow trained on a known Gaussian passes, a half-width posterior fails).
 
-Not verified yet: nothing has run on a GPU or at full scale. GPU throughput, the step count that fits the 20 GPU-hour budget, the full-size model's convergence, the validation-loss plateau, the train − validation gap at 20,000 examples (standard error ≈ 0.01) and the calibration of a trained model are all open. `configs/phase3_kaggle.yaml` (200,000 steps) and `notebooks/02_stage_a_training.ipynb` are untested drafts. The Phase 3 exit criterion (validation loss plateaus; sensible posteriors on test injections) is not met.
+Not verified: calibration below the ≈ 0.03 resolution above, and amp (fp16) throughput, which was not needed. The release weights (`data/models/stage_a_weights.pt`, 60.4 MiB, SHA-256 `e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9`) are kept out of git.
 
 ## 15. Risks and Mitigations
 

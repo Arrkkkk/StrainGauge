@@ -1,8 +1,8 @@
 # Phase 3 full stage-A run on one Kaggle GPU (BLUEPRINT.md sections 9 and 10).
 # Paths are the Kaggle mounts of the published bank dataset; checkpoints go to
 # /kaggle/working and a rerun resumes from checkpoint_dir/last.pt.
-# NOT YET TIMED ON A GPU: check examples/s in the first session and set `steps` so the
-# run fits the 20 GPU-hour budget of section 10 before relying on the schedule.
+# Trained with this config at commit c2bb114 on a Tesla T4 (about 24,000 examples/s,
+# 200,000 steps over two sessions); results in BLUEPRINT.md section 14.2.
 
 simulator_config: /kaggle/input/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/phase2.yaml
 bank:
