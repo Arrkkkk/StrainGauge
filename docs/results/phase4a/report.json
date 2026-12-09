@@ -1,0 +1,6205 @@
+{
+ "run": {
+  "weights_sha256": "e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9",
+  "model_git_commit": "c2bb114504cb46cb691de45029976bf83f0eb1a3",
+  "config_sha256": "e990939b4f416237ae2b2f3b19549106d234013b195d07163d6ef44864498743",
+  "bank_basis_sha256": "376862f48e26d4e3dc94e55167db38cad8243b8cd839a00c6acc042040f2bdd1",
+  "n": 5000,
+  "shard_size": 500,
+  "seed": 20261401,
+  "n_samples": 1000,
+  "rows": [
+   55000,
+   60000
+  ],
+  "routes": [
+   "direct",
+   "full"
+  ],
+  "parameters": [
+   "chirp_mass",
+   "mass_ratio",
+   "chi_eff",
+   "luminosity_distance",
+   "cos_inclination"
+  ],
+  "parameter_bounds": [
+   [
+    15.0,
+    60.0
+   ],
+   [
+    0.125,
+    1.0
+   ],
+   [
+    -0.9,
+    0.9
+   ],
+   [
+    100.0,
+    2000.0
+   ],
+   [
+    -1.0,
+    1.0
+   ]
+  ],
+  "prior_std": [
+   11.995776735258383,
+   0.21965660515294025,
+   0.38299349486211953,
+   386.2347420816561,
+   0.576203264595226
+  ],
+  "n_shards": 10
+ },
+ "n_injections": 5000,
+ "alpha": 0.01,
+ "routes": {
+  "direct": {
+   "n": 5000,
+   "overall": {
+    "bin": "all",
+    "n": 5000,
+    "pp": {
+     "n": 5000,
+     "alpha": 0.01,
+     "parameters": {
+      "chirp_mass": {
+       "ks_pvalue": 0.4020434582078861,
+       "max_abs_deviation": 0.011922772277227711,
+       "inside_band": true
+      },
+      "mass_ratio": {
+       "ks_pvalue": 0.3636210691571461,
+       "max_abs_deviation": 0.012225742574257459,
+       "inside_band": true
+      },
+      "chi_eff": {
+       "ks_pvalue": 0.013040117060197066,
+       "max_abs_deviation": 0.02193267326732673,
+       "inside_band": true
+      },
+      "luminosity_distance": {
+       "ks_pvalue": 0.7190366146906615,
+       "max_abs_deviation": 0.009522772277227753,
+       "inside_band": true
+      },
+      "cos_inclination": {
+       "ks_pvalue": 0.14335116429884343,
+       "max_abs_deviation": 0.015019801980197922,
+       "inside_band": true
+      }
+     },
+     "fisher_pvalue_descriptive": 0.0728352557160224,
+     "all_inside_band": true,
+     "n_outside": 0
+    },
+    "band": {
+     "gamma": 0.00027325299208196007,
+     "alpha": 0.01
+    },
+    "sbc": {
+     "n": 5000,
+     "fraction_bins_outside": 0.010000000000000009
+    },
+    "tarp": {
+     "n": 5000,
+     "max_abs_deviation": 0.006247524752475253,
+     "inside_band": true,
+     "ks_pvalue": 0.9656426076715477
+    },
+    "coverage": {
+     "n": 5000,
+     "parameters": {
+      "chirp_mass": {
+       "0.5": {
+        "coverage": 0.5052,
+        "interval": [
+         0.4912420852227679,
+         0.5191518389386206
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.6858,
+        "interval": [
+         0.6727276455512083,
+         0.6986551027060439
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9086,
+        "interval": [
+         0.9002718378363497,
+         0.9164474512777776
+        ],
+        "nominal_inside": false
+       },
+       "0.95": {
+        "coverage": 0.9508,
+        "interval": [
+         0.9444365222992471,
+         0.9566302882430897
+        ],
+        "nominal_inside": true
+       }
+      },
+      "mass_ratio": {
+       "0.5": {
+        "coverage": 0.5094,
+        "interval": [
+         0.49544133052842526,
+         0.5233476862121781
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.6916,
+        "interval": [
+         0.6785897337332423,
+         0.7043862211127396
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9096,
+        "interval": [
+         0.9013106465488392,
+         0.9174074275727806
+        ],
+        "nominal_inside": false
+       },
+       "0.95": {
+        "coverage": 0.952,
+        "interval": [
+         0.9457054966230126,
+         0.9577597609081658
+        ],
+        "nominal_inside": true
+       }
+      },
+      "chi_eff": {
+       "0.5": {
+        "coverage": 0.5086,
+        "interval": [
+         0.49464139889765046,
+         0.5225485525911567
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.689,
+        "interval": [
+         0.6759616108678027,
+         0.7018173894524884
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9016,
+        "interval": [
+         0.893008034860093,
+         0.9097197369004892
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9518,
+        "interval": [
+         0.9454939312855101,
+         0.9575715854809007
+        ],
+        "nominal_inside": true
+       }
+      },
+      "luminosity_distance": {
+       "0.5": {
+        "coverage": 0.5112,
+        "interval": [
+         0.49724130642565156,
+         0.5251456071284858
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.692,
+        "interval": [
+         0.6789941024184798,
+         0.704781383870625
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9048,
+        "interval": [
+         0.8963269629992026,
+         0.9127969356217915
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9538,
+        "interval": [
+         0.9476108755388358,
+         0.9594520412929509
+        ],
+        "nominal_inside": true
+       }
+      },
+      "cos_inclination": {
+       "0.5": {
+        "coverage": 0.5022,
+        "interval": [
+         0.4882432228167665,
+         0.516154206637202
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.687,
+        "interval": [
+         0.6739402991615273,
+         0.6998410436625658
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9022,
+        "interval": [
+         0.8936301262862278,
+         0.9102969198240545
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9478,
+        "interval": [
+         0.9412683089200328,
+         0.953802360549521
+        ],
+        "nominal_inside": true
+       }
+      }
+     }
+    },
+    "tails": {
+     "chirp_mass": {
+      "below_0.01": 0.0104,
+      "above_0.99": 0.0084
+     },
+     "mass_ratio": {
+      "below_0.01": 0.0076,
+      "above_0.99": 0.0092
+     },
+     "chi_eff": {
+      "below_0.01": 0.0098,
+      "above_0.99": 0.0088
+     },
+     "luminosity_distance": {
+      "below_0.01": 0.0082,
+      "above_0.99": 0.0092
+     },
+     "cos_inclination": {
+      "below_0.01": 0.01,
+      "above_0.99": 0.0088
+     }
+    },
+    "std_ratio": {
+     "chirp_mass": 0.4332096073733334,
+     "mass_ratio": 0.9054838662068331,
+     "chi_eff": 0.614602767853233,
+     "luminosity_distance": 0.7350252324681338,
+     "cos_inclination": 0.6225218273588363
+    },
+    "edge_fraction": {
+     "chirp_mass": 0.07937799999999968,
+     "mass_ratio": 0.07237000000000014,
+     "chi_eff": 0.011537800000000055,
+     "luminosity_distance": 0.13593179999999944,
+     "cos_inclination": 0.10008579999999899
+    },
+    "out_of_prior": 0.0005158000000000001
+   },
+   "by_precision_quintile": [
+    {
+     "bin": "Q1 [0.0207, 0.179]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.40574787986631133,
+        "max_abs_deviation": 0.025514851485148538,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.8562402488311239,
+        "max_abs_deviation": 0.016732673267326637,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.551029213659362,
+        "max_abs_deviation": 0.022514851485148535,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.04811098765192634,
+        "max_abs_deviation": 0.03842574257425743,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.32269021439146683,
+        "max_abs_deviation": 0.027920792079207835,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.31008464252372775,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.0215346534653465,
+      "inside_band": true,
+      "ks_pvalue": 0.6566398438826655
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.518,
+         "interval": [
+          0.48651608358370463,
+          0.5493776625307845
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7,
+         "interval": [
+          0.670538321302634,
+          0.7282788878708555
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.908,
+         "interval": [
+          0.8883642274816803,
+          0.9251915548221445
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.951,
+         "interval": [
+          0.9357339468598304,
+          0.9635329408279522
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.507,
+         "interval": [
+          0.4755315422661377,
+          0.5384271372459565
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.699,
+         "interval": [
+          0.6695143919445509,
+          0.7273087561206679
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.909,
+         "interval": [
+          0.8894485058981307,
+          0.9261008700575202
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.957,
+         "interval": [
+          0.9425137420380276,
+          0.9687088295439075
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.515,
+         "interval": [
+          0.4835188142915968,
+          0.5463926411646973
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.703,
+         "interval": [
+          0.6736110731678129,
+          0.7311883166205182
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.91,
+         "interval": [
+          0.8905334268616609,
+          0.9270095335433772
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.955,
+         "interval": [
+          0.9402471673065922,
+          0.9669903745688513
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.562,
+         "interval": [
+          0.5306047253440982,
+          0.5930292354341891
+         ],
+         "nominal_inside": false
+        },
+        "0.68": {
+         "coverage": 0.719,
+         "interval": [
+          0.690023985712638,
+          0.7466802940214339
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.919,
+         "interval": [
+          0.9003283010315127,
+          0.935156460291505
+         ],
+         "nominal_inside": false
+        },
+        "0.95": {
+         "coverage": 0.959,
+         "interval": [
+          0.9447875406847007,
+          0.9704198314659639
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.52,
+         "interval": [
+          0.4885148824521585,
+          0.5513670573054663
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.693,
+         "interval": [
+          0.6633741575387279,
+          0.7214846146935101
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.915,
+         "interval": [
+          0.8959680142216228,
+          0.9315427212290098
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.954,
+         "interval": [
+          0.9391164472862573,
+          0.9661285014523221
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.013,
+       "above_0.99": 0.007
+      },
+      "mass_ratio": {
+       "below_0.01": 0.007,
+       "above_0.99": 0.009
+      },
+      "chi_eff": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.007
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.005,
+       "above_0.99": 0.006
+      },
+      "cos_inclination": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.009
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.11223428040920291,
+      "mass_ratio": 0.8401035600230264,
+      "chi_eff": 0.3467977470268456,
+      "luminosity_distance": 0.6784033272403047,
+      "cos_inclination": 0.7127733322328478
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.11090300000000003,
+      "mass_ratio": 0.07541999999999988,
+      "chi_eff": 0.01772999999999999,
+      "luminosity_distance": 0.06218499999999999,
+      "cos_inclination": 0.20461300000000002
+     },
+     "out_of_prior": 0.000456
+    },
+    {
+     "bin": "Q2 [0.179, 0.302]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.5002637148737439,
+        "max_abs_deviation": 0.022564356435643584,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.07933956059000191,
+        "max_abs_deviation": 0.03944554455445548,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.3626924265929421,
+        "max_abs_deviation": 0.028841584158415867,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.9299219654533519,
+        "max_abs_deviation": 0.015663366336633677,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.7616082847491794,
+        "max_abs_deviation": 0.020356435643564375,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.5158963526758977,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.02313861386138616,
+      "inside_band": true,
+      "ks_pvalue": 0.5002637148737439
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.492,
+         "interval": [
+          0.46057674170099855,
+          0.5234704817428755
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.682,
+         "interval": [
+          0.6521316996717954,
+          0.7107923449360712
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.895,
+         "interval": [
+          0.8743231515446638,
+          0.9133151751754599
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.943,
+         "interval": [
+          0.9267772705393378,
+          0.9565464180630414
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.506,
+         "interval": [
+          0.47453368995508616,
+          0.5374308925028033
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.688,
+         "interval": [
+          0.6582616238554309,
+          0.7166268236127106
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.905,
+         "interval": [
+          0.8851151555955481,
+          0.922459792918345
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.94,
+         "interval": [
+          0.9234395095960652,
+          0.9539049645775157
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.502,
+         "interval": [
+          0.4705435173540019,
+          0.5334446768141504
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.68,
+         "interval": [
+          0.6500896181471334,
+          0.7088462891186511
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.897,
+         "interval": [
+          0.8764770735985743,
+          0.9151486346500823
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.945,
+         "interval": [
+          0.9290084844579425,
+          0.958301204920464
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.495,
+         "interval": [
+          0.4635654759201087,
+          0.5264640386849986
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.685,
+         "interval": [
+          0.6551959689167959,
+          0.7137102788676029
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.903,
+         "interval": [
+          0.8829521560197129,
+          0.9206355281706361
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.95,
+         "interval": [
+          0.9346095120845064,
+          0.9626646023953382
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.491,
+         "interval": [
+          0.4595807443499118,
+          0.522472382061584
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.686,
+         "interval": [
+          0.6562176994036948,
+          0.7146826153350496
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.897,
+         "interval": [
+          0.8764770735985743,
+          0.9151486346500823
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.946,
+         "interval": [
+          0.9301259944229326,
+          0.9591766488743693
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.008
+      },
+      "mass_ratio": {
+       "below_0.01": 0.011,
+       "above_0.99": 0.013
+      },
+      "chi_eff": {
+       "below_0.01": 0.011,
+       "above_0.99": 0.007
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.011,
+       "above_0.99": 0.009
+      },
+      "cos_inclination": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.007
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.23920750829793944,
+      "mass_ratio": 0.7920083767547916,
+      "chi_eff": 0.4262866354133449,
+      "luminosity_distance": 0.7441516705895688,
+      "cos_inclination": 0.5789506244167157
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.047016000000000016,
+      "mass_ratio": 0.07888399999999993,
+      "chi_eff": 0.008202999999999995,
+      "luminosity_distance": 0.10233500000000015,
+      "cos_inclination": 0.1438880000000002
+     },
+     "out_of_prior": 0.000368
+    },
+    {
+     "bin": "Q3 [0.302, 0.468]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.3226902143914625,
+        "max_abs_deviation": 0.02843564356435646,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.5002637148737465,
+        "max_abs_deviation": 0.024059405940594025,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.07933956059000269,
+        "max_abs_deviation": 0.03926732673267325,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.10853982376372873,
+        "max_abs_deviation": 0.0354653465346535,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.9951380918092512,
+        "max_abs_deviation": 0.012762376237623774,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.21451510302491048,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.01957425742574259,
+      "inside_band": true,
+      "ks_pvalue": 0.7097553870118964
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.506,
+         "interval": [
+          0.47453368995508616,
+          0.5374308925028033
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.68,
+         "interval": [
+          0.6500896181471334,
+          0.7088462891186511
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.913,
+         "interval": [
+          0.8937921420429787,
+          0.9297315139286214
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.952,
+         "interval": [
+          0.9368598845984908,
+          0.9643997346571167
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.503,
+         "interval": [
+          0.47154087501966596,
+          0.5344414162289227
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.675,
+         "interval": [
+          0.6449870685625703,
+          0.7039784889386835
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.914,
+         "interval": [
+          0.8948797315656734,
+          0.9306374694275863
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.961,
+         "interval": [
+          0.947069064214555,
+          0.9721228512046636
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.498,
+         "interval": [
+          0.4665553231858496,
+          0.5294564826459981
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.674,
+         "interval": [
+          0.643967010717149,
+          0.7030044757604329
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.89,
+         "interval": [
+          0.8689475363625123,
+          0.9087222255405338
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.955,
+         "interval": [
+          0.9402471673065922,
+          0.9669903745688513
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.485,
+         "interval": [
+          0.4536073588353027,
+          0.5164811857084032
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.688,
+         "interval": [
+          0.6582616238554309,
+          0.7166268236127106
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.905,
+         "interval": [
+          0.8851151555955481,
+          0.922459792918345
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.953,
+         "interval": [
+          0.9379873693066948,
+          0.965264937733204
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.494,
+         "interval": [
+          0.46256910749719676,
+          0.5254663100449138
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.677,
+         "interval": [
+          0.6470276352361598,
+          0.7059260632520401
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.897,
+         "interval": [
+          0.8764770735985743,
+          0.9151486346500823
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.946,
+         "interval": [
+          0.9301259944229326,
+          0.9591766488743693
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.007
+      },
+      "mass_ratio": {
+       "below_0.01": 0.004,
+       "above_0.99": 0.009
+      },
+      "chi_eff": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.01
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.01
+      },
+      "cos_inclination": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.009
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.377521496573041,
+      "mass_ratio": 0.8602312060464102,
+      "chi_eff": 0.5584237594380159,
+      "luminosity_distance": 0.7549579701692052,
+      "cos_inclination": 0.5782792152581758
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.04620399999999998,
+      "mass_ratio": 0.07248200000000006,
+      "chi_eff": 0.008362999999999975,
+      "luminosity_distance": 0.14085200000000012,
+      "cos_inclination": 0.08468900000000006
+     },
+     "out_of_prior": 0.000409
+    },
+    {
+     "bin": "Q4 [0.468, 0.721]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.9880732530894971,
+        "max_abs_deviation": 0.0112178217821782,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.45169720730901186,
+        "max_abs_deviation": 0.02641584158415844,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.1461067689010307,
+        "max_abs_deviation": 0.03383168316831675,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.7097553870118994,
+        "max_abs_deviation": 0.02126732673267323,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.6566398438826686,
+        "max_abs_deviation": 0.021019801980197927,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.7266501979140858,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.020000000000000018
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.017930693069306947,
+      "inside_band": true,
+      "ks_pvalue": 0.8562402488311239
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.514,
+         "interval": [
+          0.48251997216708287,
+          0.5453973863574205
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.684,
+         "interval": [
+          0.6541743923933121,
+          0.712737788048678
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.91,
+         "interval": [
+          0.8905334268616609,
+          0.9270095335433772
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.952,
+         "interval": [
+          0.9368598845984908,
+          0.9643997346571167
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.529,
+         "interval": [
+          0.49751561570777636,
+          0.5603131938263565
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.717,
+         "interval": [
+          0.6879700381683815,
+          0.7447461374617574
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.915,
+         "interval": [
+          0.8959680142216228,
+          0.9315427212290098
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.947,
+         "interval": [
+          0.9312448167100368,
+          0.9600507476399807
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.531,
+         "interval": [
+          0.4995171444366949,
+          0.5622998579509861
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.698,
+         "interval": [
+          0.6684906224585542,
+          0.7263384640540056
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.896,
+         "interval": [
+          0.8753998434301015,
+          0.9142321773743625
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.947,
+         "interval": [
+          0.9312448167100368,
+          0.9600507476399807
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.503,
+         "interval": [
+          0.47154087501966596,
+          0.5344414162289227
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.68,
+         "interval": [
+          0.6500896181471334,
+          0.7088462891186511
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.901,
+         "interval": [
+          0.8807915173137935,
+          0.9188088710530312
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.957,
+         "interval": [
+          0.9425137420380276,
+          0.9687088295439075
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.512,
+         "interval": [
+          0.48052265925030013,
+          0.543406505350825
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.691,
+         "interval": [
+          0.6613286752837123,
+          0.7195419682726643
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.894,
+         "interval": [
+          0.8732469912184375,
+          0.912397634930788
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.944,
+         "interval": [
+          0.9278922537167472,
+          0.9574244503133829
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.014
+      },
+      "mass_ratio": {
+       "below_0.01": 0.006,
+       "above_0.99": 0.01
+      },
+      "chi_eff": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.011
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.003,
+       "above_0.99": 0.01
+      },
+      "cos_inclination": {
+       "below_0.01": 0.013,
+       "above_0.99": 0.011
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.5952427224249202,
+      "mass_ratio": 0.9879411614575081,
+      "chi_eff": 0.7820828943081276,
+      "luminosity_distance": 0.7420846944525158,
+      "cos_inclination": 0.590625302109822
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.0791750000000001,
+      "mass_ratio": 0.06697000000000007,
+      "chi_eff": 0.010375999999999963,
+      "luminosity_distance": 0.18242400000000034,
+      "cos_inclination": 0.036514000000000026
+     },
+     "out_of_prior": 0.0006520000000000001
+    },
+    {
+     "bin": "Q5 [0.721, 1.31]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.7097553870118964,
+        "max_abs_deviation": 0.020643564356435662,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.3226902143914625,
+        "max_abs_deviation": 0.028326732673267352,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.7616082847491794,
+        "max_abs_deviation": 0.01882178217821784,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.3626924265929421,
+        "max_abs_deviation": 0.02623762376237626,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.3626924265929421,
+        "max_abs_deviation": 0.026445544554455358,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.6727728802694696,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.0395643564356436,
+      "inside_band": true,
+      "ks_pvalue": 0.06742466811616799
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.496,
+         "interval": [
+          0.4645619680138562,
+          0.5274616436614883
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.683,
+         "interval": [
+          0.6531529694410998,
+          0.7117651432741481
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.917,
+         "interval": [
+          0.8981467032446244,
+          0.9333510681911211
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.956,
+         "interval": [
+          0.9413795807936691,
+          0.9678505029891286
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.502,
+         "interval": [
+          0.4705435173540019,
+          0.5334446768141504
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.679,
+         "interval": [
+          0.6490688056336194,
+          0.7078730324046769
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.905,
+         "interval": [
+          0.8851151555955481,
+          0.922459792918345
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.955,
+         "interval": [
+          0.9402471673065922,
+          0.9669903745688513
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.497,
+         "interval": [
+          0.4655585837710773,
+          0.5284591249803341
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.69,
+         "interval": [
+          0.6603061689626798,
+          0.7185704096369192
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.915,
+         "interval": [
+          0.8959680142216228,
+          0.9315427212290098
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.957,
+         "interval": [
+          0.9425137420380276,
+          0.9687088295439075
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.511,
+         "interval": [
+          0.4795241884209002,
+          0.5424108791915638
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.688,
+         "interval": [
+          0.6582616238554309,
+          0.7166268236127106
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.896,
+         "interval": [
+          0.8753998434301015,
+          0.9142321773743625
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.95,
+         "interval": [
+          0.9346095120845064,
+          0.9626646023953382
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.494,
+         "interval": [
+          0.46256910749719676,
+          0.5254663100449138
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.688,
+         "interval": [
+          0.6582616238554309,
+          0.7166268236127106
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.908,
+         "interval": [
+          0.8883642274816803,
+          0.9251915548221445
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.949,
+         "interval": [
+          0.9334865384050651,
+          0.9617947632253139
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.006
+      },
+      "mass_ratio": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.005
+      },
+      "chi_eff": {
+       "below_0.01": 0.007,
+       "above_0.99": 0.009
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.013,
+       "above_0.99": 0.011
+      },
+      "cos_inclination": {
+       "below_0.01": 0.007,
+       "above_0.99": 0.008
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.8418420291615615,
+      "mass_ratio": 1.0471350267524324,
+      "chi_eff": 0.9594228030798395,
+      "luminosity_distance": 0.7555284998890764,
+      "cos_inclination": 0.6519806627766179
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.11359200000000014,
+      "mass_ratio": 0.06809400000000017,
+      "chi_eff": 0.013016999999999942,
+      "luminosity_distance": 0.19186300000000006,
+      "cos_inclination": 0.030725000000000037
+     },
+     "out_of_prior": 0.0006940000000000001
+    }
+   ],
+   "by_true_snr_diagnostic": [
+    {
+     "bin": "[0, 8)",
+     "n": 2321,
+     "pp": {
+      "n": 2321,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.733113856616437,
+        "max_abs_deviation": 0.01319847624572884,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.12615031961445056,
+        "max_abs_deviation": 0.02346632767542156,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.06674598713918267,
+        "max_abs_deviation": 0.02643107912687004,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.497043979994614,
+        "max_abs_deviation": 0.015591606554020365,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.20565288978301688,
+        "max_abs_deviation": 0.02094095665490714,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.14196885090672148,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0003551399320364598,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 2321,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 2321,
+      "max_abs_deviation": 0.017971939374032186,
+      "inside_band": true,
+      "ks_pvalue": 0.3084027241686427
+     },
+     "coverage": {
+      "n": 2321,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.4946143903489875,
+         "interval": [
+          0.4740764376032525,
+          0.5151659541507636
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6725549332184403,
+         "interval": [
+          0.6530391074633378,
+          0.691634270499249
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9065058164584231,
+         "interval": [
+          0.893927966526088,
+          0.9180462646644544
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9482981473502801,
+         "interval": [
+          0.9384930623592516,
+          0.9569509100258015
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.5092632485997415,
+         "interval": [
+          0.4887090934714689,
+          0.5297939926752266
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6897888841016803,
+         "interval": [
+          0.6705235291904437,
+          0.7085740549432987
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9065058164584231,
+         "interval": [
+          0.893927966526088,
+          0.9180462646644544
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.950883239982766,
+         "interval": [
+          0.9412900525801602,
+          0.9593166104621896
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.5053856096510125,
+         "interval": [
+          0.48483404584923645,
+          0.5259235623967475
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6846186988367083,
+         "interval": [
+          0.6652750646630116,
+          0.7034952609879301
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8991813873330461,
+         "interval": [
+          0.8862085287551682,
+          0.911136313510467
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9487289961223611,
+         "interval": [
+          0.938958784873925,
+          0.9573456411316317
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5071090047393365,
+         "interval": [
+          0.4865561383152351,
+          0.5276439045588861
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6816027574321413,
+         "interval": [
+          0.66221471190213,
+          0.7005313782616422
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8953037483843171,
+         "interval": [
+          0.882129948213731,
+          0.9074698772538583
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.951744937526928,
+         "interval": [
+          0.9422238395291499,
+          0.9601037029891669
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.5109866436880655,
+         "interval": [
+          0.49043172930394174,
+          0.5315137914481527
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6940973718224903,
+         "interval": [
+          0.6748993425205669,
+          0.7128042879855816
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9082292115467471,
+         "interval": [
+          0.8957474189379661,
+          0.9196690029398452
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9534683326152521,
+         "interval": [
+          0.9440937100962431,
+          0.961675562906964
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.010771219302024989,
+       "above_0.99": 0.009478672985781991
+      },
+      "mass_ratio": {
+       "below_0.01": 0.008186126669538992,
+       "above_0.99": 0.006893580353295993
+      },
+      "chi_eff": {
+       "below_0.01": 0.01120206807410599,
+       "above_0.99": 0.01034037052994399
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.008186126669538992,
+       "above_0.99": 0.012925463162429988
+      },
+      "cos_inclination": {
+       "below_0.01": 0.008616975441619991,
+       "above_0.99": 0.008616975441619991
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.6356622693924181,
+      "mass_ratio": 1.0204021898749502,
+      "chi_eff": 0.8651716666974267,
+      "luminosity_distance": 0.7534233889385926,
+      "cos_inclination": 0.6474487101919297
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.10279965532098231,
+      "mass_ratio": 0.0680030159414044,
+      "chi_eff": 0.011931495045239143,
+      "luminosity_distance": 0.180533390779836,
+      "cos_inclination": 0.03947264110297296
+     },
+     "out_of_prior": 0.0005980180956484274
+    },
+    {
+     "bin": "[8, 12)",
+     "n": 1143,
+     "pp": {
+      "n": 1143,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.4903594795659115,
+        "max_abs_deviation": 0.02340549015531479,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.8053719107550399,
+        "max_abs_deviation": 0.016311079926890293,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.7796071806340028,
+        "max_abs_deviation": 0.017272593401072456,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.20729071461761484,
+        "max_abs_deviation": 0.029581698327313055,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.5827788168314241,
+        "max_abs_deviation": 0.021560423758911318,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.7641174976921293,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.000357412962876868,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1143,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 1143,
+      "max_abs_deviation": 0.021768318564139882,
+      "inside_band": true,
+      "ks_pvalue": 0.6021184392899636
+     },
+     "coverage": {
+      "n": 1143,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.510936132983377,
+         "interval": [
+          0.4815227332598825,
+          0.5402931187801906
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6902887139107612,
+         "interval": [
+          0.6625814107679608,
+          0.717012880786007
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9072615923009624,
+         "interval": [
+          0.8889433790023823,
+          0.9234498738988441
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9448818897637795,
+         "interval": [
+          0.9300276179320827,
+          0.9573892434990138
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.510936132983377,
+         "interval": [
+          0.4815227332598825,
+          0.5402931187801906
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7025371828521435,
+         "interval": [
+          0.675100770371824,
+          0.728926927887702
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9098862642169728,
+         "interval": [
+          0.8917757303433613,
+          0.9258522410923368
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9510061242344707,
+         "interval": [
+          0.9368460331627716,
+          0.9627815224766372
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.5126859142607174,
+         "interval": [
+          0.48327039300767105,
+          0.5420359952544469
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6972878390201225,
+         "interval": [
+          0.6697325994216248,
+          0.7238236453688949
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8967629046369204,
+         "interval": [
+          0.8776529875167423,
+          0.9138009251588168
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9545056867891514,
+         "interval": [
+          0.940765497950553,
+          0.9658390407482568
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5013123359580053,
+         "interval": [
+          0.4719169388688828,
+          0.5307009634067015
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6885389326334208,
+         "interval": [
+          0.6607947370932483,
+          0.7153090635443782
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9125109361329834,
+         "interval": [
+          0.8946122844873962,
+          0.9282503521161743
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9571303587051618,
+         "interval": [
+          0.9437175763203127,
+          0.9681193737218944
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.48556430446194226,
+         "interval": [
+          0.4562214828547726,
+          0.5149815927074859
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6710411198600175,
+         "interval": [
+          0.6429521634864273,
+          0.6982466752443164
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8871391076115486,
+         "interval": [
+          0.8673530720361703,
+          0.904905900462043
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9326334208223972,
+         "interval": [
+          0.9165196876783842,
+          0.9464730881120988
+         ],
+         "nominal_inside": false
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.013123359580052493,
+       "above_0.99": 0.009623797025371828
+      },
+      "mass_ratio": {
+       "below_0.01": 0.005249343832020997,
+       "above_0.99": 0.013123359580052493
+      },
+      "chi_eff": {
+       "below_0.01": 0.007874015748031496,
+       "above_0.99": 0.008748906386701663
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.00699912510936133,
+       "above_0.99": 0.00699912510936133
+      },
+      "cos_inclination": {
+       "below_0.01": 0.015748031496062992,
+       "above_0.99": 0.009623797025371828
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.3188572989101557,
+      "mass_ratio": 0.9008725872334554,
+      "chi_eff": 0.5304607145980039,
+      "luminosity_distance": 0.7672907164470982,
+      "cos_inclination": 0.6289528540148074
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.05533245844269464,
+      "mass_ratio": 0.07100524934383191,
+      "chi_eff": 0.00943919510061241,
+      "luminosity_distance": 0.13351881014873165,
+      "cos_inclination": 0.09403849518810167
+     },
+     "out_of_prior": 0.0004540682414698163
+    },
+    {
+     "bin": "[12, 20)",
+     "n": 1015,
+     "pp": {
+      "n": 1015,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.7992518490863705,
+        "max_abs_deviation": 0.017363312685948373,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.26227106384243815,
+        "max_abs_deviation": 0.029732234307174532,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.8402744117206276,
+        "max_abs_deviation": 0.015939130858898753,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.7246366748686156,
+        "max_abs_deviation": 0.018699702482563585,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.737043616900118,
+        "max_abs_deviation": 0.019567868116860926,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.9086313771250981,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0005562884376288783,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1015,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 1015,
+      "max_abs_deviation": 0.02027020436033755,
+      "inside_band": true,
+      "ks_pvalue": 0.6023880226352731
+     },
+     "coverage": {
+      "n": 1015,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.5123152709359606,
+         "interval": [
+          0.4810743065080188,
+          0.5434846226462751
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6985221674876847,
+         "interval": [
+          0.6692515511403301,
+          0.7266362863213345
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9152709359605912,
+         "interval": [
+          0.8964171387816702,
+          0.9316711244688944
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.954679802955665,
+         "interval": [
+          0.9400092607720006,
+          0.9666319309829302
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.49852216748768474,
+         "interval": [
+          0.46731213133521404,
+          0.5297407971138229
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6719211822660098,
+         "interval": [
+          0.6420770069874742,
+          0.7007643265680064
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9113300492610837,
+         "interval": [
+          0.8921340194082935,
+          0.9280975073696032
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.954679802955665,
+         "interval": [
+          0.9400092607720006,
+          0.9666319309829302
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.496551724137931,
+         "interval": [
+          0.46534801265623926,
+          0.5277754870661233
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6738916256157635,
+         "interval": [
+          0.6440862590449297,
+          0.7026844540856372
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9054187192118227,
+         "interval": [
+          0.88572839864474,
+          0.9227177485282543
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.954679802955665,
+         "interval": [
+          0.9400092607720006,
+          0.9666319309829302
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5004926108374385,
+         "interval": [
+          0.4692767265671497,
+          0.5317056306167316
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.69064039408867,
+         "interval": [
+          0.6611884965047308,
+          0.7189818869151143
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9083743842364532,
+         "interval": [
+          0.8889284473615451,
+          0.9254104283119858
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9556650246305419,
+         "interval": [
+          0.941123466758375,
+          0.9674809567163317
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.4886699507389163,
+         "interval": [
+          0.4574963044661768,
+          0.5199094806491839
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6827586206896552,
+         "interval": [
+          0.6531350782191879,
+          0.7113178262453907
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8995073891625616,
+         "interval": [
+          0.8793439719643229,
+          0.9173165085483297
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9497536945812808,
+         "interval": [
+          0.9344615463988513,
+          0.9623628155947325
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.006896551724137931,
+       "above_0.99": 0.0049261083743842365
+      },
+      "mass_ratio": {
+       "below_0.01": 0.006896551724137931,
+       "above_0.99": 0.009852216748768473
+      },
+      "chi_eff": {
+       "below_0.01": 0.009852216748768473,
+       "above_0.99": 0.005911330049261084
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.006896551724137931,
+       "above_0.99": 0.003940886699507389
+      },
+      "cos_inclination": {
+       "below_0.01": 0.008866995073891626,
+       "above_0.99": 0.007881773399014778
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.23757704128372234,
+      "mass_ratio": 0.7830904191431938,
+      "chi_eff": 0.34700559881149856,
+      "luminosity_distance": 0.7359576107919175,
+      "cos_inclination": 0.5775622548493291
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.05937635467980295,
+      "mass_ratio": 0.07759901477832519,
+      "chi_eff": 0.009508374384236446,
+      "luminosity_distance": 0.08929261083743853,
+      "cos_inclination": 0.16515763546798046
+     },
+     "out_of_prior": 0.0003812807881773399
+    },
+    {
+     "bin": "[20, 40)",
+     "n": 455,
+     "pp": {
+      "n": 455,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.23057272448767097,
+        "max_abs_deviation": 0.04547927320204548,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.16583948818706673,
+        "max_abs_deviation": 0.049787835926449864,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.016259186529047714,
+        "max_abs_deviation": 0.06967685779566968,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.150174221014997,
+        "max_abs_deviation": 0.0507888151452508,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.5010136126940852,
+        "max_abs_deviation": 0.034337939288434316,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.02982335268788956,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.000502581636242411,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 455,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 455,
+      "max_abs_deviation": 0.037493199869437485,
+      "inside_band": true,
+      "ks_pvalue": 0.42746978522745294
+     },
+     "coverage": {
+      "n": 455,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.5164835164835165,
+         "interval": [
+          0.4694883618868013,
+          0.5632630828815786
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7054945054945055,
+         "interval": [
+          0.6612712106498158,
+          0.7470224228886447
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9032967032967033,
+         "interval": [
+          0.8723574823543052,
+          0.9288538879982274
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9648351648351648,
+         "interval": [
+          0.9435215785157279,
+          0.9797691691766789
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.5340659340659341,
+         "interval": [
+          0.48703712017069917,
+          0.580649175298664
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7142857142857143,
+         "interval": [
+          0.6703758085577015,
+          0.7553841101374377
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9186813186813186,
+         "interval": [
+          0.8896538522397308,
+          0.9420996340121535
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9516483516483516,
+         "interval": [
+          0.9277076636805204,
+          0.9694536980098546
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.5296703296703297,
+         "interval": [
+          0.4826446124962261,
+          0.5763079739523012
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7186813186813187,
+         "interval": [
+          0.6749352265018149,
+          0.7595577874671084
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9186813186813186,
+         "interval": [
+          0.8896538522397308,
+          0.9420996340121535
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9494505494505494,
+         "interval": [
+          0.9251139668754031,
+          0.9676897089862527
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.578021978021978,
+         "interval": [
+          0.5311590627355085,
+          0.6238640817373835
+         ],
+         "nominal_inside": false
+        },
+        "0.68": {
+         "coverage": 0.7582417582417582,
+         "interval": [
+          0.716196594148793,
+          0.796892576798919
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.9274725274725275,
+         "interval": [
+          0.8996497802166765,
+          0.9495524904987767
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9516483516483516,
+         "interval": [
+          0.9277076636805204,
+          0.9694536980098546
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.5186813186813187,
+         "interval": [
+          0.47167885766772955,
+          0.5654394452747841
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7076923076923077,
+         "interval": [
+          0.6635456002471083,
+          0.7491146159868706
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9186813186813186,
+         "interval": [
+          0.8896538522397308,
+          0.9420996340121535
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9538461538461539,
+         "interval": [
+          0.9303120172864304,
+          0.9712063859004697
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.01098901098901099,
+       "above_0.99": 0.008791208791208791
+      },
+      "mass_ratio": {
+       "below_0.01": 0.013186813186813187,
+       "above_0.99": 0.008791208791208791
+      },
+      "chi_eff": {
+       "below_0.01": 0.008791208791208791,
+       "above_0.99": 0.008791208791208791
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.01098901098901099,
+       "above_0.99": 0.008791208791208791
+      },
+      "cos_inclination": {
+       "below_0.01": 0.006593406593406593,
+       "above_0.99": 0.008791208791208791
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.17082733308846806,
+      "mass_ratio": 0.6555261530164149,
+      "chi_eff": 0.21639112787050535,
+      "luminosity_distance": 0.621416259650733,
+      "cos_inclination": 0.5891728265335585
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.06125274725274726,
+      "mass_ratio": 0.08479560439560446,
+      "chi_eff": 0.01926153846153845,
+      "luminosity_distance": 0.032815384615384594,
+      "cos_inclination": 0.2524725274725276
+     },
+     "out_of_prior": 0.0005318681318681319
+    },
+    {
+     "bin": "[40, inf)",
+     "n": 66,
+     "pp": {
+      "n": 66,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.7235837756349615,
+        "max_abs_deviation": 0.07500750075007498,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.6840161735051568,
+        "max_abs_deviation": 0.08175817581758171,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.09221796379569613,
+        "max_abs_deviation": 0.14956495649564955,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.10744422852477875,
+        "max_abs_deviation": 0.145964596459646,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.45508685141417227,
+        "max_abs_deviation": 0.10006000600060005,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.2712525881809267,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0008036009041888482,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 66,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 66,
+      "max_abs_deviation": 0.1408640864086409,
+      "inside_band": true,
+      "ks_pvalue": 0.101538059826494
+     },
+     "coverage": {
+      "n": 66,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.5909090909090909,
+         "interval": [
+          0.46293656355858837,
+          0.71045089760399
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7424242424242424,
+         "interval": [
+          0.61993875932653,
+          0.8422336207426879
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9393939393939394,
+         "interval": [
+          0.8520324360541544,
+          0.983241777301832
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9848484848484849,
+         "interval": [
+          0.9184476789051759,
+          0.9996164704150047
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.48484848484848486,
+         "interval": [
+          0.35991075574997666,
+          0.6111897347222226
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7121212121212122,
+         "interval": [
+          0.5874932401392496,
+          0.816959774581892
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9242424242424242,
+         "interval": [
+          0.8319934099362835,
+          0.9749443870832766
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9696969696969697,
+         "interval": [
+          0.8947833514203487,
+          0.9963088610385701
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.5909090909090909,
+         "interval": [
+          0.46293656355858837,
+          0.71045089760399
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7272727272727273,
+         "interval": [
+          0.6036427957562945,
+          0.8296733838204807
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8939393939393939,
+         "interval": [
+          0.793606517867613,
+          0.956281550901407
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9848484848484849,
+         "interval": [
+          0.9184476789051759,
+          0.9996164704150047
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5303030303030303,
+         "interval": [
+          0.40342005344172505,
+          0.6543786972367789
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6818181818181818,
+         "interval": [
+          0.5556078292305278,
+          0.7911016327585585
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8939393939393939,
+         "interval": [
+          0.793606517867613,
+          0.956281550901407
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9545454545454546,
+         "interval": [
+          0.8728574940886829,
+          0.9905262614362937
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.5757575757575758,
+         "interval": [
+          0.4478940377087594,
+          0.6965980669616616
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6363636363636364,
+         "interval": [
+          0.5087394315103153,
+          0.7513222169426665
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8787878787878788,
+         "interval": [
+          0.7750598442768423,
+          0.9461891381581342
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9393939393939394,
+         "interval": [
+          0.8520324360541544,
+          0.983241777301832
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.0
+      },
+      "mass_ratio": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.015151515151515152
+      },
+      "chi_eff": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.0
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.030303030303030304,
+       "above_0.99": 0.0
+      },
+      "cos_inclination": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.015151515151515152
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.11143762870187573,
+      "mass_ratio": 0.5495046374811646,
+      "chi_eff": 0.12068421365415333,
+      "luminosity_distance": 0.2981184033376684,
+      "cos_inclination": 0.5558824781052264
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.1046969696969697,
+      "mass_ratio": 0.08350000000000002,
+      "chi_eff": 0.012,
+      "luminosity_distance": 0.03736363636363636,
+      "cos_inclination": 0.2851060606060607
+     },
+     "out_of_prior": 0.0006515151515151516
+    }
+   ],
+   "precision_statistic": "posterior std of chirp_mass / prior std (data-based)",
+   "fraction_pp_curves_outside": {
+    "overall": 0.0,
+    "by_precision_quintile": 0.0,
+    "by_true_snr_diagnostic": 0.0
+   }
+  },
+  "full": {
+   "n": 5000,
+   "overall": {
+    "bin": "all",
+    "n": 5000,
+    "pp": {
+     "n": 5000,
+     "alpha": 0.01,
+     "parameters": {
+      "chirp_mass": {
+       "ks_pvalue": 0.08313625938395475,
+       "max_abs_deviation": 0.016958415841584196,
+       "inside_band": true
+      },
+      "mass_ratio": {
+       "ks_pvalue": 0.26315433129498633,
+       "max_abs_deviation": 0.013740594059405975,
+       "inside_band": true
+      },
+      "chi_eff": {
+       "ks_pvalue": 0.11757156802641022,
+       "max_abs_deviation": 0.014974257425742543,
+       "inside_band": true
+      },
+      "luminosity_distance": {
+       "ks_pvalue": 0.6954557253913844,
+       "max_abs_deviation": 0.008738613861386135,
+       "inside_band": true
+      },
+      "cos_inclination": {
+       "ks_pvalue": 0.7875441706305317,
+       "max_abs_deviation": 0.00811089108910891,
+       "inside_band": true
+      }
+     },
+     "fisher_pvalue_descriptive": 0.21649168878472114,
+     "all_inside_band": true,
+     "n_outside": 0
+    },
+    "band": {
+     "gamma": 0.00027325299208196007,
+     "alpha": 0.01
+    },
+    "sbc": {
+     "n": 5000,
+     "fraction_bins_outside": 0.020000000000000018
+    },
+    "tarp": {
+     "n": 5000,
+     "max_abs_deviation": 0.012780198019801958,
+     "inside_band": true,
+     "ks_pvalue": 0.3453209102797371
+    },
+    "coverage": {
+     "n": 5000,
+     "parameters": {
+      "chirp_mass": {
+       "0.5": {
+        "coverage": 0.4952,
+        "interval": [
+         0.48124781655283544,
+         0.5091577919131574
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.6672,
+        "interval": [
+         0.6539440783442388,
+         0.6802604479421557
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.892,
+        "interval": [
+         0.8830668871284918,
+         0.9004724631620099
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.946,
+        "interval": [
+         0.9393701196303031,
+         0.9521028505050314
+        ],
+        "nominal_inside": true
+       }
+      },
+      "mass_ratio": {
+       "0.5": {
+        "coverage": 0.4996,
+        "interval": [
+         0.4856446121195767,
+         0.5135558552523878
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.6764,
+        "interval": [
+         0.6632319504170825,
+         0.6893618053440038
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.8996,
+        "interval": [
+         0.8909350726074515,
+         0.9077951161897225
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9486,
+        "interval": [
+         0.9421125946701809,
+         0.9545570488688407
+        ],
+        "nominal_inside": true
+       }
+      },
+      "chi_eff": {
+       "0.5": {
+        "coverage": 0.4976,
+        "interval": [
+         0.4836459356939347,
+         0.5115568685381481
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.6718,
+        "interval": [
+         0.6585873067654406,
+         0.6848118345862582
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.8962,
+        "interval": [
+         0.8874133605630251,
+         0.9045209311520073
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9468,
+        "interval": [
+         0.9402135148049222,
+         0.9528584340882206
+        ],
+        "nominal_inside": true
+       }
+      },
+      "luminosity_distance": {
+       "0.5": {
+        "coverage": 0.5092,
+        "interval": [
+         0.4952413442946262,
+         0.5231479061331001
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.682,
+        "interval": [
+         0.6688882319325635,
+         0.6948989665286338
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9032,
+        "interval": [
+         0.8946671566873683,
+         0.9112586794357629
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9522,
+        "interval": [
+         0.9459170901909028,
+         0.9579479079411851
+        ],
+        "nominal_inside": true
+       }
+      },
+      "cos_inclination": {
+       "0.5": {
+        "coverage": 0.5078,
+        "interval": [
+         0.49384150274361777,
+         0.5217493834926678
+        ],
+        "nominal_inside": true
+       },
+       "0.68": {
+        "coverage": 0.6892,
+        "interval": [
+         0.6761637573708411,
+         0.7020150086910616
+        ],
+        "nominal_inside": true
+       },
+       "0.9": {
+        "coverage": 0.9038,
+        "interval": [
+         0.8952895030258299,
+         0.911835606756615
+        ],
+        "nominal_inside": true
+       },
+       "0.95": {
+        "coverage": 0.9514,
+        "interval": [
+         0.9450708846389764,
+         0.9571951501129821
+        ],
+        "nominal_inside": true
+       }
+      }
+     }
+    },
+    "tails": {
+     "chirp_mass": {
+      "below_0.01": 0.0122,
+      "above_0.99": 0.0112
+     },
+     "mass_ratio": {
+      "below_0.01": 0.0086,
+      "above_0.99": 0.0108
+     },
+     "chi_eff": {
+      "below_0.01": 0.0126,
+      "above_0.99": 0.0094
+     },
+     "luminosity_distance": {
+      "below_0.01": 0.008,
+      "above_0.99": 0.0112
+     },
+     "cos_inclination": {
+      "below_0.01": 0.0108,
+      "above_0.99": 0.0106
+     }
+    },
+    "std_ratio": {
+     "chirp_mass": 0.43412541784203484,
+     "mass_ratio": 0.9013132043739003,
+     "chi_eff": 0.6157891783155311,
+     "luminosity_distance": 0.739788583658376,
+     "cos_inclination": 0.6373437324364242
+    },
+    "edge_fraction": {
+     "chirp_mass": 0.07933779999999963,
+     "mass_ratio": 0.07296,
+     "chi_eff": 0.012707600000000078,
+     "luminosity_distance": 0.1336023999999994,
+     "cos_inclination": 0.10190459999999925
+    },
+    "out_of_prior": 0.0005200000000000001
+   },
+   "by_precision_quintile": [
+    {
+     "bin": "Q1 [0.02, 0.18]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.3626924265929421,
+        "max_abs_deviation": 0.026366336633663334,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.3626924265929464,
+        "max_abs_deviation": 0.02825742574257417,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.7097553870118964,
+        "max_abs_deviation": 0.020574257425742593,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.19349417513645495,
+        "max_abs_deviation": 0.03263366336633666,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.1261856591899848,
+        "max_abs_deviation": 0.035524752475247556,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.2740035743834078,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.020178217821782196,
+      "inside_band": true,
+      "ks_pvalue": 0.7616082847491794
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.479,
+         "interval": [
+          0.44763843123273916,
+          0.5104855322311783
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.664,
+         "interval": [
+          0.6337746170627674,
+          0.6932561405313709
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.901,
+         "interval": [
+          0.8807915173137935,
+          0.9188088710530312
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.949,
+         "interval": [
+          0.9334865384050651,
+          0.9617947632253139
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.494,
+         "interval": [
+          0.46256910749719676,
+          0.5254663100449138
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.678,
+         "interval": [
+          0.6480481447866295,
+          0.7068996236579648
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.909,
+         "interval": [
+          0.8894485058981307,
+          0.9261008700575202
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.954,
+         "interval": [
+          0.9391164472862573,
+          0.9661285014523221
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.486,
+         "interval": [
+          0.4546026136425795,
+          0.5174800278329171
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.676,
+         "interval": [
+          0.6460072766157738,
+          0.7049523515568272
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.895,
+         "interval": [
+          0.8743231515446638,
+          0.9133151751754599
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.947,
+         "interval": [
+          0.9312448167100368,
+          0.9600507476399807
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.526,
+         "interval": [
+          0.49451425441233776,
+          0.5573322655259103
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.688,
+         "interval": [
+          0.6582616238554309,
+          0.7166268236127106
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.901,
+         "interval": [
+          0.8807915173137935,
+          0.9188088710530312
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.951,
+         "interval": [
+          0.9357339468598304,
+          0.9635329408279522
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.533,
+         "interval": [
+          0.5015191705326787,
+          0.5642860245263009
+         ],
+         "nominal_inside": false
+        },
+        "0.68": {
+         "coverage": 0.699,
+         "interval": [
+          0.6695143919445509,
+          0.7273087561206679
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.906,
+         "interval": [
+          0.8861975612810254,
+          0.9233710070726222
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.959,
+         "interval": [
+          0.9447875406847007,
+          0.9704198314659639
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.015,
+       "above_0.99": 0.007
+      },
+      "mass_ratio": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.011
+      },
+      "chi_eff": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.008
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.006,
+       "above_0.99": 0.011
+      },
+      "cos_inclination": {
+       "below_0.01": 0.007,
+       "above_0.99": 0.007
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.11354869704503343,
+      "mass_ratio": 0.83399873542267,
+      "chi_eff": 0.3415198620975998,
+      "luminosity_distance": 0.6791592192380976,
+      "cos_inclination": 0.7206816273836739
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.10348699999999998,
+      "mass_ratio": 0.07541799999999992,
+      "chi_eff": 0.021909000000000036,
+      "luminosity_distance": 0.06089999999999996,
+      "cos_inclination": 0.20766899999999996
+     },
+     "out_of_prior": 0.00048200000000000006
+    },
+    {
+     "bin": "Q2 [0.18, 0.303]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.4516972073090132,
+        "max_abs_deviation": 0.02668316831683168,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.45169720730901186,
+        "max_abs_deviation": 0.025970297029702993,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.7097553870118964,
+        "max_abs_deviation": 0.02094059405940596,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.8562402488311239,
+        "max_abs_deviation": 0.016712871287128714,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.22129596683580788,
+        "max_abs_deviation": 0.03266336633663369,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.7072452435830451,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.020000000000000018
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.027336633663366305,
+      "inside_band": true,
+      "ks_pvalue": 0.3226902143914646
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.481,
+         "interval": [
+          0.4496275781166068,
+          0.5124845789334569
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.644,
+         "interval": [
+          0.6134334741710825,
+          0.6737157335517634
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.887,
+         "interval": [
+          0.8657282191964617,
+          0.9059603332456124
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.941,
+         "interval": [
+          0.9245509269157592,
+          0.9547866455972034
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.479,
+         "interval": [
+          0.44763843123273916,
+          0.5104855322311783
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.661,
+         "interval": [
+          0.6307197702849167,
+          0.6903287623254494
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.879,
+         "interval": [
+          0.8571642373184322,
+          0.8985741927692519
+         ],
+         "nominal_inside": false
+        },
+        "0.95": {
+         "coverage": 0.938,
+         "interval": [
+          0.9212200503389675,
+          0.9521381518866388
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.49,
+         "interval": [
+          0.4585848707141177,
+          0.5214741586781123
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.681,
+         "interval": [
+          0.6511105827007779,
+          0.7098193934227264
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.903,
+         "interval": [
+          0.8829521560197129,
+          0.9206355281706361
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.948,
+         "interval": [
+          0.9323649859494927,
+          0.9609234650560194
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.522,
+         "interval": [
+          0.49051417704630196,
+          0.5533559562375332
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.692,
+         "interval": [
+          0.6623513380025051,
+          0.7205133700994172
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.903,
+         "interval": [
+          0.8829521560197129,
+          0.9206355281706361
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.95,
+         "interval": [
+          0.9346095120845064,
+          0.9626646023953382
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.497,
+         "interval": [
+          0.4655585837710773,
+          0.5284591249803341
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.67,
+         "interval": [
+          0.6398882743460264,
+          0.6991069245809935
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.892,
+         "interval": [
+          0.871096239120002,
+          0.9105609670175997
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.951,
+         "interval": [
+          0.9357339468598304,
+          0.9635329408279522
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.012
+      },
+      "mass_ratio": {
+       "below_0.01": 0.011,
+       "above_0.99": 0.015
+      },
+      "chi_eff": {
+       "below_0.01": 0.016,
+       "above_0.99": 0.008
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.012
+      },
+      "cos_inclination": {
+       "below_0.01": 0.011,
+       "above_0.99": 0.011
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.24000845902874682,
+      "mass_ratio": 0.781361417279101,
+      "chi_eff": 0.4282104142721325,
+      "luminosity_distance": 0.7446147423767704,
+      "cos_inclination": 0.5950335961495834
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.05475799999999997,
+      "mass_ratio": 0.08064400000000002,
+      "chi_eff": 0.009293999999999997,
+      "luminosity_distance": 0.09969300000000016,
+      "cos_inclination": 0.1469090000000001
+     },
+     "out_of_prior": 0.000315
+    },
+    {
+     "bin": "Q3 [0.304, 0.474]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.07933956059000191,
+        "max_abs_deviation": 0.03933663366336637,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.1461067689010307,
+        "max_abs_deviation": 0.03363366336633655,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.4516972073090132,
+        "max_abs_deviation": 0.026990099009900986,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.4516972073090145,
+        "max_abs_deviation": 0.02477227722772274,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.9951380918092512,
+        "max_abs_deviation": 0.011247524752475202,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.27818328513674084,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.029158415841584073,
+      "inside_band": true,
+      "ks_pvalue": 0.3226902143914625
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.51,
+         "interval": [
+          0.4785258413218877,
+          0.5414151292858823
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.683,
+         "interval": [
+          0.6531529694410998,
+          0.7117651432741481
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.88,
+         "interval": [
+          0.8582331362071747,
+          0.8994990762518321
+         ],
+         "nominal_inside": false
+        },
+        "0.95": {
+         "coverage": 0.94,
+         "interval": [
+          0.9234395095960652,
+          0.9539049645775157
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.494,
+         "interval": [
+          0.46256910749719676,
+          0.5254663100449138
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.667,
+         "interval": [
+          0.6368307821479919,
+          0.6961821975798423
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.898,
+         "interval": [
+          0.8775548489344419,
+          0.9160645399595132
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.956,
+         "interval": [
+          0.9413795807936691,
+          0.9678505029891286
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.496,
+         "interval": [
+          0.4645619680138562,
+          0.5274616436614883
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.652,
+         "interval": [
+          0.6215630555184662,
+          0.681538785852142
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.881,
+         "interval": [
+          0.8593024819773416,
+          0.9004235081749599
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.929,
+         "interval": [
+          0.9112835591132127,
+          0.9441353517501025
+         ],
+         "nominal_inside": false
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.482,
+         "interval": [
+          0.4506223374692156,
+          0.5134839164162954
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.659,
+         "interval": [
+          0.628683933926341,
+          0.6883764471521683
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.898,
+         "interval": [
+          0.8775548489344419,
+          0.9160645399595132
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.953,
+         "interval": [
+          0.9379873693066948,
+          0.965264937733204
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.493,
+         "interval": [
+          0.4615728627540435,
+          0.5244684577338623
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.687,
+         "interval": [
+          0.6572395842499685,
+          0.7156547970512915
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.903,
+         "interval": [
+          0.8829521560197129,
+          0.9206355281706361
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.943,
+         "interval": [
+          0.9267772705393378,
+          0.9565464180630414
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.017
+      },
+      "mass_ratio": {
+       "below_0.01": 0.005,
+       "above_0.99": 0.007
+      },
+      "chi_eff": {
+       "below_0.01": 0.017,
+       "above_0.99": 0.014
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.014,
+       "above_0.99": 0.006
+      },
+      "cos_inclination": {
+       "below_0.01": 0.013,
+       "above_0.99": 0.017
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.38297961851603163,
+      "mass_ratio": 0.8577223326636821,
+      "chi_eff": 0.5560307725924756,
+      "luminosity_distance": 0.7618884319128011,
+      "cos_inclination": 0.5813923515507903
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.04949400000000003,
+      "mass_ratio": 0.07452499999999992,
+      "chi_eff": 0.008360999999999983,
+      "luminosity_distance": 0.13949899999999987,
+      "cos_inclination": 0.08177000000000001
+     },
+     "out_of_prior": 0.000483
+    },
+    {
+     "bin": "Q4 [0.474, 0.709]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.45169720730901186,
+        "max_abs_deviation": 0.026059405940594027,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.3626924265929433,
+        "max_abs_deviation": 0.025821782178217817,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.0233445263907742,
+        "max_abs_deviation": 0.04575247524752479,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.551029213659362,
+        "max_abs_deviation": 0.023336633663366302,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.14610676890102825,
+        "max_abs_deviation": 0.035564356435643596,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.09482871758636456,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.027980198019801977,
+      "inside_band": true,
+      "ks_pvalue": 0.3226902143914636
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.492,
+         "interval": [
+          0.46057674170099855,
+          0.5234704817428755
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.666,
+         "interval": [
+          0.6358119134360835,
+          0.6952069925690265
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.899,
+         "interval": [
+          0.8786331764880316,
+          0.9169798860881977
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.95,
+         "interval": [
+          0.9346095120845064,
+          0.9626646023953382
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.535,
+         "interval": [
+          0.5035216943730003,
+          0.5662716931630223
+         ],
+         "nominal_inside": false
+        },
+        "0.68": {
+         "coverage": 0.711,
+         "interval": [
+          0.6818122287728849,
+          0.7389396219867509
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.907,
+         "interval": [
+          0.8872805822988441,
+          0.9242815973931352
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.951,
+         "interval": [
+          0.9357339468598304,
+          0.9635329408279522
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.504,
+         "interval": [
+          0.47253835633851166,
+          0.5354380319861438
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.667,
+         "interval": [
+          0.6368307821479919,
+          0.6961821975798423
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.899,
+         "interval": [
+          0.8786331764880316,
+          0.9169798860881977
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.955,
+         "interval": [
+          0.9402471673065922,
+          0.9669903745688513
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.521,
+         "interval": [
+          0.4895144677688217,
+          0.5523615687672608
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.681,
+         "interval": [
+          0.6511105827007779,
+          0.7098193934227264
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.904,
+         "interval": [
+          0.8840333566371232,
+          0.9215479637525775
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.949,
+         "interval": [
+          0.9334865384050651,
+          0.9617947632253139
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.497,
+         "interval": [
+          0.4655585837710773,
+          0.5284591249803341
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.695,
+         "interval": [
+          0.6654202687626467,
+          0.7234266304683377
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.904,
+         "interval": [
+          0.8840333566371232,
+          0.9215479637525775
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.948,
+         "interval": [
+          0.9323649859494927,
+          0.9609234650560194
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.014
+      },
+      "mass_ratio": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.013
+      },
+      "chi_eff": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.007
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.006,
+       "above_0.99": 0.019
+      },
+      "cos_inclination": {
+       "below_0.01": 0.012,
+       "above_0.99": 0.006
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.5943573141788819,
+      "mass_ratio": 0.9934989148123051,
+      "chi_eff": 0.7932020035558789,
+      "luminosity_distance": 0.7446770915365908,
+      "cos_inclination": 0.6194533172271199
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.07624100000000003,
+      "mass_ratio": 0.06598600000000004,
+      "chi_eff": 0.010965999999999972,
+      "luminosity_distance": 0.18077699999999985,
+      "cos_inclination": 0.039157999999999984
+     },
+     "out_of_prior": 0.0006290000000000001
+    },
+    {
+     "bin": "Q5 [0.71, 1.19]",
+     "n": 1000,
+     "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.9563931502431965,
+        "max_abs_deviation": 0.014792079207920791,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.04811098765192634,
+        "max_abs_deviation": 0.04288118811881189,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.40574787986631133,
+        "max_abs_deviation": 0.02642574257425745,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.7616082847491809,
+        "max_abs_deviation": 0.020415841584158406,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.28580600094044417,
+        "max_abs_deviation": 0.029009900990099008,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.35664310718054715,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0004952487238468364,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1000,
+      "fraction_bins_outside": 0.010000000000000009
+     },
+     "tarp": {
+      "n": 1000,
+      "max_abs_deviation": 0.04054455445544547,
+      "inside_band": true,
+      "ks_pvalue": 0.05706939112023146
+     },
+     "coverage": {
+      "n": 1000,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.514,
+         "interval": [
+          0.48251997216708287,
+          0.5453973863574205
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.679,
+         "interval": [
+          0.6490688056336194,
+          0.7078730324046769
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.893,
+         "interval": [
+          0.872171355882932,
+          0.9114795633574837
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.95,
+         "interval": [
+          0.9346095120845064,
+          0.9626646023953382
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.496,
+         "interval": [
+          0.4645619680138562,
+          0.5274616436614883
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.665,
+         "interval": [
+          0.6347931918497085,
+          0.6942316401097942
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.905,
+         "interval": [
+          0.8851151555955481,
+          0.922459792918345
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.944,
+         "interval": [
+          0.9278922537167472,
+          0.9574244503133829
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.512,
+         "interval": [
+          0.48052265925030013,
+          0.543406505350825
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.683,
+         "interval": [
+          0.6531529694410998,
+          0.7117651432741481
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.903,
+         "interval": [
+          0.8829521560197129,
+          0.9206355281706361
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.955,
+         "interval": [
+          0.9402471673065922,
+          0.9669903745688513
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.495,
+         "interval": [
+          0.4635654759201087,
+          0.5264640386849986
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.69,
+         "interval": [
+          0.6603061689626798,
+          0.7185704096369192
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.91,
+         "interval": [
+          0.8905334268616609,
+          0.9270095335433772
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.958,
+         "interval": [
+          0.9436497084242553,
+          0.96956529373686
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.519,
+         "interval": [
+          0.48751542106654316,
+          0.5503724218833932
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.695,
+         "interval": [
+          0.6654202687626467,
+          0.7234266304683377
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.914,
+         "interval": [
+          0.8948797315656734,
+          0.9306374694275863
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.956,
+         "interval": [
+          0.9413795807936691,
+          0.9678505029891286
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.01,
+       "above_0.99": 0.006
+      },
+      "mass_ratio": {
+       "below_0.01": 0.009,
+       "above_0.99": 0.008
+      },
+      "chi_eff": {
+       "below_0.01": 0.008,
+       "above_0.99": 0.01
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.004,
+       "above_0.99": 0.008
+      },
+      "cos_inclination": {
+       "below_0.01": 0.011,
+       "above_0.99": 0.012
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.8397330004414849,
+      "mass_ratio": 1.0399846216917346,
+      "chi_eff": 0.9599828390595597,
+      "luminosity_distance": 0.7686034332276103,
+      "cos_inclination": 0.6701577698709459
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.11270899999999989,
+      "mass_ratio": 0.06822700000000004,
+      "chi_eff": 0.013007999999999974,
+      "luminosity_distance": 0.18714300000000011,
+      "cos_inclination": 0.03401700000000007
+     },
+     "out_of_prior": 0.0006910000000000001
+    }
+   ],
+   "by_true_snr_diagnostic": [
+    {
+     "bin": "[0, 8)",
+     "n": 2321,
+     "pp": {
+      "n": 2321,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.44603080412111384,
+        "max_abs_deviation": 0.01624854428570821,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.1424347299524784,
+        "max_abs_deviation": 0.021742932587097585,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.04786227488030814,
+        "max_abs_deviation": 0.02643107912687004,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.07256576706289908,
+        "max_abs_deviation": 0.025518191629589515,
+        "inside_band": false
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.333070126625469,
+        "max_abs_deviation": 0.01886349772418,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.03979949365984804,
+      "all_inside_band": false,
+      "n_outside": 1
+     },
+     "band": {
+      "gamma": 0.0003551399320364598,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 2321,
+      "fraction_bins_outside": 0.020000000000000018
+     },
+     "tarp": {
+      "n": 2321,
+      "max_abs_deviation": 0.018697130376544746,
+      "inside_band": true,
+      "ks_pvalue": 0.31535355599274395
+     },
+     "coverage": {
+      "n": 2321,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.4997845756139595,
+         "interval": [
+          0.4792389126919882,
+          0.5203307829777402
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6639379577768203,
+         "interval": [
+          0.6443079175760659,
+          0.6831533460386108
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8853942266264541,
+         "interval": [
+          0.8717304266616858,
+          0.8980764551391427
+         ],
+         "nominal_inside": false
+        },
+        "0.95": {
+         "coverage": 0.9405428694528221,
+         "interval": [
+          0.9301377001518105,
+          0.9498178043662466
+         ],
+         "nominal_inside": false
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.5152951314088755,
+         "interval": [
+          0.4947393758869684,
+          0.5358122313146163
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6837570012925464,
+         "interval": [
+          0.6644005845435743,
+          0.7026485310693509
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9043515725980181,
+         "interval": [
+          0.891655359518727,
+          0.9160161229792284
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.949590693666523,
+         "interval": [
+          0.9398907545448758,
+          0.9581345726187768
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.4980611805256355,
+         "interval": [
+          0.4775178462479971,
+          0.5186094147800568
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6708315381301163,
+         "interval": [
+          0.6512922905033476,
+          0.6899386651539567
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8935803532959931,
+         "interval": [
+          0.8803189633652473,
+          0.9058386231796105
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.944851357173632,
+         "interval": [
+          0.9347733164150648,
+          0.9537869591951641
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5045239121068505,
+         "interval": [
+          0.4839730901582935,
+          0.5250633007710128
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6803102111158983,
+         "interval": [
+          0.6609034121840518,
+          0.6992608624707581
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9026281775096942,
+         "interval": [
+          0.8898386050855074,
+          0.9143906705828304
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9551917277035761,
+         "interval": [
+          0.9459667780219089,
+          0.9632441845526121
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.5170185264971995,
+         "interval": [
+          0.4964628574905347,
+          0.5375311842596359
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7074536837570012,
+         "interval": [
+          0.6884767099435359,
+          0.7259056496099654
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.919000430848772,
+         "interval": [
+          0.9071486216642717,
+          0.9297813013858753
+         ],
+         "nominal_inside": false
+        },
+        "0.95": {
+         "coverage": 0.958207669108143,
+         "interval": [
+          0.9492528789344433,
+          0.9659809296737442
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.012925463162429988,
+       "above_0.99": 0.013356311934510987
+      },
+      "mass_ratio": {
+       "below_0.01": 0.008616975441619991,
+       "above_0.99": 0.008616975441619991
+      },
+      "chi_eff": {
+       "below_0.01": 0.013356311934510987,
+       "above_0.99": 0.01034037052994399
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.005170185264971995,
+       "above_0.99": 0.013787160706591986
+      },
+      "cos_inclination": {
+       "below_0.01": 0.010771219302024989,
+       "above_0.99": 0.007755277897457992
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.6375726727651133,
+      "mass_ratio": 1.0154266372446825,
+      "chi_eff": 0.8681117616024147,
+      "luminosity_distance": 0.7617730397211124,
+      "cos_inclination": 0.6638926350782743
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.10302585092632487,
+      "mass_ratio": 0.06788797931925873,
+      "chi_eff": 0.01199913830245586,
+      "luminosity_distance": 0.17696294700560133,
+      "cos_inclination": 0.042826367944851555
+     },
+     "out_of_prior": 0.0005984489444205084
+    },
+    {
+     "bin": "[8, 12)",
+     "n": 1143,
+     "pp": {
+      "n": 1143,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.022371911826534623,
+        "max_abs_deviation": 0.04300823783165719,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.2521520896225944,
+        "max_abs_deviation": 0.028966676195178565,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.29923612847327563,
+        "max_abs_deviation": 0.02788389075127984,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.11529303377891498,
+        "max_abs_deviation": 0.03310724773264728,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.3325634377332185,
+        "max_abs_deviation": 0.02640264026402639,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.03672087614444539,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.000357412962876868,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1143,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 1143,
+      "max_abs_deviation": 0.029408452656289247,
+      "inside_band": true,
+      "ks_pvalue": 0.23826720548955405
+     },
+     "coverage": {
+      "n": 1143,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.5188101487314086,
+         "interval": [
+          0.48938999477770573,
+          0.5481332698537932
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6981627296587927,
+         "interval": [
+          0.6706270080044192,
+          0.7246744797304209
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9098862642169728,
+         "interval": [
+          0.8917757303433613,
+          0.9258522410923368
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.958005249343832,
+         "interval": [
+          0.9447041590424643,
+          0.9688768577251184
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.4890638670166229,
+         "interval": [
+          0.4597068812198094,
+          0.5184772667401175
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6832895888013998,
+         "interval": [
+          0.6554373792828021,
+          0.7101949426250456
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8967629046369204,
+         "interval": [
+          0.8776529875167423,
+          0.9138009251588168
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9431321084864392,
+         "interval": [
+          0.9280880677720649,
+          0.9558398339300278
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.5266841644794401,
+         "interval": [
+          0.49726444418279514,
+          0.5559662316432001
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6815398075240595,
+         "interval": [
+          0.6536524744351393,
+          0.7084893526245933
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9046369203849519,
+         "interval": [
+          0.886115072068512,
+          0.9210434125510278
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9553805774278216,
+         "interval": [
+          0.9417482814439299,
+          0.9666004278762159
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5074365704286964,
+         "interval": [
+          0.478028477049868,
+          0.5368063024325223
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6771653543307087,
+         "interval": [
+          0.6491921213819395,
+          0.7042234644703038
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9046369203849519,
+         "interval": [
+          0.886115072068512,
+          0.9210434125510278
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.952755905511811,
+         "interval": [
+          0.9388034928993388,
+          0.9643126116637201
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.4873140857392826,
+         "interval": [
+          0.45796400474555304,
+          0.516729606992329
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6745406824146981,
+         "interval": [
+          0.6465172092847682,
+          0.7016626291181585
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8871391076115486,
+         "interval": [
+          0.8673530720361703,
+          0.904905900462043
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9457567804024497,
+         "interval": [
+          0.9309987564725526,
+          0.9581625556597907
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.009623797025371828,
+       "above_0.99": 0.011373578302712161
+      },
+      "mass_ratio": {
+       "below_0.01": 0.007874015748031496,
+       "above_0.99": 0.012248468941382326
+      },
+      "chi_eff": {
+       "below_0.01": 0.007874015748031496,
+       "above_0.99": 0.008748906386701663
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.010498687664041995,
+       "above_0.99": 0.008748906386701663
+      },
+      "cos_inclination": {
+       "below_0.01": 0.012248468941382326,
+       "above_0.99": 0.012248468941382326
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.32086858688565645,
+      "mass_ratio": 0.898658944429613,
+      "chi_eff": 0.5287323463259342,
+      "luminosity_distance": 0.769726998314429,
+      "cos_inclination": 0.6371606210749181
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.05553543307086608,
+      "mass_ratio": 0.0715223097112861,
+      "chi_eff": 0.01192825896762904,
+      "luminosity_distance": 0.13318110236220498,
+      "cos_inclination": 0.0928818897637796
+     },
+     "out_of_prior": 0.0004698162729658793
+    },
+    {
+     "bin": "[12, 20)",
+     "n": 1015,
+     "pp": {
+      "n": 1015,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.35665969344570736,
+        "max_abs_deviation": 0.02606447836901915,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.2231254003607539,
+        "max_abs_deviation": 0.029927327708140272,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.3657075025358719,
+        "max_abs_deviation": 0.02632785446032293,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.89055150270581,
+        "max_abs_deviation": 0.015217285275325551,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.8369292917910501,
+        "max_abs_deviation": 0.018904550553577537,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.6618438048253414,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0005562884376288783,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 1015,
+      "fraction_bins_outside": 0.020000000000000018
+     },
+     "tarp": {
+      "n": 1015,
+      "max_abs_deviation": 0.02321611471491969,
+      "inside_band": true,
+      "ks_pvalue": 0.5669040863772968
+     },
+     "coverage": {
+      "n": 1015,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.4729064039408867,
+         "interval": [
+          0.44181579396182197,
+          0.5041545656532134
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6482758620689655,
+         "interval": [
+          0.6180100990255502,
+          0.6776785850560159
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.8798029556650246,
+         "interval": [
+          0.8581961458049095,
+          0.8991771632927655
+         ],
+         "nominal_inside": false
+        },
+        "0.95": {
+         "coverage": 0.9369458128078818,
+         "interval": [
+          0.9201911405586597,
+          0.9511055413245507
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.4748768472906404,
+         "interval": [
+          0.44377418505719124,
+          0.5061256023335451
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6502463054187192,
+         "interval": [
+          0.6200126161391109,
+          0.6796054615710644
+         ],
+         "nominal_inside": false
+        },
+        "0.9": {
+         "coverage": 0.8945812807881773,
+         "interval": [
+          0.874038616635474,
+          0.9128002845221966
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.948768472906404,
+         "interval": [
+          0.9333563623619243,
+          0.9615045143026328
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.4798029556650246,
+         "interval": [
+          0.4486722552822121,
+          0.5110511021350177
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6551724137931034,
+         "interval": [
+          0.6250213137600211,
+          0.6844202433802316
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8866995073891626,
+         "interval": [
+          0.8655762489873482,
+          0.9055478143601302
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9339901477832512,
+         "interval": [
+          0.9169244819771778,
+          0.9484806034390894
+         ],
+         "nominal_inside": false
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5142857142857142,
+         "interval": [
+          0.4830422385452256,
+          0.5454461190958696
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6847290640394089,
+         "interval": [
+          0.6551475402921902,
+          0.7132347361444935
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9064039408866995,
+         "interval": [
+          0.8867944823505608,
+          0.9236159158858452
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9477832512315271,
+         "interval": [
+          0.932252539450672,
+          0.9606448163975785
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.5054187192118227,
+         "interval": [
+          0.47419029954864816,
+          0.5366156294366078
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6669950738916256,
+         "interval": [
+          0.6370563856046756,
+          0.6959614933846032
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8886699507389163,
+         "interval": [
+          0.8676889485773038,
+          0.9073638572236011
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9428571428571428,
+         "interval": [
+          0.9267526459419374,
+          0.9563266264613223
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.014778325123152709,
+       "above_0.99": 0.009852216748768473
+      },
+      "mass_ratio": {
+       "below_0.01": 0.01083743842364532,
+       "above_0.99": 0.012807881773399015
+      },
+      "chi_eff": {
+       "below_0.01": 0.0187192118226601,
+       "above_0.99": 0.006896551724137931
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.008866995073891626,
+       "above_0.99": 0.008866995073891626
+      },
+      "cos_inclination": {
+       "below_0.01": 0.01083743842364532,
+       "above_0.99": 0.014778325123152709
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.2358886198926663,
+      "mass_ratio": 0.7787801393280914,
+      "chi_eff": 0.3483101949857419,
+      "luminosity_distance": 0.7393822519047425,
+      "cos_inclination": 0.6039369610960147
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.05649556650246305,
+      "mass_ratio": 0.08002266009852206,
+      "chi_eff": 0.011134975369458127,
+      "luminosity_distance": 0.08706108374384249,
+      "cos_inclination": 0.16439999999999988
+     },
+     "out_of_prior": 0.00039901477832512315
+    },
+    {
+     "bin": "[20, 40)",
+     "n": 455,
+     "pp": {
+      "n": 455,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.15635788191186972,
+        "max_abs_deviation": 0.05252964856925252,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.24687046262813173,
+        "max_abs_deviation": 0.04550103361984548,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.8659355992966955,
+        "max_abs_deviation": 0.023892938744423886,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.39649209184129086,
+        "max_abs_deviation": 0.0388423457730388,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.41297714407796393,
+        "max_abs_deviation": 0.03999564791644,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.4048004695700971,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.000502581636242411,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 455,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 455,
+      "max_abs_deviation": 0.025394407572625344,
+      "inside_band": true,
+      "ks_pvalue": 0.8315672654956867
+     },
+     "coverage": {
+      "n": 455,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.46373626373626375,
+         "interval": [
+          0.417181557651598,
+          0.5107652935115743
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6417582417582418,
+         "interval": [
+          0.5957925126580583,
+          0.6858675784667185
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9076923076923077,
+         "interval": [
+          0.8772763148769815,
+          0.9326620964149667
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9604395604395605,
+         "interval": [
+          0.9381964932431314,
+          0.9763883388175527
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.5032967032967033,
+         "interval": [
+          0.4563639422698558,
+          0.550186347355158
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6813186813186813,
+         "interval": [
+          0.6363279635604435,
+          0.7239328086392169
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8901098901098901,
+         "interval": [
+          0.8576976705901461,
+          0.9173298587309009
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9560439560439561,
+         "interval": [
+          0.9329277310916965,
+          0.9729469932454979
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.46153846153846156,
+         "interval": [
+          0.41501318080297345,
+          0.5085668178233433
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6901098901098901,
+         "interval": [
+          0.6453825734763645,
+          0.732344784239976
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9120879120879121,
+         "interval": [
+          0.8822129343426673,
+          0.9364519750382834
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9604395604395605,
+         "interval": [
+          0.9381964932431314,
+          0.9763883388175527
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5252747252747253,
+         "interval": [
+          0.47825565337796594,
+          0.5719632213428765
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7054945054945055,
+         "interval": [
+          0.6612712106498158,
+          0.7470224228886447
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8967032967032967,
+         "interval": [
+          0.8650103017858658,
+          0.9231096136570222
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9472527472527472,
+         "interval": [
+          0.9225302961477068,
+          0.9659151147367154
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.5208791208791209,
+         "interval": [
+          0.4738702378773608,
+          0.5676149228154757
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6857142857142857,
+         "interval": [
+          0.6408530700420068,
+          0.7281410070328744
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9054945054945055,
+         "interval": [
+          0.8748147441338188,
+          0.9307602107106976
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9516483516483516,
+         "interval": [
+          0.9277076636805204,
+          0.9694536980098546
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.01098901098901099,
+       "above_0.99": 0.002197802197802198
+      },
+      "mass_ratio": {
+       "below_0.01": 0.006593406593406593,
+       "above_0.99": 0.01098901098901099
+      },
+      "chi_eff": {
+       "below_0.01": 0.008791208791208791,
+       "above_0.99": 0.008791208791208791
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.01098901098901099,
+       "above_0.99": 0.008791208791208791
+      },
+      "cos_inclination": {
+       "below_0.01": 0.008791208791208791,
+       "above_0.99": 0.013186813186813187
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.17085849650812523,
+      "mass_ratio": 0.6514713598845859,
+      "chi_eff": 0.21625740595051665,
+      "luminosity_distance": 0.6187226155013948,
+      "cos_inclination": 0.5964546238645926
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.06562197802197804,
+      "mass_ratio": 0.08472747252747256,
+      "chi_eff": 0.022070329670329663,
+      "luminosity_distance": 0.031353846153846135,
+      "cos_inclination": 0.25701318681318686
+     },
+     "out_of_prior": 0.000498901098901099
+    },
+    {
+     "bin": "[40, inf)",
+     "n": 66,
+     "pp": {
+      "n": 66,
+      "alpha": 0.01,
+      "parameters": {
+       "chirp_mass": {
+        "ks_pvalue": 0.9960224324841791,
+        "max_abs_deviation": 0.04800480048004796,
+        "inside_band": true
+       },
+       "mass_ratio": {
+        "ks_pvalue": 0.665309176942465,
+        "max_abs_deviation": 0.07950795079507944,
+        "inside_band": true
+       },
+       "chi_eff": {
+        "ks_pvalue": 0.3383461561311337,
+        "max_abs_deviation": 0.11266126612661276,
+        "inside_band": true
+       },
+       "luminosity_distance": {
+        "ks_pvalue": 0.6087513683601066,
+        "max_abs_deviation": 0.08865886588658867,
+        "inside_band": true
+       },
+       "cos_inclination": {
+        "ks_pvalue": 0.6898216544914729,
+        "max_abs_deviation": 0.0819081908190819,
+        "inside_band": true
+       }
+      },
+      "fisher_pvalue_descriptive": 0.9087333287473995,
+      "all_inside_band": true,
+      "n_outside": 0
+     },
+     "band": {
+      "gamma": 0.0008036009041888482,
+      "alpha": 0.01
+     },
+     "sbc": {
+      "n": 66,
+      "fraction_bins_outside": 0.0
+     },
+     "tarp": {
+      "n": 66,
+      "max_abs_deviation": 0.1227122712271227,
+      "inside_band": true,
+      "ks_pvalue": 0.22596130312630458
+     },
+     "coverage": {
+      "n": 66,
+      "parameters": {
+       "chirp_mass": {
+        "0.5": {
+         "coverage": 0.48484848484848486,
+         "interval": [
+          0.35991075574997666,
+          0.6111897347222226
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.7121212121212122,
+         "interval": [
+          0.5874932401392496,
+          0.816959774581892
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8939393939393939,
+         "interval": [
+          0.793606517867613,
+          0.956281550901407
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9696969696969697,
+         "interval": [
+          0.8947833514203487,
+          0.9963088610385701
+         ],
+         "nominal_inside": true
+        }
+       },
+       "mass_ratio": {
+        "0.5": {
+         "coverage": 0.48484848484848486,
+         "interval": [
+          0.35991075574997666,
+          0.6111897347222226
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6666666666666666,
+         "interval": [
+          0.5398613431497499,
+          0.7779692372780055
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.9242424242424242,
+         "interval": [
+          0.8319934099362835,
+          0.9749443870832766
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9545454545454546,
+         "interval": [
+          0.8728574940886829,
+          0.9905262614362937
+         ],
+         "nominal_inside": true
+        }
+       },
+       "chi_eff": {
+        "0.5": {
+         "coverage": 0.5,
+         "interval": [
+          0.37430716945155507,
+          0.6256928305484449
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6666666666666666,
+         "interval": [
+          0.5398613431497499,
+          0.7779692372780055
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8787878787878788,
+         "interval": [
+          0.7750598442768423,
+          0.9461891381581342
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9696969696969697,
+         "interval": [
+          0.8947833514203487,
+          0.9963088610385701
+         ],
+         "nominal_inside": true
+        }
+       },
+       "luminosity_distance": {
+        "0.5": {
+         "coverage": 0.5151515151515151,
+         "interval": [
+          0.3888102652777774,
+          0.6400892442500233
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6212121212121212,
+         "interval": [
+          0.4933571772023377,
+          0.7378154230046877
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8939393939393939,
+         "interval": [
+          0.793606517867613,
+          0.956281550901407
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9393939393939394,
+         "interval": [
+          0.8520324360541544,
+          0.983241777301832
+         ],
+         "nominal_inside": true
+        }
+       },
+       "cos_inclination": {
+        "0.5": {
+         "coverage": 0.48484848484848486,
+         "interval": [
+          0.35991075574997666,
+          0.6111897347222226
+         ],
+         "nominal_inside": true
+        },
+        "0.68": {
+         "coverage": 0.6666666666666666,
+         "interval": [
+          0.5398613431497499,
+          0.7779692372780055
+         ],
+         "nominal_inside": true
+        },
+        "0.9": {
+         "coverage": 0.8787878787878788,
+         "interval": [
+          0.7750598442768423,
+          0.9461891381581342
+         ],
+         "nominal_inside": true
+        },
+        "0.95": {
+         "coverage": 0.9393939393939394,
+         "interval": [
+          0.8520324360541544,
+          0.983241777301832
+         ],
+         "nominal_inside": true
+        }
+       }
+      }
+     },
+     "tails": {
+      "chirp_mass": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.015151515151515152
+      },
+      "mass_ratio": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.030303030303030304
+      },
+      "chi_eff": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.030303030303030304
+      },
+      "luminosity_distance": {
+       "below_0.01": 0.030303030303030304,
+       "above_0.99": 0.015151515151515152
+      },
+      "cos_inclination": {
+       "below_0.01": 0.0,
+       "above_0.99": 0.0
+      }
+     },
+     "std_ratio": {
+      "chirp_mass": 0.10455387590594999,
+      "mass_ratio": 0.5410956541823995,
+      "chi_eff": 0.11796141560429459,
+      "luminosity_distance": 0.2890599740807461,
+      "cos_inclination": 0.502521165241874
+     },
+     "edge_fraction": {
+      "chirp_mass": 0.10436363636363637,
+      "mass_ratio": 0.08648484848484844,
+      "chi_eff": 0.010757575757575757,
+      "luminosity_distance": 0.03669696969696969,
+      "cos_inclination": 0.30533333333333335
+     },
+     "out_of_prior": 0.0006363636363636363
+    }
+   ],
+   "precision_statistic": "posterior std of chirp_mass / prior std (data-based)",
+   "fraction_pp_curves_outside": {
+    "overall": 0.0,
+    "by_precision_quintile": 0.0,
+    "by_true_snr_diagnostic": 0.04
+   }
+  }
+ },
+ "full_minus_direct": {
+  "overall": {
+   "bin": "all",
+   "n": 5000,
+   "parameters": {
+    "chirp_mass": {
+     "max_pp_difference": 0.02100000000000002,
+     "coverage_difference": {
+      "0.5": -0.010000000000000009,
+      "0.68": -0.01859999999999995,
+      "0.9": -0.016599999999999948,
+      "0.95": -0.0048000000000000265
+     }
+    },
+    "mass_ratio": {
+     "max_pp_difference": 0.016200000000000006,
+     "coverage_difference": {
+      "0.5": -0.009799999999999975,
+      "0.68": -0.015199999999999991,
+      "0.9": -0.010000000000000009,
+      "0.95": -0.0033999999999999586
+     }
+    },
+    "chi_eff": {
+     "max_pp_difference": 0.016399999999999998,
+     "coverage_difference": {
+      "0.5": -0.011000000000000065,
+      "0.68": -0.017199999999999993,
+      "0.9": -0.00539999999999996,
+      "0.95": -0.0050000000000000044
+     }
+    },
+    "luminosity_distance": {
+     "max_pp_difference": 0.010399999999999965,
+     "coverage_difference": {
+      "0.5": -0.0020000000000000018,
+      "0.68": -0.009999999999999898,
+      "0.9": -0.0016000000000000458,
+      "0.95": -0.0015999999999999348
+     }
+    },
+    "cos_inclination": {
+     "max_pp_difference": 0.014000000000000012,
+     "coverage_difference": {
+      "0.5": 0.005600000000000049,
+      "0.68": 0.0021999999999999797,
+      "0.9": 0.0016000000000000458,
+      "0.95": 0.0036000000000000476
+     }
+    }
+   }
+  },
+  "by_true_snr_diagnostic": [
+   {
+    "bin": "[0, 8)",
+    "n": 2321,
+    "parameters": {
+     "chirp_mass": {
+      "max_pp_difference": 0.02154243860405003,
+      "coverage_difference": {
+       "0.5": 0.005170185264971983,
+       "0.68": -0.00861697544161999,
+       "0.9": -0.021111589831969035,
+       "0.95": -0.007755277897458002
+      }
+     },
+     "mass_ratio": {
+      "max_pp_difference": 0.014218009478673022,
+      "coverage_difference": {
+       "0.5": 0.006031882809134026,
+       "0.68": -0.006031882809133915,
+       "0.9": -0.0021542438604049696,
+       "0.95": -0.0012925463162429818
+      }
+     },
+     "chi_eff": {
+      "max_pp_difference": 0.020249892287806964,
+      "coverage_difference": {
+       "0.5": -0.007324429125377008,
+       "0.68": -0.013787160706592028,
+       "0.9": -0.005601034037053032,
+       "0.95": -0.0038776389487290563
+      }
+     },
+     "luminosity_distance": {
+      "max_pp_difference": 0.01637225333907799,
+      "coverage_difference": {
+       "0.5": -0.0025850926324859635,
+       "0.68": -0.0012925463162429818,
+       "0.9": 0.007324429125377008,
+       "0.95": 0.0034467901766480624
+      }
+     },
+     "cos_inclination": {
+      "max_pp_difference": 0.015079707022834982,
+      "coverage_difference": {
+       "0.5": 0.006031882809134026,
+       "0.68": 0.013356311934510923,
+       "0.9": 0.01077121930202496,
+       "0.95": 0.004739336492890933
+      }
+     }
+    }
+   },
+   {
+    "bin": "[8, 12)",
+    "n": 1143,
+    "parameters": {
+     "chirp_mass": {
+      "max_pp_difference": 0.051618547681539784,
+      "coverage_difference": {
+       "0.5": 0.007874015748031593,
+       "0.68": 0.007874015748031482,
+       "0.9": 0.002624671916010457,
+       "0.95": 0.013123359580052507
+      }
+     },
+     "mass_ratio": {
+      "max_pp_difference": 0.02099737532808399,
+      "coverage_difference": {
+       "0.5": -0.021872265966754123,
+       "0.68": -0.01924759405074372,
+       "0.9": -0.013123359580052396,
+       "0.95": -0.007874015748031482
+      }
+     },
+     "chi_eff": {
+      "max_pp_difference": 0.036745406824147064,
+      "coverage_difference": {
+       "0.5": 0.013998250218722696,
+       "0.68": -0.015748031496062964,
+       "0.9": 0.007874015748031482,
+       "0.95": 0.0008748906386701893
+      }
+     },
+     "luminosity_distance": {
+      "max_pp_difference": 0.017497812773403343,
+      "coverage_difference": {
+       "0.5": 0.006124234470691103,
+       "0.68": -0.011373578302712128,
+       "0.9": -0.007874015748031482,
+       "0.95": -0.004374453193350836
+      }
+     },
+     "cos_inclination": {
+      "max_pp_difference": 0.01924759405074361,
+      "coverage_difference": {
+       "0.5": 0.0017497812773403232,
+       "0.68": 0.0034995625546806464,
+       "0.9": 0.0,
+       "0.95": 0.013123359580052507
+      }
+     }
+    }
+   },
+   {
+    "bin": "[12, 20)",
+    "n": 1015,
+    "parameters": {
+     "chirp_mass": {
+      "max_pp_difference": 0.03645320197044344,
+      "coverage_difference": {
+       "0.5": -0.039408866995073955,
+       "0.68": -0.05024630541871922,
+       "0.9": -0.035467980295566526,
+       "0.95": -0.017733990147783207
+      }
+     },
+     "mass_ratio": {
+      "max_pp_difference": 0.04039408866995074,
+      "coverage_difference": {
+       "0.5": -0.02364532019704435,
+       "0.68": -0.021674876847290636,
+       "0.9": -0.016748768472906406,
+       "0.95": -0.005911330049261032
+      }
+     },
+     "chi_eff": {
+      "max_pp_difference": 0.040394088669950756,
+      "coverage_difference": {
+       "0.5": -0.016748768472906406,
+       "0.68": -0.01871921182266012,
+       "0.9": -0.01871921182266012,
+       "0.95": -0.020689655172413834
+      }
+     },
+     "luminosity_distance": {
+      "max_pp_difference": 0.02758620689655178,
+      "coverage_difference": {
+       "0.5": 0.013793103448275779,
+       "0.68": -0.005911330049261032,
+       "0.9": -0.0019704433497537144,
+       "0.95": -0.007881773399014858
+      }
+     },
+     "cos_inclination": {
+      "max_pp_difference": 0.02561576354679801,
+      "coverage_difference": {
+       "0.5": 0.016748768472906406,
+       "0.68": -0.015763546798029604,
+       "0.9": -0.010837438423645263,
+       "0.95": -0.006896551724137945
+      }
+     }
+    }
+   },
+   {
+    "bin": "[20, 40)",
+    "n": 455,
+    "parameters": {
+     "chirp_mass": {
+      "max_pp_difference": 0.05054945054945048,
+      "coverage_difference": {
+       "0.5": -0.05274725274725278,
+       "0.68": -0.06373626373626373,
+       "0.9": 0.00439560439560438,
+       "0.95": -0.00439560439560438
+      }
+     },
+     "mass_ratio": {
+      "max_pp_difference": 0.030769230769230757,
+      "coverage_difference": {
+       "0.5": -0.03076923076923077,
+       "0.68": -0.03296703296703296,
+       "0.9": -0.02857142857142858,
+       "0.95": 0.004395604395604491
+      }
+     },
+     "chi_eff": {
+      "max_pp_difference": 0.08131868131868125,
+      "coverage_difference": {
+       "0.5": -0.06813186813186811,
+       "0.68": -0.02857142857142858,
+       "0.9": -0.00659340659340657,
+       "0.95": 0.010989010989011061
+      }
+     },
+     "luminosity_distance": {
+      "max_pp_difference": 0.0483516483516484,
+      "coverage_difference": {
+       "0.5": -0.05274725274725267,
+       "0.68": -0.05274725274725267,
+       "0.9": -0.03076923076923077,
+       "0.95": -0.00439560439560438
+      }
+     },
+     "cos_inclination": {
+      "max_pp_difference": 0.048351648351648346,
+      "coverage_difference": {
+       "0.5": 0.00219780219780219,
+       "0.68": -0.02197802197802201,
+       "0.9": -0.01318681318681314,
+       "0.95": -0.002197802197802301
+      }
+     }
+    }
+   },
+   {
+    "bin": "[40, inf)",
+    "n": 66,
+    "parameters": {
+     "chirp_mass": {
+      "max_pp_difference": 0.09090909090909091,
+      "coverage_difference": {
+       "0.5": -0.10606060606060608,
+       "0.68": -0.030303030303030276,
+       "0.9": -0.045454545454545525,
+       "0.95": -0.015151515151515138
+      }
+     },
+     "mass_ratio": {
+      "max_pp_difference": 0.10606060606060605,
+      "coverage_difference": {
+       "0.5": 0.0,
+       "0.68": -0.045454545454545525,
+       "0.9": 0.0,
+       "0.95": -0.015151515151515138
+      }
+     },
+     "chi_eff": {
+      "max_pp_difference": 0.09090909090909094,
+      "coverage_difference": {
+       "0.5": -0.09090909090909094,
+       "0.68": -0.06060606060606066,
+       "0.9": -0.015151515151515138,
+       "0.95": -0.015151515151515138
+      }
+     },
+     "luminosity_distance": {
+      "max_pp_difference": 0.12121212121212122,
+      "coverage_difference": {
+       "0.5": -0.015151515151515138,
+       "0.68": -0.06060606060606055,
+       "0.9": 0.0,
+       "0.95": -0.015151515151515138
+      }
+     },
+     "cos_inclination": {
+      "max_pp_difference": 0.10606060606060608,
+      "coverage_difference": {
+       "0.5": -0.09090909090909094,
+       "0.68": 0.030303030303030276,
+       "0.9": 0.0,
+       "0.95": 0.0
+      }
+     }
+    }
+   }
+  ]
+ }
+}
