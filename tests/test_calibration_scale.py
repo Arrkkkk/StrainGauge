@@ -139,3 +139,23 @@ def test_calibrate_resume_and_summarise(setup):
     assert len(out["full_minus_direct"]["by_true_snr_diagnostic"]) == 5
     assert "diagnostic" in summ.headline(rep)
     assert "direct" in summ.headline(rep)
+
+
+def test_replay_rebuilds_calibration_shards(setup):
+    from straingauge.data import load_config
+    from straingauge.evaluate.injections import replay_shard
+
+    cal = _script("calibrate_stage_a")
+    kw = {"n": 30, "shard_size": 20, "n_samples": 50, "simulator_config": SIM_CONFIG}
+    cal.run(setup["weights"], setup["bank"], setup["out"], **kw)
+    ref = np.load(setup["bank"].parent / "psd.npz")
+    for k, rows in ((0, 20), (1, 10)):
+        rep = replay_shard(
+            load_config(SIM_CONFIG), ref["freqs"], {d: ref[d] for d in ("H1", "L1")},
+            ("H1", "L1"), T_TRIGGER, setup["bank"], seed=20261401, shard=k, shard_size=20,
+            n=30, first_row=55000,
+        )  # fmt: skip
+        sh = np.load(setup["out"] / f"shard_{k:04d}.npz")
+        assert len(rep["rows"]) == rows
+        for key in ("rows", "theta", "snr", "sky"):
+            np.testing.assert_array_equal(rep[key], sh[key])

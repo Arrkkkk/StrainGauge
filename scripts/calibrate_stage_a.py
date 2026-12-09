@@ -40,7 +40,12 @@ import torch
 
 from straingauge.data import load_config
 from straingauge.evaluate.calibration import out_of_prior_per_injection, rank_statistics
-from straingauge.evaluate.injections import add_noise, injection_signals, prior_theta
+from straingauge.evaluate.injections import (
+    add_noise,
+    injection_signals,
+    prior_theta,
+    shard_seed,
+)
 from straingauge.evaluate.scale import edge_fraction, tarp_references, tarp_statistic, unit_box
 from straingauge.evaluate.stage_a import posterior_samples
 from straingauge.models.export import load_export
@@ -144,7 +149,7 @@ def run(
         t0 = time.monotonic()
         a, b = lo + k * shard_size, lo + min((k + 1) * shard_size, n)
         params = load_compressed_coefficients(bank, [(a, b)])[0]
-        s = seed + 10 * k
+        s = shard_seed(seed, k)
         sig = injection_signals(
             sim_cfg, ref["freqs"], psd, dets, float(cfg["t_trigger"]), params, s
         )

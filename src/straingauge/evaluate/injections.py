@@ -132,7 +132,9 @@ def injection_signals(
         ``hw`` complex128 tensor [n, D, F] (whitened signal), ``sigma`` [D, F]
         (``sqrt(c S / (4 df))``), ``band`` [F] (Hz), ``theta`` [n, 5], ``sky`` [n, 2]
         (ra, dec in rad), ``snr`` [n] (optimal network SNR with ``c``), ``intrinsic``,
-        plus the configs needed by :func:`add_noise`.
+        ``h0`` [n, F] (bank-convention waveforms), ``extrinsic`` (dict of [n] float64
+        arrays, all seven extrinsic parameters), plus the configs needed by
+        :func:`add_noise`.
     """
     from ..data import tukey_power_correction
     from ..sim.projection import DetectorNetwork
@@ -171,6 +173,8 @@ def injection_signals(
         "sky": np.stack([ext["ra"].numpy(), ext["dec"].numpy()], axis=1),
         "snr": snr,
         "intrinsic": intrinsic,
+        "h0": h0,
+        "extrinsic": {k: v.numpy() for k, v in ext.items()},
         "segment": s,
         "psd_freqs": psd_freqs,
         "psd": psd,
@@ -248,3 +252,43 @@ def make_injections(
         "snr": sig["snr"],
         "intrinsic": intr,
     }
+
+
+def shard_seed(seed: int, shard: int) -> int:
+    """Base seed of Phase 4a shard ``shard`` (``scripts/calibrate_stage_a.py``):
+    extrinsics ``s``, direct noise ``s + 1``, full noise ``s + 2``."""
+    return int(seed) + 10 * int(shard)
+
+
+def replay_shard(
+    sim_cfg: Mapping[str, Any],
+    psd_freqs: np.ndarray,
+    psd: Mapping[str, np.ndarray],
+    detectors: Sequence[str],
+    t_trigger: float,
+    bank: Any,
+    *,
+    seed: int,
+    shard: int,
+    shard_size: int,
+    n: int,
+    first_row: int,
+) -> dict[str, Any]:
+    """Rebuild the signals of one Phase 4a shard exactly (truths, extrinsics, SNR).
+
+    The shard holds bank rows ``first_row + shard * shard_size`` up to (not including)
+    ``first_row + min((shard + 1) * shard_size, n)``; its extrinsics were drawn as one
+    batch from :func:`shard_seed`, so a single row can only be rebuilt with its shard.
+    Returns :func:`injection_signals` output plus ``rows`` and ``seed``. Add the direct
+    noise of the run with ``add_noise(out, "direct", out["seed"] + 1)``.
+    """
+    from ..sim.waveforms import load_compressed_coefficients
+
+    a = first_row + shard * shard_size
+    b = first_row + min((shard + 1) * shard_size, n)
+    params = load_compressed_coefficients(bank, [(a, b)])[0]
+    s = shard_seed(seed, shard)
+    out = injection_signals(sim_cfg, psd_freqs, psd, detectors, t_trigger, params, s)
+    out["rows"] = np.arange(a, b)
+    out["seed"] = s
+    return out
