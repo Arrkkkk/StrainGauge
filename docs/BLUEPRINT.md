@@ -777,6 +777,71 @@ For the drift families, an IS reference with the true PSD would be valid, but it
 
 Any change after the first contaminated run is reported as a deviation, with its date and reason. Thresholds and the grid are not changed after results are seen.
 
+#### Implementation notes (not amendments), 2026-12-10
+
+These record how the committed protocol (14.6.0 to 14.6.5) is implemented. They change no hypothesis, test, grid or threshold.
+
+**Clarifications decided before any contaminated run.** These are the author's decisions of 2026-12-10, made before any contaminated datum existed.
+
+- **A. "Merger time" in the offset** is the merger arrival time in the glitched detector: t_trigger + Δt_c + the detector's delay for the injection's sky position, with the time-delay convention of `project_whitened` (`DetectorNetwork.time_delays` at t_c = t_trigger + Δt_c). The offset is the glitch centre minus that arrival time; negative means before the merger. The L1 replicate uses the L1 arrival time.
+- **B. "Cell identifier" in the seed function of 14.6.1** is read, for the glitch-shape draw, as (family, glitched detector, row). The shape (morphology, phases, amplitudes, arch spacings, f₀) is a deterministic function of (base seed 20261501, family code, glitched-detector code, row) only. The same shape is rescaled across strengths and shifted across offsets; cell names are labels.
+
+**Fixed implementation choices**
+
+1. **Cells and seeds** (`straingauge.robustness.design`).
+   - Cell names are `<family>_<detector>_rho<ρ_g>_off<offset>_<rows>`, `amplitude_A<A>_<rows>` and `tilt_b<β>_<rows>`, with `<rows>` one of `snr8-12`, `snr18-25`, `snr25-40` or `headline`.
+   - Family codes: blip 1, scattered light 2. Detector codes: H1 1, L1 2.
+   - Shape seed: `SeedSequence([20261501, family, detector, row])`, spawned into four independent streams (morphology, phase, amplitude, spacing).
+   - Flow base samples: a torch generator seeded from `SeedSequence([20261501, 9001, row])`, the same for the clean and every contaminated datum of a row.
+   - JS-floor draw: `SeedSequence([20261501, 9002, row])`.
+2. **Interval for the mean paired shift:** Student t, 95%.
+3. **JS:** `straingauge.evaluate.accuracy.js_divergence` (the Phase 4b estimator). The floor is, per injection and parameter, the JS between the clean draw (flow seed) and an independent clean draw (floor seed), each of 1,000 samples.
+4. **Mismatch for C3:** Σ_f w(f) |log(S_true / S_train)| / Σ_f w(f) over the 20–512 Hz band, with w(f) = |h_w(f)|² averaged over the first 1,000 Phase 4a rows and both detectors. It is computed once per drift setting and stored in `mismatch.json` with the number of rows used.
+5. **Tests:**
+   - C1, C2a and C2b use `scipy.stats.wilcoxon(d, alternative="greater", zero_method="wilcox")` on paired per-row differences. For C2, d = |shift(M_c)| (or |shift(d_L)|) minus the mean of |shift| over q, χ_eff and cos ι.
+   - C3 uses `scipy.stats.spearmanr(..., alternative="greater")`. The P-P deviation is the maximum |ECDF − uniform| of the M_c credible levels on 100 points.
+   - α = 0.05 / 4.
+6. **In-segment energy fraction:** ∫ g² over [t_trigger − 3, t_trigger + 1) divided by ∫ g² of the unwindowed glitch, evaluated on a grid padded by 8 s beyond 8 σ_t of the outermost arch.
+7. **Sine-Gaussian:** g(t) = exp(−(t − t₀)² / (2σ_t²)) cos(2π f₀ (t − t₀) + φ).
+   - **Blip:** (f₀, Q) drawn uniformly from the six combinations, with σ_t = Q / (2π f₀).
+   - **Scattered light:** 2 or 3 arches with equal probability; one f₀ per group; one independent spacing draw per gap; one phase and one amplitude per arch. The group centre is the midpoint between the first and the last arch.
+8. **Glitch strength:** ρ_g = sqrt(`inner_product`(g_w, g_w)), with g_w = `to_training_frame`(g, σ_train, segment) in the glitched detector (the optimal-SNR convention). The raw shape is scaled to that value.
+9. **Drift:**
+   - The clean noise realisation is recoloured as irfft(rfft(n) · sqrt(S_true / S_train)), with the DC bin unchanged. The Phase 4a noise is circular, so this equals drawing the same random numbers with S_true.
+   - When A = 1 or β = 0 the noise is returned unchanged.
+10. **Descriptive projections**, computed in the glitched detector:
+    - η = |P g_w|² / |g_w|², with P from 14.5.1 (the first-layer weights `embedding.projection.weight`).
+    - The gain-weighted ratio (|W g_w|² / |g_w|²) / (|W h_w|² / |h_w|²), with the row's true signal h_w in that detector.
+    - The effective glitch SNR ρ_g √η.
+11. **Rank statistics on headline cells:**
+    - Ranks, TARP (with the Phase 4a references, regenerated from seed s + 5 of the row's shard), out-of-prior fraction, posterior std and edge fraction, each from 1,000 samples.
+    - The prior std follows the Phase 4a recipe (seed 20261401 + 100,000).
+    - Comparison uses `route_report` and `paired_report` of `straingauge.evaluate.scale`.
+12. **Strata:** from the stored Phase 4a network optimal SNR. The replayed SNR agrees with it to a relative 1e-12, the tolerance of the Phase 4a replay test.
+
+**Interpretations of the protocol text** (none changes a pre-registered item)
+
+- **Clean statistics.** "Compared with the clean statistics on the same 1,000 rows" (14.6.2, item 4) uses the clean full-route data of the same rows, sampled with the Phase 4c flow seed (the same base samples as the contaminated data). It does not use the Phase 4a sample draws.
+- **Rebuilt clean partner.** The clean partner is rebuilt from the Phase 4a seeds through a per-row replay of the noise generator.
+  - On one machine it is bitwise equal to `add_noise(..., "full")`, which is tested.
+  - Across machines, floating-point rounding may differ at the 1e-16 relative level.
+- **Identity cells.** The ρ_g = 0 cell adds an all-zero glitch through the same code path, and the A = 1 and β = 0 cells skip the filter. All three give a datum bitwise equal to the clean one and paired metrics exactly zero.
+- **IS efficiency (14.6.2, item 5)** is a separate local step and is not part of `scripts/run_contamination.py`.
+
+**What is stored** (git-ignored; outputs are not committed)
+
+- **`clean/shard_<k>.npz`**, per Phase 4a shard holding a selected row. For each selected row:
+  - the whitened signal, the truth, the sky position and the noise-generator state;
+  - the clean datum and the clean samples (float64);
+  - the JS floor, log q(θ_true) and the TARP references.
+- **`cells/<name>.npz`** per cell:
+  - per-injection paired shift, JS, floor, change in log q(θ_true), ranks, TARP, out-of-prior fraction, posterior std, edge fraction and a contaminated-differs-from-clean flag;
+  - for glitches, the in-segment fraction, η, the gain-weighted ratio and the effective glitch SNR;
+  - wall times;
+  - samples (float32) for headline cells only.
+- **`mismatch.json`**, the C3 mismatch per drift setting.
+- **`docs/results/phase4c/selection.json`** (committed; design, not a result): the strata rows, the first 1,000 rows and the Phase 4a replay settings.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
