@@ -454,6 +454,62 @@ Output files (in `/kaggle/working/phase4a` on Kaggle, `data/phase4a` locally):
 - data-based bins: `pp_by_precision.png`, `sbc_by_precision.png`, `tarp_by_precision.png`, `coverage_by_precision.png`
 - true-SNR diagnostic bins: `pp_by_snr.png`, `sbc_by_snr.png`, `tarp.png`, `coverage.png`
 
+### 14.4 Phase 4b protocol (pre-registered, not yet run)
+
+Phase 4b validates the accuracy of stage-A posteriors against a reference posterior. Calibration alone cannot do this: a posterior equal to the prior is also calibrated. This protocol is committed before any run, and its thresholds are not to be changed after results are seen.
+
+#### Reference
+
+- **Likelihood:** the whitened Gaussian likelihood of the simulator (`straingauge.likelihood.WhitenedLikelihood`), direct noise route only.
+  - φ_c is marginalised analytically (log I₀).
+  - Δt_c is marginalised by FFT over its prior range with a log-sum-exp. The time grid resolves each sample's likelihood peak; the antenna patterns are evaluated at t_trigger.
+  - ra and dec are known, as in training.
+- **Importance sampling (primary reference):** `straingauge.evaluate.importance`.
+  - Proposal: the flow's (M_c, q, χ_eff, d_L, cos ι); χ1z drawn uniformly along its feasible segment given (q, χ_eff), with χ2z solved; ψ from its prior.
+  - Weights w = L_marg · p_A / q_flow, with p_A the stage-A prior density (`straingauge.sim.stage_a_prior`).
+  - Escalation schedule, stopping at the first step that reaches the ESS floor:
+    1. 10⁵ proposals, one ψ per proposal;
+    2. 10⁵ proposals, ψ averaged over an 8-point periodic grid;
+    3. 10⁵ proposals, 16-point grid;
+    4. 10⁶ proposals, 16-point grid.
+- **Cross-check:** dynesty 3.2.0 (`straingauge.evaluate.nested`) over (M_c, q, χ1z, χ2z, d_L, cos ι, ψ), with the same marginalised likelihood and the simulator's prior (component-mass limits as log L = −∞); nlive 1,000, dlogz 0.1. It runs on one injection per SNR bin, 5 in total.
+
+#### Injections
+
+- 20 rows of the Phase 4a run (seed 20261401, held-out test rows 55,000–59,999), with the direct-route data rebuilt exactly from the shard seeds (`straingauge.evaluate.injections.replay_shard`).
+- 4 rows per optimal-SNR bin: [5, 8), [8, 12), [12, 18), [18, 25), [25, 40). Rows are drawn without replacement with selection seed 20261402; the first selected row of each bin, in row order, is the dynesty cross-check.
+- Selecting on true SNR is acceptable here, because each injection is compared with its own reference.
+
+#### Metrics per injection and parameter
+
+All in `straingauge.evaluate.accuracy`, comparing 5,000 flow samples with the weighted reference:
+
+- Jensen–Shannon divergence in bits. Histogram estimator: 50 equal-width bins over the pooled 0.5–99.5 percentile range.
+- A bootstrap noise floor for it: the mean JS between two independent size-5,000 resamples of the weighted reference.
+- The median shift in units of the reference std.
+- The ratio of the flow std to the reference std.
+- The Jaccard overlap of the central 50% and 90% credible intervals.
+
+#### Pre-registered rules (descriptive, declared in advance, not tuned)
+
+- **ESS floor 500.** Injections still below it after the last schedule step are flagged unreliable and listed. They are not silently dropped, and they are excluded from the agreement fractions.
+- **Agreement.** An injection–parameter pair agrees if all three hold:
+  - |median shift| ≤ 0.2 reference std;
+  - std ratio within [0.8, 1.25];
+  - JS ≤ max(3 × bootstrap floor, 0.01 bits).
+- **Reference acceptance.** The IS reference is accepted only if IS against dynesty meets the same criteria for every parameter on all 5 cross-check injections, with IS in the role of the flow and dynesty as the reference. Otherwise the disagreement is reported and IS is not used as the reference.
+- **What is reported:** the fraction of agreeing pairs per SNR bin, the ESS of every injection, the IS log evidence, and the dynesty log evidence on the cross-check injections.
+
+#### Scope
+
+The reference validates the network against the Gaussian whitened-noise model of the simulator. It does not validate the noise model itself; that is Phase 5's subject.
+
+#### Entry points and outputs
+
+- `scripts/validate_stage_a_reference.py` is resumable per injection. It writes `selection.json`, `inj_<row>.npz` (flow and reference samples, the record with all metrics) and `report.json`.
+- `notebooks/04_reference_validation.ipynb` runs it on a Kaggle CPU session.
+- Outputs go to `/kaggle/working/phase4b` on Kaggle and `data/phase4b` locally.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
