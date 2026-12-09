@@ -28,8 +28,10 @@ Example::
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import logging
+import subprocess
 import sys
 import time
 from collections.abc import Sequence
@@ -142,26 +144,88 @@ class Context:
         return (row - self.first_row) // self.shard_size
 
 
-def clean_stage(ctx: Context, rows: Sequence[int], out: Path, n_samples: int) -> dict:
-    """Write the missing clean shard files; return the clean record per row."""
-    cdir = out / "clean"
-    cdir.mkdir(parents=True, exist_ok=True)
+def rss_mb() -> float:
+    """Resident set size of this process, MB (psutil, else /proc, else peak RSS)."""
+    try:
+        import psutil
+
+        return psutil.Process().memory_info().rss / 1e6
+    except ImportError:
+        pass
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1]) / 1e3
+    except OSError:
+        pass
+    import resource
+
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak / (1e6 if sys.platform == "darwin" else 1e3)
+
+
+def _free() -> None:
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+def load_clean_records(path: Path) -> dict[int, dict]:
+    """Per-row records of one clean shard file. Each array is read once per file and the
+    rows are views into it, so memory grows linearly with the rows (reading ``z[key]``
+    per row decompresses the whole array again and keeps one full copy per row)."""
+    with np.load(path, allow_pickle=False) as z:
+        arrays = {key: z[key] for key in z.files if key != "replay_s"}
+    states = arrays.pop("states")
+    rec = {}
+    for j, r in enumerate(arrays["rows"].tolist()):
+        rec[r] = {key: v[j] for key, v in arrays.items()}
+        rec[r]["state"] = json.loads(str(states[j]))
+    return rec
+
+
+def shards_needed(ctx: Context, rows: Sequence[int]) -> dict[int, list[int]]:
     by_shard: dict[int, list[int]] = {}
     for r in sorted(set(rows)):
         by_shard.setdefault(ctx.shard_of(r), []).append(r)
-    rec: dict[int, dict] = {}
-    for k, need in sorted(by_shard.items()):
-        path = cdir / f"shard_{k:04d}.npz"
-        have = set()
-        if path.exists():
-            z = np.load(path, allow_pickle=False)
+    return by_shard
+
+
+def ensure_clean_shard(ctx: Context, k: int, need: list[int], out: Path, n_samples: int) -> bool:
+    """Write clean shard ``k`` if it lacks rows of ``need``; return True if written."""
+    path = out / "clean" / f"shard_{k:04d}.npz"
+    have: set[int] = set()
+    if path.exists():
+        with np.load(path, allow_pickle=False) as z:
             have = set(z["rows"].tolist())
-        if not set(need) <= have:
-            _write_clean_shard(ctx, k, sorted(set(need) | have), path, n_samples)
-        z = np.load(path, allow_pickle=False)
-        for j, r in enumerate(z["rows"].tolist()):
-            rec[r] = {key: z[key][j] for key in z.files if key not in ("states", "replay_s")}
-            rec[r]["state"] = json.loads(str(z["states"][j]))
+    if set(need) <= have:
+        return False
+    _write_clean_shard(ctx, k, sorted(set(need) | have), path, n_samples)
+    _free()
+    return True
+
+
+def clean_stage(
+    ctx: Context,
+    rows: Sequence[int],
+    out: Path,
+    n_samples: int,
+    isolate: Sequence[str] | None = None,
+) -> dict:
+    """Write the missing clean shard files; return the clean record per row.
+
+    With ``isolate`` (the command-line arguments of this run), each missing shard is
+    written by a fresh subprocess of this script, so peak memory is bounded per shard."""
+    (out / "clean").mkdir(parents=True, exist_ok=True)
+    rec: dict[int, dict] = {}
+    for k, need in sorted(shards_needed(ctx, rows).items()):
+        if isolate is not None:
+            cmd = [sys.executable, str(Path(__file__).resolve()), *isolate, "--clean-shard", str(k)]
+            subprocess.run(cmd, check=True)
+        else:
+            ensure_clean_shard(ctx, k, need, out, n_samples)
+        rec.update(load_clean_records(out / "clean" / f"shard_{k:04d}.npz"))
+        print(f"clean shard {k}: RSS {rss_mb():.0f} MB", flush=True)
     return rec
 
 
@@ -383,8 +447,13 @@ def run(
     simulator_config=None,
     reference_psd=None,
     device="auto",
+    isolate: Sequence[str] | None = None,
+    clean_shard: int | None = None,
 ) -> dict:
-    """Run the selected cells; return ``{"written": [...], "skipped": [...]}``."""
+    """Run the selected cells; return ``{"written": [...], "skipped": [...]}``.
+
+    ``isolate``: build each clean shard in a fresh subprocess (see :func:`clean_stage`).
+    ``clean_shard``: only write that clean shard and return (used by the subprocess)."""
     ctx = Context(weights, bank, selection, simulator_config, reference_psd, device)
     out = Path(out)
     (out / "cells").mkdir(parents=True, exist_ok=True)
@@ -394,7 +463,12 @@ def run(
     if not chosen:
         raise ValueError(f"no cell matches {cells}")
     plan = {c.name: D.rows_of(c, ctx.sel)[:n_limit] for c in chosen}
-    rec = clean_stage(ctx, sorted({r for v in plan.values() for r in v}), out, n_samples)
+    rows = sorted({r for v in plan.values() for r in v})
+    if clean_shard is not None:
+        need = shards_needed(ctx, rows).get(clean_shard, [])
+        wrote = bool(need) and ensure_clean_shard(ctx, clean_shard, need, out, n_samples)
+        return {"written": [f"clean/shard_{clean_shard:04d}.npz"] if wrote else [], "skipped": []}
+    rec = clean_stage(ctx, rows, out, n_samples, isolate)
     write_mismatch(ctx, rec, out)
     written, skipped = [], []
     for c in chosen:
@@ -424,6 +498,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("--device", default="auto")
     ap.add_argument("--write-selection", metavar="PHASE4A_DIR", default=None)
     ap.add_argument(
+        "--isolate-shards",
+        action="store_true",
+        help="build each clean shard in a fresh subprocess (bounds peak memory)",
+    )
+    ap.add_argument("--clean-shard", type=int, default=None, help=argparse.SUPPRESS)
+    ap.add_argument(
         "--out", default=str(KAGGLE_OUT if KAGGLE_OUT.parent.exists() else "data/phase4c")
     )
     args = ap.parse_args(argv)
@@ -446,7 +526,15 @@ def main(argv: Sequence[str] | None = None) -> None:
         simulator_config=sim,
         reference_psd=args.reference_psd,
         device=args.device,
+        isolate=_child_args(argv) if args.isolate_shards else None,
+        clean_shard=args.clean_shard,
     )
+
+
+def _child_args(argv: Sequence[str] | None) -> list[str]:
+    """This run's arguments without ``--isolate-shards`` (for the shard subprocesses)."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    return [a for a in args if a != "--isolate-shards"]
 
 
 if __name__ == "__main__":

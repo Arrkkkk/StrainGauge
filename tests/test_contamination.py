@@ -419,3 +419,73 @@ def test_write_selection_from_phase4a_shards(tmp_path):
     assert sel == json.loads((tmp_path / "selection.json").read_text())
     assert sel["phase4a"]["seed"] == 1 and sel["headline"]["rows"][0] == 100
     assert [len(s["rows"]) for s in sel["strata"]] == [200, 200, 200]
+
+
+def _runner():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "run_contamination", ROOT / "scripts" / "run_contamination.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_load_clean_records_matches_per_row_reads_with_linear_memory(tmp_path):
+    """Same values as the per-row ``z[key][j]`` reads of commit 0af150e, but every row
+    is a view into one array per key (memory linear in the rows, not quadratic)."""
+    import json
+
+    rng = np.random.default_rng(0)
+    n = 40
+    arrays = {
+        "rows": np.arange(1000, 1000 + n),
+        "hw": rng.normal(size=(n, 2, 30)) + 1j * rng.normal(size=(n, 2, 30)),
+        "samples": rng.normal(size=(n, 50, 5)),
+        "log_q": rng.normal(size=n),
+        "states": np.array([json.dumps({"i": i}) for i in range(n)]),
+        "replay_s": np.array(1.5),
+    }
+    path = tmp_path / "shard_0000.npz"
+    np.savez(path, **arrays)
+    rec = _runner().load_clean_records(path)
+    z = np.load(path)
+    bases = set()
+    for j, r in enumerate(arrays["rows"].tolist()):
+        for key in ("rows", "hw", "samples", "log_q"):
+            old = z[key][j]
+            assert np.array_equal(rec[r][key], old) and rec[r][key].dtype == old.dtype
+            if isinstance(rec[r][key], np.ndarray) and rec[r][key].base is not None:
+                bases.add(id(rec[r][key].base))
+        assert rec[r]["state"] == {"i": j}
+        assert "states" not in rec[r] and "replay_s" not in rec[r]
+    assert len(bases) <= 2  # hw and samples: one array each, shared by all rows
+
+
+WEIGHTS = ROOT / "data" / "models" / "stage_a_weights.pt"
+BANK = ROOT / "data" / "kaggle_bank"
+
+
+@pytest.mark.skipif(not (WEIGHTS.exists() and BANK.exists()), reason="needs local weights")
+def test_isolated_shards_give_identical_outputs(tmp_path):
+    """--isolate-shards writes byte-identical arrays; identity cells exactly zero."""
+    mod = _runner()
+    common = ["--weights", str(WEIGHTS), "--bank", str(BANK), "--reference-psd",
+              str(BANK / "reference_psd" / "GW190521_074359.npz"), "--device", "cpu",
+              "--n-limit", "3", "--samples", "20", "--identity", "--cells",
+              "blip_H1_rho20_off+0.00_snr8-12", "amplitude_A1.25_snr25-40"]  # fmt: skip
+    mod.main([*common, "--out", str(tmp_path / "a")])
+    mod.main([*common, "--isolate-shards", "--out", str(tmp_path / "b")])
+    times = {"t_datum", "t_sample", "t_contaminate", "replay_s"}
+    files = sorted(p.relative_to(tmp_path / "a") for p in (tmp_path / "a").rglob("*.npz"))
+    assert files == sorted(p.relative_to(tmp_path / "b") for p in (tmp_path / "b").rglob("*.npz"))
+    for f in files:
+        za, zb = np.load(tmp_path / "a" / f), np.load(tmp_path / "b" / f)
+        for k in set(za.files) - times:
+            assert za[k].dtype == zb[k].dtype and np.array_equal(za[k], zb[k]), (f, k)
+    for f in (tmp_path / "b" / "cells").glob("identity_*.npz"):
+        z = np.load(f)
+        assert not z["differs"].any()
+        for k in ("shift", "js", "log_q_change"):
+            assert np.all(z[k] == 0)

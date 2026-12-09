@@ -842,6 +842,15 @@ These record how the committed protocol (14.6.0 to 14.6.5) is implemented. They 
 - **`mismatch.json`**, the C3 mismatch per drift setting.
 - **`docs/results/phase4c/selection.json`** (committed; design, not a result): the strata rows, the first 1,000 rows and the Phase 4a replay settings.
 
+**Execution-only memory fix, 2026-12-10.** On Kaggle (T4, about 29 GB RAM), the commit `0af150e` runner was killed twice for running out of memory: after clean shard 0 and while clean shard 1 was being built. The fix was made before any contaminated output was opened.
+
+- **Cause.** The clean records were read back with one `z[key][j]` per row and key. Each read decompressed the whole array again, and each row kept its own full copy alive, so memory grew with the square of the rows per shard: about 34 GB for a 500-row shard at 1,000 samples.
+- **Fix.**
+  - Each array is now read once per shard file, and the rows are views into it.
+  - Per-shard objects are freed (`gc.collect()`, `torch.cuda.empty_cache()`), and the RSS is printed after each shard.
+  - A new option, `--isolate-shards`, builds each clean shard in a fresh subprocess.
+- **No numerical change.** On a local run (3 strata, 60 rows each, 100 samples, identity cells), every stored array is byte-identical to the `0af150e` output, with and without `--isolate-shards`; wall times are excluded. The identity cells remain exactly zero. `selection.json` and `design.py` are unchanged.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
