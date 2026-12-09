@@ -90,6 +90,38 @@ class PosteriorModel(nn.Module):
         return self.flow(ctx).log_prob(z.to(ctx.dtype)) + logdet.to(ctx.dtype)
 
     @torch.no_grad()
+    def log_prob_shared(
+        self, theta: torch.Tensor, data: torch.Tensor, sky: torch.Tensor, *, batch: int = 65536
+    ) -> torch.Tensor:
+        """``log q(theta_i | d)`` [N] (float64) for many ``theta`` [N, P] (physical units)
+        and one observation ``data`` [1, D, F], ``sky`` [1, 2].
+
+        Same density as :meth:`log_prob` (including the log-Jacobian of the parameter
+        map, so it is a density in physical units), but the embedding runs once.
+        """
+        ctx = self.context(data, sky)  # [1, C]
+        dist = self.flow(ctx)
+        out = []
+        for i in range(0, len(theta), batch):
+            z, logdet = self.params(theta[i : i + batch])
+            out.append(dist.log_prob(z.to(ctx.dtype)).double() + logdet)
+        return torch.cat(out)
+
+    @torch.no_grad()
+    def sample_and_log_prob(
+        self, n: int, data: torch.Tensor, sky: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """``n`` samples [n, P] (float64, physical units) for one observation and their
+        ``log q`` [n] (float64, physical-space density)."""
+        ctx = self.context(data, sky)
+        dist = self.flow(ctx)
+        z = dist.sample((n,))  # [n, 1, P]
+        lq = dist.log_prob(z)[:, 0].double()
+        theta = self.params.inverse(z[:, 0])
+        _, logdet = self.params(theta)
+        return theta, lq + logdet
+
+    @torch.no_grad()
     def sample(self, n: int, data: torch.Tensor, sky: torch.Tensor) -> torch.Tensor:
         """Posterior samples [B, n, P] (float64, physical units)."""
         ctx = self.context(data, sky)
