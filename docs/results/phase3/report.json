@@ -1,0 +1,399 @@
+{
+  "checkpoint_step": 198000,
+  "seed": 20261299,
+  "direct": {
+    "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+        "chirp_mass": {
+          "ks_pvalue": 0.8962942933084905,
+          "max_abs_deviation": 0.01589108910891089,
+          "inside_band": true
+        },
+        "mass_ratio": {
+          "ks_pvalue": 0.09298528319117427,
+          "max_abs_deviation": 0.03795049504950493,
+          "inside_band": true
+        },
+        "chi_eff": {
+          "ks_pvalue": 0.8962942933084901,
+          "max_abs_deviation": 0.01699009900990099,
+          "inside_band": true
+        },
+        "luminosity_distance": {
+          "ks_pvalue": 0.07933956059000191,
+          "max_abs_deviation": 0.03822772277227726,
+          "inside_band": true
+        },
+        "cos_inclination": {
+          "ks_pvalue": 0.09298528319117427,
+          "max_abs_deviation": 0.03657425742574255,
+          "inside_band": true
+        }
+      },
+      "fisher_pvalue_descriptive": 0.13179816368872269,
+      "all_inside_band": true
+    },
+    "by_snr": [
+      {
+        "snr": [
+          0.0,
+          8.0
+        ],
+        "n": 480,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.8086611516805758,
+            "max_abs_deviation": 0.027083333333333348
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.44192728088698574,
+            "max_abs_deviation": 0.03750000000000009
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.6601422294194617,
+            "max_abs_deviation": 0.030000000000000027
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.09569695509272513,
+            "max_abs_deviation": 0.053749999999999964
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.049290577922638246,
+            "max_abs_deviation": 0.05874999999999997
+          }
+        }
+      },
+      {
+        "snr": [
+          8.0,
+          12.0
+        ],
+        "n": 235,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.8825493358744405,
+            "max_abs_deviation": 0.03553191489361707
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.06157712454730535,
+            "max_abs_deviation": 0.08106382978723403
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.34906927862740555,
+            "max_abs_deviation": 0.059148936170212774
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.2770053661523528,
+            "max_abs_deviation": 0.06085106382978722
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.7046526890746727,
+            "max_abs_deviation": 0.04297872340425535
+          }
+        }
+      },
+      {
+        "snr": [
+          12.0,
+          20.0
+        ],
+        "n": 182,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.547107390763045,
+            "max_abs_deviation": 0.05527472527472532
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.22122391162737154,
+            "max_abs_deviation": 0.07483516483516489
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.9487385520133635,
+            "max_abs_deviation": 0.03076923076923077
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.9441362301581829,
+            "max_abs_deviation": 0.03670329670329664
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.5820482919998128,
+            "max_abs_deviation": 0.05670329670329671
+          }
+        }
+      },
+      {
+        "snr": [
+          20.0,
+          40.0
+        ],
+        "n": 91,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.9883451786489059,
+            "max_abs_deviation": 0.04318681318681317
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.6610778861708082,
+            "max_abs_deviation": 0.07076923076923078
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.5876425216965686,
+            "max_abs_deviation": 0.07934065934065937
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.35791569086531644,
+            "max_abs_deviation": 0.08626373626373629
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.0470078404164295,
+            "max_abs_deviation": 0.1404395604395604
+          }
+        }
+      },
+      {
+        "snr": [
+          40.0,
+          Infinity
+        ],
+        "n": 12,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.44772743165258677,
+            "max_abs_deviation": 0.22999999999999998
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.10262708411529853,
+            "max_abs_deviation": 0.3366666666666666
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.1407277220797487,
+            "max_abs_deviation": 0.30999999999999994
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.8180340055810633,
+            "max_abs_deviation": 0.16999999999999993
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.5129112678133263,
+            "max_abs_deviation": 0.21999999999999997
+          }
+        }
+      }
+    ],
+    "out_of_prior": {
+      "overall": 0.000482,
+      "median_per_injection": 0.0,
+      "max_per_injection": 0.015
+    },
+    "snr_percentiles": {
+      "p1": 1.22,
+      "p10": 3.21,
+      "p50": 8.3,
+      "p90": 20.44,
+      "p99": 44.33
+    }
+  },
+  "full": {
+    "pp": {
+      "n": 1000,
+      "alpha": 0.01,
+      "parameters": {
+        "chirp_mass": {
+          "ks_pvalue": 0.6034104769550357,
+          "max_abs_deviation": 0.023861386138613883,
+          "inside_band": true
+        },
+        "mass_ratio": {
+          "ks_pvalue": 0.09298528319117427,
+          "max_abs_deviation": 0.0387623762376238,
+          "inside_band": true
+        },
+        "chi_eff": {
+          "ks_pvalue": 0.5002637148737465,
+          "max_abs_deviation": 0.024861386138613828,
+          "inside_band": true
+        },
+        "luminosity_distance": {
+          "ks_pvalue": 0.008637898904684705,
+          "max_abs_deviation": 0.050336633663366326,
+          "inside_band": true
+        },
+        "cos_inclination": {
+          "ks_pvalue": 0.1461067689010288,
+          "max_abs_deviation": 0.03457425742574255,
+          "inside_band": true
+        }
+      },
+      "fisher_pvalue_descriptive": 0.02489369902674435,
+      "all_inside_band": true
+    },
+    "by_snr": [
+      {
+        "snr": [
+          0.0,
+          8.0
+        ],
+        "n": 480,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.8168710061979041,
+            "max_abs_deviation": 0.027916666666666673
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.4446321931069448,
+            "max_abs_deviation": 0.037083333333333246
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.22864825373838993,
+            "max_abs_deviation": 0.043749999999999956
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.011388743418295091,
+            "max_abs_deviation": 0.0708333333333333
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.03947404719582759,
+            "max_abs_deviation": 0.05999999999999994
+          }
+        }
+      },
+      {
+        "snr": [
+          8.0,
+          12.0
+        ],
+        "n": 235,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.6986505944491745,
+            "max_abs_deviation": 0.044468085106383004
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.21719838236982503,
+            "max_abs_deviation": 0.061914893617021294
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.2706408487310137,
+            "max_abs_deviation": 0.061489361702127654
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.3975033353530021,
+            "max_abs_deviation": 0.05404255319148937
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.5900000041260314,
+            "max_abs_deviation": 0.04765957446808511
+          }
+        }
+      },
+      {
+        "snr": [
+          12.0,
+          20.0
+        ],
+        "n": 182,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.4080769422104463,
+            "max_abs_deviation": 0.06000000000000005
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.14605790067053592,
+            "max_abs_deviation": 0.08285714285714285
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.6892696251095898,
+            "max_abs_deviation": 0.04648351648351651
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.556327120540434,
+            "max_abs_deviation": 0.05285714285714285
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.9086012782346026,
+            "max_abs_deviation": 0.03890109890109883
+          }
+        }
+      },
+      {
+        "snr": [
+          20.0,
+          40.0
+        ],
+        "n": 91,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.7651361528757438,
+            "max_abs_deviation": 0.062197802197802216
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.14352939949915725,
+            "max_abs_deviation": 0.11142857142857149
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.10587626791772373,
+            "max_abs_deviation": 0.12417582417582415
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.05208936655334937,
+            "max_abs_deviation": 0.13461538461538458
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.1498716795880354,
+            "max_abs_deviation": 0.1094505494505495
+          }
+        }
+      },
+      {
+        "snr": [
+          40.0,
+          Infinity
+        ],
+        "n": 12,
+        "parameters": {
+          "chirp_mass": {
+            "ks_pvalue": 0.6115320776855286,
+            "max_abs_deviation": 0.19999999999999996
+          },
+          "mass_ratio": {
+            "ks_pvalue": 0.6591456617686013,
+            "max_abs_deviation": 0.18999999999999995
+          },
+          "chi_eff": {
+            "ks_pvalue": 0.4136068125397291,
+            "max_abs_deviation": 0.23666666666666658
+          },
+          "luminosity_distance": {
+            "ks_pvalue": 0.7527737981400093,
+            "max_abs_deviation": 0.17999999999999994
+          },
+          "cos_inclination": {
+            "ks_pvalue": 0.8398634843241054,
+            "max_abs_deviation": 0.15666666666666662
+          }
+        }
+      }
+    ],
+    "out_of_prior": {
+      "overall": 0.000477,
+      "median_per_injection": 0.0,
+      "max_per_injection": 0.041
+    },
+    "snr_percentiles": {
+      "p1": 1.22,
+      "p10": 3.21,
+      "p50": 8.3,
+      "p90": 20.44,
+      "p99": 44.33
+    }
+  },
+  "full_minus_direct_max_quantile_difference": {
+    "chirp_mass": 0.018000000000000016,
+    "mass_ratio": 0.017000000000000015,
+    "chi_eff": 0.025000000000000022,
+    "luminosity_distance": 0.029000000000000026,
+    "cos_inclination": 0.029000000000000026
+  }
+}
