@@ -133,6 +133,9 @@ def test_calibrate_resume_and_summarise(setup):
     assert all(p.stat().st_size > 0 for p in paths)
     out = json.loads((setup["out"] / "report.json").read_text())
     assert set(out["routes"]) == {"direct", "full"}
-    assert out["routes"]["direct"]["panels"][0]["n"] == 40
-    assert len(out["full_minus_direct"]) == 6
+    assert out["routes"]["direct"]["overall"]["n"] == 40
+    assert len(out["routes"]["full"]["by_precision_quintile"]) == 5
+    assert len(out["routes"]["full"]["by_true_snr_diagnostic"]) == 5
+    assert len(out["full_minus_direct"]["by_true_snr_diagnostic"]) == 5
+    assert "diagnostic" in summ.headline(rep)
     assert "direct" in summ.headline(rep)

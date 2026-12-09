@@ -9,7 +9,7 @@ Statistics
 ----------
 P-P curves
     ECDF of the credible levels with the simultaneous ECDF-difference band of
-    :func:`~straingauge.evaluate.calibration.simultaneous_band`, overall and per SNR bin,
+    :func:`~straingauge.evaluate.calibration.simultaneous_band`, overall and per bin,
     each with the band for its own ``n``.
 SBC rank histograms
     ``n_bins`` bins over the ranks ``0..L`` with the exact binomial interval per bin.
@@ -23,8 +23,20 @@ Coverage
     Fraction of truths inside the central credible interval of probability ``p``
     (``(1 - p) / 2 <= u <= (1 + p) / 2``), with Clopper-Pearson intervals.
 
+Binnings
+--------
+Data-based precision quintiles (valid calibration test)
+    Equal-count quintiles of a statistic computed from the data only: the posterior std
+    of chirp mass divided by its prior std (per route). Conditioning on a function of
+    the data ``x`` leaves the ranks of an exact posterior uniform, because
+    ``p(theta | x)`` is the posterior within every subset of ``x``.
+Optimal-SNR bins (conditioned on true SNR: diagnostic, not a calibration test)
+    The optimal SNR is a function of the true parameters, so selecting on it selects
+    on the truth; ranks within such a bin are not uniform even for an exact posterior
+    (see ``tests/test_scale.py``). These panels are kept as diagnostics only.
+
 Multiple testing: every band and interval here is per curve (or per bin, or per
-coverage level). With five parameters, six SNR panels, two noise routes and several
+coverage level). With five parameters, about a dozen panels per route, two noise routes and several
 statistics, many curves are drawn, and nothing is corrected across them; at
 ``alpha = 0.01`` about one curve in a hundred leaves its band by chance. KS and other
 p-values are descriptive only; pass/fail uses the bands.
@@ -101,10 +113,30 @@ class BandCache:
 
 
 def snr_bins(snr: np.ndarray, edges: Sequence[float] = SNR_EDGES) -> list[tuple[str, np.ndarray]]:
-    """``[("all", mask), ("[lo, hi)", mask), ...]`` for the SNR bins."""
+    """``[("all", mask), ("[lo, hi)", mask), ...]`` for optimal-SNR bins.
+
+    Conditioned on true SNR: diagnostic, not a calibration test (module docstring).
+    """
     out = [("all", np.ones(len(snr), dtype=bool))]
     for lo, hi in zip(edges[:-1], edges[1:], strict=True):
         out.append((f"[{lo:g}, {hi:g})", (snr >= lo) & (snr < hi)))
+    return out
+
+
+def precision_statistic(route: Mapping[str, np.ndarray], prior_std: np.ndarray) -> np.ndarray:
+    """Data-based precision: posterior std of chirp mass over its prior std, [N]."""
+    return route["post_std"][:, 0] / prior_std[0]
+
+
+def quantile_bins(stat: np.ndarray, n_bins: int = 5) -> list[tuple[str, np.ndarray]]:
+    """Equal-count bins of ``stat`` (ties broken by order): ``[("Qk [lo, hi]", mask)]``,
+    ``Q1`` holding the smallest values."""
+    order = np.argsort(np.argsort(stat, kind="stable"), kind="stable")
+    idx = order * n_bins // len(stat)
+    out = []
+    for k in range(n_bins):
+        m = idx == k
+        out.append((f"Q{k + 1} [{stat[m].min():.3g}, {stat[m].max():.3g}]", m))
     return out
 
 
@@ -239,6 +271,43 @@ def paired_difference(
 # --------------------------------------------------------------------------- report
 
 
+def _panel(
+    label: str,
+    m: np.ndarray,
+    route: Mapping[str, np.ndarray],
+    levels: np.ndarray,
+    names: Sequence[str],
+    n_samples: int,
+    prior_std: np.ndarray,
+    bands: BandCache,
+    n_bins: int,
+    min_n: int,
+) -> dict[str, Any]:
+    n = int(m.sum())
+    rec: dict[str, Any] = {"bin": label, "n": n}
+    if n < min_n:
+        return rec
+    band = bands(n)
+    rec["pp"] = pp_panel(levels[m], names, band)
+    rec["band"] = band
+    rec["sbc"] = sbc_histogram(route["ranks"][m], n_samples, n_bins, bands.alpha)
+    rec["tarp"] = ecp_curve(route["tarp"][m], band)
+    rec["coverage"] = coverage(levels[m], names)
+    rec["tails"] = tail_fractions(levels[m], names)
+    rec["std_ratio"] = dict(
+        zip(names, (route["post_std"][m] / prior_std).mean(0).tolist(), strict=True)
+    )
+    rec["edge_fraction"] = dict(zip(names, route["edge_fraction"][m].mean(0).tolist(), strict=True))
+    rec["out_of_prior"] = float(route["out_of_prior"][m].mean())
+    return rec
+
+
+def _fraction_outside(panels: Sequence[Mapping[str, Any]]) -> float:
+    curves = [p for p in panels if "pp" in p]
+    n_curves = sum(len(p["pp"]["parameters"]) for p in curves)
+    return sum(p["pp"]["n_outside"] for p in curves) / n_curves if n_curves else float("nan")
+
+
 def route_report(
     route: Mapping[str, np.ndarray],
     names: Sequence[str],
@@ -247,44 +316,37 @@ def route_report(
     bands: BandCache,
     *,
     edges: Sequence[float] = SNR_EDGES,
+    n_quantiles: int = 5,
     n_bins: int = 20,
     min_n: int = 5,
 ) -> dict[str, Any]:
-    """All statistics for one noise route, overall and per SNR bin.
+    """All statistics for one noise route: overall, per data-based precision quintile
+    (valid calibration test) and per optimal-SNR bin (conditioned on true SNR:
+    diagnostic, not a calibration test).
 
     ``route`` holds ``ranks`` [N, P], ``snr`` [N], ``tarp`` [N], ``out_of_prior`` [N],
-    ``post_std`` [N, P] and ``edge_fraction`` [N, P]. Bins with fewer than ``min_n``
-    injections are reported with ``n`` only. Array-valued entries (curves) are kept for
-    plotting; :func:`to_json` drops them.
+    ``post_std`` [N, P] and ``edge_fraction`` [N, P]. Panels with fewer than ``min_n``
+    injections carry ``n`` only. Array-valued entries (curves) are kept for plotting;
+    :func:`to_json` drops them.
     """
     levels = levels_from_ranks(route["ranks"], n_samples)
-    panels = []
-    n_curves = n_out = 0
-    for label, m in snr_bins(route["snr"], edges):
-        n = int(m.sum())
-        rec: dict[str, Any] = {"snr": label, "n": n}
-        if n >= min_n:
-            band = bands(n)
-            rec["pp"] = pp_panel(levels[m], names, band)
-            rec["band"] = band
-            rec["sbc"] = sbc_histogram(route["ranks"][m], n_samples, n_bins, bands.alpha)
-            rec["tarp"] = ecp_curve(route["tarp"][m], band)
-            rec["coverage"] = coverage(levels[m], names)
-            rec["tails"] = tail_fractions(levels[m], names)
-            rec["std_ratio"] = dict(
-                zip(names, (route["post_std"][m] / prior_std).mean(0).tolist(), strict=True)
-            )
-            rec["edge_fraction"] = dict(
-                zip(names, route["edge_fraction"][m].mean(0).tolist(), strict=True)
-            )
-            rec["out_of_prior"] = float(route["out_of_prior"][m].mean())
-            n_curves += len(names)
-            n_out += rec["pp"]["n_outside"]
-        panels.append(rec)
+    args = (route, levels, names, n_samples, prior_std, bands, n_bins, min_n)
+    every = np.ones(len(levels), dtype=bool)
+    overall = _panel("all", every, *args)
+    prec = precision_statistic(route, prior_std)
+    by_prec = [_panel(lab, m, *args) for lab, m in quantile_bins(prec, n_quantiles)]
+    by_snr = [_panel(lab, m, *args) for lab, m in snr_bins(route["snr"], edges)[1:]]
     return {
         "n": int(len(levels)),
-        "panels": panels,
-        "fraction_pp_curves_outside": n_out / n_curves if n_curves else float("nan"),
+        "overall": overall,
+        "by_precision_quintile": by_prec,
+        "by_true_snr_diagnostic": by_snr,
+        "precision_statistic": "posterior std of chirp_mass / prior std (data-based)",
+        "fraction_pp_curves_outside": {
+            "overall": _fraction_outside([overall]),
+            "by_precision_quintile": _fraction_outside(by_prec),
+            "by_true_snr_diagnostic": _fraction_outside(by_snr),
+        },
     }
 
 
@@ -296,15 +358,21 @@ def paired_report(
     *,
     edges: Sequence[float] = SNR_EDGES,
     min_n: int = 5,
-) -> list[dict[str, Any]]:
-    """:func:`paired_difference` of routes ``a`` minus ``b`` per SNR bin (shared SNR)."""
+) -> dict[str, Any]:
+    """:func:`paired_difference` of routes ``a`` minus ``b``: overall and per optimal-SNR
+    bin (shared truths, so shared bins; conditioned on true SNR: diagnostic). Precision
+    quintiles are per route and are not used here."""
     la, lb = levels_from_ranks(a["ranks"], n_samples), levels_from_ranks(b["ranks"], n_samples)
-    out = []
-    for label, m in snr_bins(a["snr"], edges):
-        rec: dict[str, Any] = {"snr": label, "n": int(m.sum())}
+    bins = snr_bins(a["snr"], edges)
+    out: dict[str, Any] = {"overall": None, "by_true_snr_diagnostic": []}
+    for i, (label, m) in enumerate(bins):
+        rec: dict[str, Any] = {"bin": label, "n": int(m.sum())}
         if m.sum() >= min_n:
             rec["parameters"] = paired_difference(la[m], lb[m], names)
-        out.append(rec)
+        if i == 0:
+            out["overall"] = rec
+        else:
+            out["by_true_snr_diagnostic"].append(rec)
     return out
 
 

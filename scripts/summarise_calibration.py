@@ -8,11 +8,18 @@ Reads ``run.json`` and every ``shard_*.npz`` written by ``calibrate_stage_a.py``
 writes, to ``--out`` (default: the shard directory):
 
 ``report.json``
-    Per noise route, overall and per SNR bin: P-P statistics with the 99% simultaneous
-    band (own ``n`` per bin), SBC histogram summary, TARP, central-interval coverage,
-    tail fractions, posterior-to-prior std ratio, prior-edge and out-of-prior
-    fractions; and the paired full-minus-direct comparison.
-``pp_overall.png``, ``pp_by_snr.png``, ``sbc_by_snr.png``, ``tarp.png``, ``coverage.png``
+    Per noise route: overall, per data-based precision quintile (``by_precision_quintile``,
+    a valid calibration test) and per optimal-SNR bin (``by_true_snr_diagnostic``:
+    conditioned on true SNR, diagnostic, not a calibration test). Each panel has P-P
+    statistics with the 99% simultaneous band for its own ``n``, SBC histogram summary,
+    TARP, central-interval coverage, tail fractions, posterior-to-prior std ratio,
+    prior-edge and out-of-prior fractions. Plus the paired full-minus-direct comparison
+    (overall and per true-SNR bin, diagnostic).
+Figures
+    ``pp_overall.png``; data-based bins: ``pp_by_precision.png``,
+    ``sbc_by_precision.png``, ``tarp_by_precision.png``, ``coverage_by_precision.png``;
+    true-SNR diagnostic bins: ``pp_by_snr.png``, ``sbc_by_snr.png``, ``tarp.png``,
+    ``coverage.png``.
 
 Bands and intervals are per curve and not corrected across panels; p-values are
 descriptive (see :mod:`straingauge.evaluate.scale`).
@@ -37,7 +44,23 @@ from straingauge.evaluate.scale import (
     to_json,
 )
 
-FIGURES = ("pp_overall.png", "pp_by_snr.png", "sbc_by_snr.png", "tarp.png", "coverage.png")
+BINNINGS = {
+    "by_precision_quintile": "precision",
+    "by_true_snr_diagnostic": "true SNR (diagnostic)",
+}
+SNR_NOTE = "conditioned on true SNR: diagnostic, not a calibration test"
+PREC_NOTE = "data-based bins: equal-count quintiles of posterior/prior std of chirp mass"
+FIGURES = (
+    "pp_overall.png",
+    "pp_by_precision.png",
+    "sbc_by_precision.png",
+    "tarp_by_precision.png",
+    "coverage_by_precision.png",
+    "pp_by_snr.png",
+    "sbc_by_snr.png",
+    "tarp.png",
+    "coverage.png",
+)
 LABELS = {
     "chirp_mass": r"$\mathcal{M}_c$",
     "mass_ratio": "$q$",
@@ -98,27 +121,30 @@ def summarise(
 
 
 def headline(rep: Mapping[str, Any]) -> str:
-    """Plain-text table: per route and panel, n, P-P curves outside, TARP inside."""
+    """Plain-text tables per binning: per route and panel, n, P-P inside/outside and
+    maximum deviation per parameter, TARP inside/outside."""
     names = rep["run"]["parameters"]
-    lines = [
-        f"{'route':7s} {'SNR':12s} {'n':>5s}  "
+    head = (
+        f"{'route':7s} {'bin':26s} {'n':>5s}  "
         + " ".join(f"{n[:10]:>10s}" for n in names)
         + "  TARP"
-    ]
-    for r, rr in rep["routes"].items():
-        for p in rr["panels"]:
-            if "pp" not in p:
-                lines.append(f"{r:7s} {p['snr']:12s} {p['n']:5d}  (too few)")
-                continue
-            cells = " ".join(
-                f"{'in ' if v['inside_band'] else 'OUT'} {v['max_abs_deviation']:.3f}"
-                for v in p["pp"]["parameters"].values()
-            )
-            tarp = "in" if p["tarp"]["inside_band"] else "OUT"
-            lines.append(f"{r:7s} {p['snr']:12s} {p['n']:5d}  {cells}  {tarp}")
-        lines.append(
-            f"{r}: fraction of P-P curves outside their band {rr['fraction_pp_curves_outside']:.3f}"
-        )
+    )
+    lines = []
+    for key, title in (("by_precision_quintile", PREC_NOTE), ("by_true_snr_diagnostic", SNR_NOTE)):
+        lines += [f"== {key} ({title})", head]
+        for r, rr in rep["routes"].items():
+            for p in [rr["overall"], *rr[key]]:
+                if "pp" not in p:
+                    lines.append(f"{r:7s} {p['bin']:26s} {p['n']:5d}  (too few)")
+                    continue
+                cells = " ".join(
+                    f"{'in ' if v['inside_band'] else 'OUT'} {v['max_abs_deviation']:.3f}"
+                    for v in p["pp"]["parameters"].values()
+                )
+                tarp = "in" if p["tarp"]["inside_band"] else "OUT"
+                lines.append(f"{r:7s} {p['bin']:26s} {p['n']:5d}  {cells}  {tarp}")
+            frac = rr["fraction_pp_curves_outside"][key]
+            lines.append(f"{r}: fraction of P-P curves outside their band in {key}: {frac:.3f}")
     lines.append("cells: inside/OUT of the 99% simultaneous band, max |ECDF - level|")
     return "\n".join(lines)
 
@@ -132,8 +158,19 @@ def _band(ax, band, *, label="99% simultaneous band"):
     ax.axhline(0, color="0.4", lw=0.6)
 
 
-def _panels(rep, route):
-    return [p for p in rep["routes"][route]["panels"] if "pp" in p]
+def _panels(rep, route, key, *, overall=True):
+    rr = rep["routes"][route]
+    return [p for p in ([rr["overall"]] if overall else []) + rr[key] if "pp" in p]
+
+
+def _title(route, key, p):
+    if p["bin"] == "all":
+        return f"{route}, all, n = {p['n']}"
+    return f"{route}, {BINNINGS[key]} {p['bin']}, n = {p['n']}"
+
+
+def _note(key):
+    return SNR_NOTE if key == "by_true_snr_diagnostic" else PREC_NOTE
 
 
 def plot_pp_overall(rep):  # pragma: no cover - exercised by the smoke test
@@ -143,7 +180,7 @@ def plot_pp_overall(rep):  # pragma: no cover - exercised by the smoke test
     routes = list(rep["routes"])
     fig, axes = plt.subplots(1, len(routes), figsize=(6.5 * len(routes), 4.8), squeeze=False)
     for ax, r in zip(axes[0], routes, strict=True):
-        p = _panels(rep, r)[0]
+        p = rep["routes"][r]["overall"]
         _band(ax, p["band"])
         for j, name in enumerate(names):
             ax.plot(
@@ -152,7 +189,7 @@ def plot_pp_overall(rep):  # pragma: no cover - exercised by the smoke test
                 lw=1.4,
                 label=LABELS.get(name, name),
             )
-        ax.set_title(f"{r} noise, all SNR (n = {p['n']})", fontsize=12)
+        ax.set_title(f"{r} noise, all injections (n = {p['n']})", fontsize=12)
         ax.set_xlabel("credible level", fontsize=11)
         ax.set_ylabel("ECDF − credible level", fontsize=11)
     axes[0][0].legend(fontsize=10, frameon=False, loc="lower left")
@@ -160,17 +197,17 @@ def plot_pp_overall(rep):  # pragma: no cover - exercised by the smoke test
     return fig
 
 
-def plot_pp_by_snr(rep):  # pragma: no cover
+def plot_pp_bins(rep, key):  # pragma: no cover
     import matplotlib.pyplot as plt
 
     names = rep["run"]["parameters"]
     routes = list(rep["routes"])
-    n_col = max(len(_panels(rep, routes[0])) - 1, 1)
+    n_col = max(len(_panels(rep, routes[0], key, overall=False)), 1)
     fig, axes = plt.subplots(
-        len(routes), n_col, figsize=(3.6 * n_col, 3.4 * len(routes)), squeeze=False, sharex=True
+        len(routes), n_col, figsize=(3.8 * n_col, 3.5 * len(routes)), squeeze=False, sharex=True
     )
     for i, r in enumerate(routes):
-        for k, p in enumerate(_panels(rep, r)[1:]):
+        for k, p in enumerate(_panels(rep, r, key, overall=False)):
             ax = axes[i][k]
             _band(ax, p["band"])
             for j, name in enumerate(names):
@@ -180,92 +217,97 @@ def plot_pp_by_snr(rep):  # pragma: no cover
                     lw=1.2,
                     label=LABELS.get(name, name),
                 )
-            ax.set_title(f"{r}, SNR {p['snr']}, n = {p['n']}", fontsize=10)
+            ax.set_title(_title(r, key, p), fontsize=9)
             ax.set_xlabel("credible level")
             if k == 0:
                 ax.set_ylabel("ECDF − level")
     axes[0][0].legend(fontsize=8, frameon=False, loc="lower left")
-    fig.suptitle("P-P by SNR; each panel has the 99% band for its own n", fontsize=12)
+    fig.suptitle(f"P-P, 99% band for each panel's own n; {_note(key)}", fontsize=12)
     fig.tight_layout()
     return fig
 
 
-def plot_sbc(rep):  # pragma: no cover
+def plot_sbc(rep, key):  # pragma: no cover
     import matplotlib.pyplot as plt
 
     names = rep["run"]["parameters"]
     routes = list(rep["routes"])
-    panels = {r: _panels(rep, r) for r in routes}
+    panels = {r: _panels(rep, r, key) for r in routes}
     n_col = len(panels[routes[0]])
     fig, axes = plt.subplots(
-        len(names), n_col, figsize=(3.2 * n_col, 2.4 * len(names)), squeeze=False
+        len(names), n_col, figsize=(3.3 * n_col, 2.4 * len(names)), squeeze=False
     )
     colours = ("C0", "C3")
     for k in range(n_col):
         for j, name in enumerate(names):
             ax = axes[j][k]
-            p0 = panels[routes[0]][k]
-            h = p0["sbc"]
-            x = np.arange(len(h["expected"]))
-            ax.fill_between(
-                x,
-                h["lower"],
-                h["upper"],
-                step="mid",
-                color="0.85",
-                lw=0,
-                label="99% binomial interval",
-            )
             for r, c in zip(routes, colours, strict=False):
-                ax.step(
-                    x, panels[r][k]["sbc"]["counts"][:, j], where="mid", color=c, lw=1.1, label=r
-                )
+                p = panels[r][k]
+                h = p["sbc"]
+                x = np.arange(len(h["expected"]))
+                if r == routes[0] or key == "by_precision_quintile":
+                    ax.fill_between(
+                        x,
+                        h["lower"],
+                        h["upper"],
+                        step="mid",
+                        color=c,
+                        alpha=0.12,
+                        lw=0,
+                        label=f"99% interval ({r})",
+                    )
+                ax.step(x, h["counts"][:, j], where="mid", color=c, lw=1.1, label=r)
             if j == 0:
-                ax.set_title(f"SNR {p0['snr']}, n = {p0['n']}", fontsize=10)
+                ax.set_title(_title("", key, panels[routes[0]][k]).lstrip(", "), fontsize=9)
             if k == 0:
                 ax.set_ylabel(f"{LABELS.get(name, name)}\ncount", fontsize=10)
             if j == len(names) - 1:
                 ax.set_xlabel("rank bin")
-    axes[0][0].legend(fontsize=8, loc="upper right", framealpha=0.9)
-    fig.suptitle("SBC rank histograms (20 bins), per-bin 99% binomial interval", fontsize=12)
+    axes[0][0].legend(fontsize=7, loc="upper right", framealpha=0.9)
+    note = _note(key)
+    if key == "by_precision_quintile":
+        note += " (bins differ per route; titles show the first route's)"
+    fig.suptitle(
+        f"SBC rank histograms (20 bins), per-bin 99% binomial interval; {note}", fontsize=11
+    )
     fig.tight_layout()
     return fig
 
 
-def plot_tarp(rep):  # pragma: no cover
+def plot_tarp(rep, key):  # pragma: no cover
     import matplotlib.pyplot as plt
 
     routes = list(rep["routes"])
-    n_col = len(_panels(rep, routes[0]))
+    n_col = len(_panels(rep, routes[0], key))
     fig, axes = plt.subplots(
-        len(routes), n_col, figsize=(3.4 * n_col, 3.3 * len(routes)), squeeze=False, sharex=True
+        len(routes), n_col, figsize=(3.5 * n_col, 3.4 * len(routes)), squeeze=False, sharex=True
     )
     for i, r in enumerate(routes):
-        for k, p in enumerate(_panels(rep, r)):
+        for k, p in enumerate(_panels(rep, r, key)):
             ax = axes[i][k]
             _band(ax, p["band"])
             ax.plot(p["band"]["z"], p["tarp"]["ecp"] - p["band"]["z"], color="k", lw=1.3)
-            ax.set_title(f"{r}, SNR {p['snr']}, n = {p['n']}", fontsize=10)
+            ax.set_title(_title(r, key, p), fontsize=9)
             ax.set_xlabel("credibility level α")
             if k == 0:
                 ax.set_ylabel("ECP − α")
-    fig.suptitle("TARP expected coverage minus credibility, 99% simultaneous band", fontsize=12)
+    fig.suptitle(f"TARP expected coverage minus credibility, 99% band; {_note(key)}", fontsize=12)
     fig.tight_layout()
     return fig
 
 
-def plot_coverage(rep):  # pragma: no cover
+def plot_coverage(rep, key):  # pragma: no cover
     import matplotlib.pyplot as plt
 
     names = rep["run"]["parameters"]
     routes = list(rep["routes"])
-    n_col = len(_panels(rep, routes[0]))
+    n_col = len(_panels(rep, routes[0], key))
     fig, axes = plt.subplots(
-        len(routes), n_col, figsize=(3.4 * n_col, 3.3 * len(routes)), squeeze=False, sharey=True
+        len(routes), n_col, figsize=(3.5 * n_col, 3.4 * len(routes)), squeeze=False, sharey=True
     )
     probs = np.array(COVERAGE_LEVELS)
     for i, r in enumerate(routes):
-        for k, p in enumerate(_panels(rep, r)):
+        for k, p in enumerate(_panels(rep, r, key)):
             ax = axes[i][k]
             ax.axhline(0, color="0.4", lw=0.6)
             for j, name in enumerate(names):
@@ -284,18 +326,20 @@ def plot_coverage(rep):  # pragma: no cover
                     capsize=2,
                     label=LABELS.get(name, name),
                 )
-            ax.set_title(f"{r}, SNR {p['snr']}, n = {p['n']}", fontsize=10)
+            ax.set_title(_title(r, key, p), fontsize=9)
             ax.set_xlabel("nominal central-interval probability")
             if k == 0:
                 ax.set_ylabel("empirical − nominal")
     axes[0][0].legend(fontsize=8, frameon=False)
-    fig.suptitle("Credible-interval coverage with 95% binomial intervals", fontsize=12)
+    fig.suptitle(
+        f"Credible-interval coverage with 95% binomial intervals; {_note(key)}", fontsize=12
+    )
     fig.tight_layout()
     return fig
 
 
 def write_outputs(rep: Mapping[str, Any], out: str | Path) -> list[Path]:
-    """Write report.json and the five figures; return their paths."""
+    """Write report.json and the figures in :data:`FIGURES`; return their paths."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -305,7 +349,18 @@ def write_outputs(rep: Mapping[str, Any], out: str | Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     paths = [out / "report.json"]
     paths[0].write_text(json.dumps(to_json(rep), indent=1, default=str))
-    makers = (plot_pp_overall, plot_pp_by_snr, plot_sbc, plot_tarp, plot_coverage)
+    p, s = "by_precision_quintile", "by_true_snr_diagnostic"
+    makers = (
+        plot_pp_overall,
+        lambda r: plot_pp_bins(r, p),
+        lambda r: plot_sbc(r, p),
+        lambda r: plot_tarp(r, p),
+        lambda r: plot_coverage(r, p),
+        lambda r: plot_pp_bins(r, s),
+        lambda r: plot_sbc(r, s),
+        lambda r: plot_tarp(r, s),
+        lambda r: plot_coverage(r, s),
+    )
     for name, make in zip(FIGURES, makers, strict=True):
         fig = make(rep)
         fig.savefig(out / name, dpi=110)
