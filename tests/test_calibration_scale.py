@@ -151,10 +151,18 @@ def test_replay_rebuilds_calibration_shards(setup):
     ref = np.load(setup["bank"].parent / "psd.npz")
     for k, rows in ((0, 20), (1, 10)):
         rep = replay_shard(
-            load_config(SIM_CONFIG), ref["freqs"], {d: ref[d] for d in ("H1", "L1")},
-            ("H1", "L1"), T_TRIGGER, setup["bank"], seed=20261401, shard=k, shard_size=20,
-            n=30, first_row=55000,
-        )  # fmt: skip
+            load_config(SIM_CONFIG),
+            ref["freqs"],
+            {d: ref[d] for d in ("H1", "L1")},
+            ("H1", "L1"),
+            T_TRIGGER,
+            setup["bank"],
+            seed=20261401,
+            shard=k,
+            shard_size=20,
+            n=30,
+            first_row=55000,
+        )
         sh = np.load(setup["out"] / f"shard_{k:04d}.npz")
         assert len(rep["rows"]) == rows
         for key in ("rows", "theta", "snr", "sky"):

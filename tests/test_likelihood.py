@@ -31,9 +31,14 @@ def _likelihood(sim_cfg, sig, data_i):
 
     p, w = sim_cfg["priors"], sim_cfg["waveform"]
     return WhitenedLikelihood(
-        data_i, sig["band"], sig["sigma"], DetectorNetwork(("H1", "L1"), T_TRIGGER), T_TRIGGER,
-        tuple(p["delta_tc"]), reference_distance=w["reference_distance"],
-    )  # fmt: skip
+        data_i,
+        sig["band"],
+        sig["sigma"],
+        DetectorNetwork(("H1", "L1"), T_TRIGGER),
+        T_TRIGGER,
+        tuple(p["delta_tc"]),
+        reference_distance=w["reference_distance"],
+    )
 
 
 def _row(sig, i):
@@ -110,8 +115,10 @@ def test_log_likelihood_ratio_statistics_over_300_injections():
         z[i] = (llr - sig["snr"][i] ** 2 / 2) / sig["snr"][i]
     se = z.std(ddof=1) / np.sqrt(len(z))
     ks = stats.kstest(z, "norm").pvalue
-    print(f"z over 300 injections: mean {z.mean():.4f} (se {se:.4f}), std {z.std(ddof=1):.4f}, "
-          f"KS p {ks:.3f}")  # fmt: skip
+    print(
+        f"z over 300 injections: mean {z.mean():.4f} (se {se:.4f}), std {z.std(ddof=1):.4f}, "
+        f"KS p {ks:.3f}"
+    )
     assert abs(z.mean()) < 3 * se
     assert 0.9 <= z.std(ddof=1) <= 1.1
     assert ks > 0.01

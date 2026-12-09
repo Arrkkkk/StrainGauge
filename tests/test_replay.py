@@ -28,10 +28,18 @@ def test_replay_matches_phase4a_shards(shard):
     sim_cfg = load_config(BANK / "phase2.yaml")
     ref = np.load(BANK / "reference_psd" / "GW190521_074359.npz")
     rep = replay_shard(
-        sim_cfg, ref["freqs"], {d: ref[d] for d in ("H1", "L1")}, ("H1", "L1"),
-        1242459857.4, BANK, seed=run["seed"], shard=shard, shard_size=run["shard_size"],
-        n=run["n"], first_row=run["rows"][0],
-    )  # fmt: skip
+        sim_cfg,
+        ref["freqs"],
+        {d: ref[d] for d in ("H1", "L1")},
+        ("H1", "L1"),
+        1242459857.4,
+        BANK,
+        seed=run["seed"],
+        shard=shard,
+        shard_size=run["shard_size"],
+        n=run["n"],
+        first_row=run["rows"][0],
+    )
     sh = np.load(SHARDS / f"shard_{shard:04d}.npz")
     np.testing.assert_array_equal(rep["rows"], sh["rows"])
     # The shards were written on Kaggle; libm and reduction order differ between
