@@ -38,7 +38,6 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from straingauge.data import load_config
 from straingauge.evaluate.calibration import out_of_prior_per_injection, rank_statistics
 from straingauge.evaluate.injections import (
     add_noise,
@@ -46,11 +45,11 @@ from straingauge.evaluate.injections import (
     prior_theta,
     shard_seed,
 )
+from straingauge.evaluate.release import load_release
 from straingauge.evaluate.scale import edge_fraction, tarp_references, tarp_statistic, unit_box
 from straingauge.evaluate.stage_a import posterior_samples
-from straingauge.models.export import load_export
 from straingauge.sim.waveforms import file_sha256, load_compressed_coefficients
-from straingauge.train import config_sha256, resolve_device
+from straingauge.train import resolve_device
 
 log = logging.getLogger("calibrate_stage_a")
 
@@ -92,20 +91,16 @@ def run(
 ) -> dict:
     """Write the missing shards; return ``{"written": [...], "skipped": [...]}``."""
     dev = resolve_device(device)
-    model, payload = load_export(weights, dev)
-    cfg = payload["config"]
-    sim_cfg = load_config(simulator_config or cfg["simulator_config"])
-    if config_sha256(cfg, sim_cfg) != payload["config_sha256"]:
-        raise ValueError("simulator config differs from the one the weights were trained with")
-    man = json.loads((Path(bank) / "manifest.json").read_text())
-    if man["basis_sha256"] != payload["bank_basis_sha256"]:
-        raise ValueError("bank basis differs from the one the weights were trained with")
-    lo, hi = (int(v) for v in cfg["splits"]["svd_test"])
+    rel = load_release(
+        weights, bank, simulator_config=simulator_config, reference_psd=reference_psd, device=dev
+    )
+    model, payload, cfg, sim_cfg = rel["model"], rel["payload"], rel["cfg"], rel["sim_cfg"]
+    lo, hi = rel["test_rows"]
     if n > hi - lo:
         raise ValueError(f"n = {n} exceeds the {hi - lo} held-out test rows")
-    ref = np.load(reference_psd or cfg["reference_psd"])
-    dets = tuple(cfg["detectors"])
-    psd = {d: ref[d] for d in dets}
+    ref = {"freqs": rel["psd_freqs"]}
+    dets = rel["detectors"]
+    psd = rel["psd"]
     bounds = np.asarray(payload["parameter_bounds"])
     mass = tuple(sim_cfg["priors"]["component_mass"])
     prior_std = prior_theta(sim_cfg, 100_000, seed + 100_000).std(axis=0)
