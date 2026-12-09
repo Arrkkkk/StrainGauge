@@ -487,7 +487,8 @@ def analyse(
                 for b, m in terc
             ],
         }
-    out["seconds"] = time.monotonic() - t0
+    log_seconds = time.monotonic() - t0
+    print(f"analysis {log_seconds:.0f} s")
     return out
 
 
@@ -682,6 +683,17 @@ def update_blueprint(path, block: str) -> None:
     p.write_text(s[:a] + "\n" + block + "\n" + s[b:])
 
 
+def _summariser():
+    """``scripts/summarise_reference.py`` (shared README writer)."""
+    import importlib.util
+
+    path = Path(__file__).with_name("summarise_reference.py")
+    spec = importlib.util.spec_from_file_location("summarise_reference", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--weights", default="data/models/stage_a_weights.pt")
@@ -714,8 +726,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     plt.close(fig)
     if args.blueprint:
         update_blueprint(args.blueprint, blueprint_block(res))
+    _summariser().write_readme(out)
     print(headline(res))
-    print(f"{res['seconds']:.0f} s")
 
 
 if __name__ == "__main__":
