@@ -358,6 +358,38 @@ Verified in Phase 3: the on-the-fly simulator against the Phase 2 projection, fl
 
 Not verified: calibration below the ≈ 0.03 resolution above, and amp (fp16) throughput, which was not needed. The release weights (`data/models/stage_a_weights.pt`, 60.4 MiB, SHA-256 `e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9`) are kept out of git.
 
+### 14.3 Phase 4a status
+
+Not yet run. Phase 4a is the calibration-at-scale baseline of the stage-A model that every later robustness result is compared with. The Phase 3 test (1,000 injections) could not resolve biases below about 0.03 in ECDF deviation.
+
+Design:
+
+- **Model:** the weights-only release `stage_a_weights.pt` (SHA-256 `e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9`), loaded with `straingauge.models.export.load_export`.
+- **Injections:** N = 5,000 (configurable). They are the intrinsic parameters of the first N bank rows of the held-out SVD test range [55,000, 65,000), with waveforms regenerated uncompressed. Extrinsics and noise are fresh, from seed 20261401. ra and dec are given as known context, as in training.
+- **Noise routes:** every injection is evaluated under both routes with the same truths, so the routes can be compared in pairs: direct whitened noise, and the full coloured-noise, Tukey-window and whitening pipeline. There are 1,000 posterior samples per injection.
+- **Shards:** 500 injections each, resumable; existing shards are skipped. Shard k uses seed s = 20261401 + 10k: extrinsics s, direct noise s + 1, full noise s + 2, posterior sampling s + 3 (direct) and s + 4 (full), TARP references s + 5. Prior widths use seed 20261401 + 100,000.
+- **Shard contents:** per route, the truth rank among the samples, the out-of-prior fraction, the posterior mean and std, the fraction of samples within 5% of a prior edge, and the TARP statistic. Truths, optimal SNR, sky position and TARP reference points are shared between the routes. Raw samples are not stored.
+- **Statistics** (`straingauge.evaluate.scale`), overall and in SNR bins [0, 8), [8, 12), [12, 20), [20, 40), [40, ∞):
+  - P-P curves with the 99% simultaneous ECDF-difference band for each bin's own n, and the fraction of curves outside their band.
+  - SBC rank histograms (20 bins) with exact binomial 99% intervals per bin.
+  - TARP expected coverage: references are uniform in the unit prior box (parameters scaled by their prior bounds) and distances are Euclidean in that box.
+  - Central credible-interval coverage at 50, 68, 90 and 95% with Clopper-Pearson 95% intervals.
+  - Tail fractions (credible level below 0.01 or above 0.99), the posterior-to-prior std ratio, the prior-edge fraction and the out-of-prior fraction.
+  - The paired full-minus-direct comparison: maximum P-P curve difference and coverage difference.
+- **Multiple testing:** bands and intervals are per curve and are not corrected across the many panels. p-values are descriptive; pass/fail uses the bands only.
+- **Entry points:**
+  - `scripts/calibrate_stage_a.py` writes the shards.
+  - `scripts/summarise_calibration.py` writes the report and figures.
+  - `notebooks/03_calibration_at_scale.ipynb` runs both on Kaggle. The weights come from the dataset mount `/kaggle/input/datasets/rajitagrawall/straingauge-stage-a-weights/`.
+  - Offline, `tests/test_calibration_scale.py` runs the whole pipeline on a tiny model (N = 40, shards of 20), including resume.
+
+Output files (in `/kaggle/working/phase4a` on Kaggle, `data/phase4a` locally):
+
+- `run.json`
+- `shard_0000.npz` … `shard_0009.npz`
+- `report.json`
+- `pp_overall.png`, `pp_by_snr.png`, `sbc_by_snr.png`, `tarp.png`, `coverage.png`
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
