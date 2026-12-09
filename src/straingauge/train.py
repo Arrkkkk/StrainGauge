@@ -227,31 +227,11 @@ class Trainer:
         self.step += 1
         return loss.item(), gnorm.item()
 
-    @torch.no_grad()
     def evaluate_nll(self, sim: StageASimulator, n: int, seed: int) -> dict[str, Any]:
-        """Mean NLL on a fixed set: the first ``n`` rows of ``sim`` in order, extrinsics
-        and noise from ``seed`` (identical every call). Also stratified by SNR."""
-        self.model.eval()
-        g = torch.Generator(self.device).manual_seed(seed)
-        b = int(self.cfg["val_batch"])
-        nll, snr = [], []
-        for i in range(0, min(n, sim.n_rows), b):
-            rows = torch.arange(i, min(i + b, n, sim.n_rows), device=self.device)
-            batch = sim.sample(len(rows), g, rows=rows)
-            nll.append(-self.model.log_prob(batch["theta"], batch["data"], batch["sky"]))
-            snr.append(batch["snr"])
-        nll_np, snr_np = torch.cat(nll).cpu().numpy(), torch.cat(snr).cpu().numpy()
-        edges = [*self.cfg["snr_bins"][:-1], np.inf]
-        idx = np.digitize(snr_np, edges[1:-1])
-        by_bin = [
-            {
-                "snr": [edges[k], edges[k + 1]],
-                "n": int(np.sum(idx == k)),
-                "nll": float(np.mean(nll_np[idx == k])) if np.any(idx == k) else None,
-            }
-            for k in range(len(edges) - 1)
-        ]
-        return {"nll": float(np.mean(nll_np)), "n": len(nll_np), "by_snr": by_bin}
+        """Mean NLL on a fixed set (see :func:`evaluate_nll`)."""
+        return evaluate_nll(
+            self.model, sim, n, seed, int(self.cfg["val_batch"]), self.cfg["snr_bins"]
+        )
 
     def validate(self) -> dict[str, Any]:
         """Validation and train-subset NLL with the same procedure; logs the gap."""
@@ -384,6 +364,44 @@ class Trainer:
                 return "session_limit"
         self.save("last.pt")
         return "done" if self.step >= total else "max_steps"
+
+
+@torch.no_grad()
+def evaluate_nll(
+    model: PosteriorModel,
+    sim: StageASimulator,
+    n: int,
+    seed: int,
+    batch: int,
+    snr_bins: Sequence[float],
+) -> dict[str, Any]:
+    """Mean NLL on a fixed set: the first ``n`` rows of ``sim`` in order, extrinsics
+    and noise from ``seed`` (identical every call). Also stratified by SNR.
+
+    The model is put in eval mode. ``snr_bins`` are bin edges; the last is replaced by
+    infinity. Returns ``{"nll", "n", "by_snr"}``.
+    """
+    model.eval()
+    device = next(model.parameters()).device
+    g = torch.Generator(device).manual_seed(seed)
+    nll, snr = [], []
+    for i in range(0, min(n, sim.n_rows), batch):
+        rows = torch.arange(i, min(i + batch, n, sim.n_rows), device=device)
+        b = sim.sample(len(rows), g, rows=rows)
+        nll.append(-model.log_prob(b["theta"], b["data"], b["sky"]))
+        snr.append(b["snr"])
+    nll_np, snr_np = torch.cat(nll).cpu().numpy(), torch.cat(snr).cpu().numpy()
+    edges = [*snr_bins[:-1], np.inf]
+    idx = np.digitize(snr_np, edges[1:-1])
+    by_bin = [
+        {
+            "snr": [edges[k], edges[k + 1]],
+            "n": int(np.sum(idx == k)),
+            "nll": float(np.mean(nll_np[idx == k])) if np.any(idx == k) else None,
+        }
+        for k in range(len(edges) - 1)
+    ]
+    return {"nll": float(np.mean(nll_np)), "n": len(nll_np), "by_snr": by_bin}
 
 
 # --------------------------------------------------------------------------- build
