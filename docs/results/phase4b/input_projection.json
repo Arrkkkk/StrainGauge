@@ -1,0 +1,1668 @@
+{
+ "label": "EXPLORATORY (post hoc, not pre-registered)",
+ "projection": "orthogonal projector onto the row space of the trained first-layer weights, per detector, real space of length 2F",
+ "phase4b_rows": [
+  {
+   "row": 55783,
+   "snr": 5.434448536786679,
+   "snr_before": 5.434448536786679,
+   "snr_after": 5.430624806460524,
+   "ratio": 0.9992963903696446,
+   "missing_snr": 0.2038261770196924,
+   "agreement_count": 0,
+   "is_efficiency": 0.026586796778519953,
+   "predicted": {
+    "chirp_mass": 1.0003475541791793,
+    "mass_ratio": 1.0001510667591968,
+    "chi_eff": 1.0004421857812904,
+    "luminosity_distance": 1.0002709511067138,
+    "cos_inclination": 1.0003854497982918
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.4435026583788344,
+     "median_shift": -1.162315691681028
+    },
+    "mass_ratio": {
+     "std_ratio": 1.2455768797368485,
+     "median_shift": -0.610370013799342
+    },
+    "chi_eff": {
+     "std_ratio": 1.215654882862164,
+     "median_shift": 1.6992760582163096
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0229174154980005,
+     "median_shift": 0.13115320923983143
+    },
+    "cos_inclination": {
+     "std_ratio": 1.8058019911335337,
+     "median_shift": 0.6177889087986823
+    }
+   },
+   "info_flags": [
+    "snr_below_8",
+    "truth_within_1sd_of_bound:chi_eff"
+   ]
+  },
+  {
+   "row": 58822,
+   "snr": 5.8465074422443655,
+   "snr_before": 5.846507442244366,
+   "snr_after": 5.842840279341143,
+   "ratio": 0.9993727600726673,
+   "missing_snr": 0.20704285142809448,
+   "agreement_count": 5,
+   "is_efficiency": 0.4774447977385029,
+   "predicted": {
+    "chirp_mass": 1.000429926624136,
+    "mass_ratio": 1.000438139815228,
+    "chi_eff": 1.0004419576671715,
+    "luminosity_distance": 1.0001528477195154,
+    "cos_inclination": 1.0003810530847668
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.067620544633286,
+     "median_shift": 0.025012340666785895
+    },
+    "mass_ratio": {
+     "std_ratio": 0.9911005206550116,
+     "median_shift": -0.06362506961018755
+    },
+    "chi_eff": {
+     "std_ratio": 1.0778534560056805,
+     "median_shift": -0.0304661565161366
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.061305273712984,
+     "median_shift": -0.13377883314862563
+    },
+    "cos_inclination": {
+     "std_ratio": 1.025494189301979,
+     "median_shift": 0.025605253562421517
+    }
+   },
+   "info_flags": [
+    "snr_below_8",
+    "truth_within_1sd_of_bound:luminosity_distance"
+   ]
+  },
+  {
+   "row": 59657,
+   "snr": 6.115831737285981,
+   "snr_before": 6.115831737285981,
+   "snr_after": 6.007228984240583,
+   "ratio": 0.9822423575875565,
+   "missing_snr": 1.1474309433226493,
+   "agreement_count": 1,
+   "is_efficiency": 0.08837764002309263,
+   "predicted": {
+    "chirp_mass": 1.154532625971282,
+    "mass_ratio": 1.3793894323820624,
+    "chi_eff": 1.3369710867435054,
+    "luminosity_distance": 1.0028200850734392,
+    "cos_inclination": 1.0103735776979053
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.848419715565211,
+     "median_shift": -0.13349000770820338
+    },
+    "mass_ratio": {
+     "std_ratio": 1.1187151717516646,
+     "median_shift": -0.5420005192932428
+    },
+    "chi_eff": {
+     "std_ratio": 1.4037471111177477,
+     "median_shift": -0.3233023277732182
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.1477286769981636,
+     "median_shift": -0.049584670831006816
+    },
+    "cos_inclination": {
+     "std_ratio": 1.1581461719286583,
+     "median_shift": 0.37580363845417314
+    }
+   },
+   "info_flags": [
+    "snr_below_8"
+   ]
+  },
+  {
+   "row": 58427,
+   "snr": 6.129684202119426,
+   "snr_before": 6.129684202119427,
+   "snr_after": 6.103155039114371,
+   "ratio": 0.9956720179816306,
+   "missing_snr": 0.5696727009830568,
+   "agreement_count": 3,
+   "is_efficiency": 0.1739945513376045,
+   "predicted": {
+    "chirp_mass": 1.0348983529126232,
+    "mass_ratio": 1.1006901646931706,
+    "chi_eff": 1.0633381777504023,
+    "luminosity_distance": 1.0004950008321911,
+    "cos_inclination": 1.0049957175211632
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.0155505906326192,
+     "median_shift": -0.1909293535671272
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0344499296774332,
+     "median_shift": -0.5423118373197808
+    },
+    "chi_eff": {
+     "std_ratio": 1.032829082608135,
+     "median_shift": -0.1937120900844444
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0873216229978337,
+     "median_shift": -0.14448288286691394
+    },
+    "cos_inclination": {
+     "std_ratio": 1.0844107523983222,
+     "median_shift": 0.0866733741835572
+    }
+   },
+   "info_flags": [
+    "snr_below_8",
+    "truth_within_1sd_of_bound:chi_eff",
+    "truth_within_1sd_of_bound:luminosity_distance",
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 55308,
+   "snr": 8.641888935420441,
+   "snr_before": 8.641888935420441,
+   "snr_after": 8.475112122962459,
+   "ratio": 0.9807013473901042,
+   "missing_snr": 1.6895913338310522,
+   "agreement_count": 1,
+   "is_efficiency": 0.18552080595025783,
+   "predicted": {
+    "chirp_mass": 1.0669322923957367,
+    "mass_ratio": 1.1354218380586047,
+    "chi_eff": 1.1293701873630952,
+    "luminosity_distance": 1.0128620977061864,
+    "cos_inclination": 1.0137838061138709
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1665016796066354,
+     "median_shift": -0.7148573500881906
+    },
+    "mass_ratio": {
+     "std_ratio": 1.160215948593025,
+     "median_shift": -0.0794606015917106
+    },
+    "chi_eff": {
+     "std_ratio": 1.3113477761684176,
+     "median_shift": -0.8133265021357926
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0865856649238719,
+     "median_shift": -0.10664653674794801
+    },
+    "cos_inclination": {
+     "std_ratio": 1.1686510256209282,
+     "median_shift": 0.051601807561094386
+    }
+   },
+   "info_flags": []
+  },
+  {
+   "row": 57914,
+   "snr": 9.023126110571306,
+   "snr_before": 9.023126110571306,
+   "snr_after": 9.015808988343567,
+   "ratio": 0.9991890701583825,
+   "missing_snr": 0.36330853688982667,
+   "agreement_count": 2,
+   "is_efficiency": 0.13281461706557754,
+   "predicted": {
+    "chirp_mass": 1.0044764297160802,
+    "mass_ratio": 1.0004016582486728,
+    "chi_eff": 1.0050706600887598,
+    "luminosity_distance": 1.0009822730748468,
+    "cos_inclination": 1.0009553118757657
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1607260028131219,
+     "median_shift": 0.03857879718361925
+    },
+    "mass_ratio": {
+     "std_ratio": 0.9995076966593718,
+     "median_shift": 0.13388088601513728
+    },
+    "chi_eff": {
+     "std_ratio": 1.0433354199062395,
+     "median_shift": -0.5599725272273209
+    },
+    "luminosity_distance": {
+     "std_ratio": 0.9336189647664743,
+     "median_shift": 0.13705135326862092
+    },
+    "cos_inclination": {
+     "std_ratio": 0.890996908028213,
+     "median_shift": 0.2404671729027722
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio"
+   ]
+  },
+  {
+   "row": 56171,
+   "snr": 9.16407238825818,
+   "snr_before": 9.16407238825818,
+   "snr_after": 9.157303293462183,
+   "ratio": 0.9992613442463997,
+   "missing_snr": 0.35216349723194607,
+   "agreement_count": 2,
+   "is_efficiency": 0.2747883511441725,
+   "predicted": {
+    "chirp_mass": 1.0010259953157952,
+    "mass_ratio": 1.0008481759036825,
+    "chi_eff": 1.0025918206691469,
+    "luminosity_distance": 1.0001492506260752,
+    "cos_inclination": 1.000303871675954
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.2322396996227736,
+     "median_shift": 0.7500926733373676
+    },
+    "mass_ratio": {
+     "std_ratio": 0.9794335265342288,
+     "median_shift": 0.2523409711710847
+    },
+    "chi_eff": {
+     "std_ratio": 1.0625758551215663,
+     "median_shift": 0.17580350924006466
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0083393667725804,
+     "median_shift": -0.04433300259812543
+    },
+    "cos_inclination": {
+     "std_ratio": 1.2135290630955224,
+     "median_shift": -0.6006032052967883
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:chi_eff",
+    "truth_within_1sd_of_bound:luminosity_distance"
+   ]
+  },
+  {
+   "row": 58633,
+   "snr": 9.329364550446385,
+   "snr_before": 9.329364550446387,
+   "snr_after": 9.323840001153513,
+   "ratio": 0.9994078321987524,
+   "missing_snr": 0.3210148719536046,
+   "agreement_count": 4,
+   "is_efficiency": 0.5152642027650606,
+   "predicted": {
+    "chirp_mass": 1.0004238290618672,
+    "mass_ratio": 1.0000781489578878,
+    "chi_eff": 1.0009837518252886,
+    "luminosity_distance": 1.0003066544397683,
+    "cos_inclination": 1.0004306093092588
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1032716702368688,
+     "median_shift": -0.0966599128501078
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0096172017378737,
+     "median_shift": -0.07647328989522789
+    },
+    "chi_eff": {
+     "std_ratio": 1.0241935461573413,
+     "median_shift": 0.041198429762982186
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0362929362786752,
+     "median_shift": -0.027161641816591243
+    },
+    "cos_inclination": {
+     "std_ratio": 1.2319270463565963,
+     "median_shift": 0.12374432330515643
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio"
+   ]
+  },
+  {
+   "row": 59022,
+   "snr": 13.294640481468411,
+   "snr_before": 13.294640481468411,
+   "snr_after": 13.283544344474624,
+   "ratio": 0.9991653676525324,
+   "missing_snr": 0.5430609356921511,
+   "agreement_count": 2,
+   "is_efficiency": 0.1712264449289643,
+   "predicted": {
+    "chirp_mass": 1.0046809706798303,
+    "mass_ratio": 1.000644170702332,
+    "chi_eff": 1.0051994452850965,
+    "luminosity_distance": 1.000018650802144,
+    "cos_inclination": 1.0003230329311783
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.0696733332620165,
+     "median_shift": -0.6292181250866363
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0287495221007041,
+     "median_shift": -0.05113561637555279
+    },
+    "chi_eff": {
+     "std_ratio": 1.2103778463921466,
+     "median_shift": -0.7746150420295214
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0458322779925684,
+     "median_shift": -0.1076166296105129
+    },
+    "cos_inclination": {
+     "std_ratio": 1.112804084935539,
+     "median_shift": 0.13610615473041107
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio",
+    "truth_within_1sd_of_bound:luminosity_distance"
+   ]
+  },
+  {
+   "row": 59318,
+   "snr": 13.587307121090276,
+   "snr_before": 13.58730712109028,
+   "snr_after": 13.575811259420025,
+   "ratio": 0.9991539264132471,
+   "missing_snr": 0.5588053788530372,
+   "agreement_count": 5,
+   "is_efficiency": 0.05406822510070096,
+   "predicted": {
+    "chirp_mass": 1.0016121603009573,
+    "mass_ratio": 1.0001482434772226,
+    "chi_eff": 1.0105353032326914,
+    "luminosity_distance": 1.0004242986204945,
+    "cos_inclination": 1.000547173603337
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1299759240054585,
+     "median_shift": 0.06541302438186086
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0463681657524446,
+     "median_shift": -0.08702963324516036
+    },
+    "chi_eff": {
+     "std_ratio": 1.0711955292511977,
+     "median_shift": 0.08307902415458579
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0953082110053947,
+     "median_shift": -0.13613836233610546
+    },
+    "cos_inclination": {
+     "std_ratio": 1.0558866574519294,
+     "median_shift": 0.011314291678637834
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:chirp_mass",
+    "truth_within_1sd_of_bound:mass_ratio"
+   ]
+  },
+  {
+   "row": 58217,
+   "snr": 14.533993204496591,
+   "snr_before": 14.533993204496591,
+   "snr_after": 14.526136162494879,
+   "ratio": 0.9994594023892015,
+   "missing_snr": 0.47783538693952915,
+   "agreement_count": 3,
+   "is_efficiency": 0.33606228087182877,
+   "predicted": {
+    "chirp_mass": 1.0004880819081723,
+    "mass_ratio": 1.0000433509944406,
+    "chi_eff": 1.0009700235199819,
+    "luminosity_distance": 1.0000432478896604,
+    "cos_inclination": 1.0000935573206329
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1684293596063162,
+     "median_shift": 0.45357753760504993
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0391097074582663,
+     "median_shift": -0.08230129179201258
+    },
+    "chi_eff": {
+     "std_ratio": 1.0487684969430056,
+     "median_shift": -0.23697805197751162
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0387678982777881,
+     "median_shift": -0.11960324687137242
+    },
+    "cos_inclination": {
+     "std_ratio": 1.0026614823980626,
+     "median_shift": -0.054135335804606256
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio",
+    "truth_within_1sd_of_bound:luminosity_distance",
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 59663,
+   "snr": 17.255195532877,
+   "snr_before": 17.255195532877003,
+   "snr_after": 16.675418817588294,
+   "ratio": 0.9663998756673584,
+   "missing_snr": 4.435333148235956,
+   "agreement_count": 0,
+   "is_efficiency": 0.11149508655526526,
+   "predicted": {
+    "chirp_mass": 1.1744590393962138,
+    "mass_ratio": 1.0103631914688214,
+    "chi_eff": 1.2272764055853091,
+    "luminosity_distance": 1.004416646415469,
+    "cos_inclination": 1.0054821508349576
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.125369302206342,
+     "median_shift": -1.2451975084637694
+    },
+    "mass_ratio": {
+     "std_ratio": 1.245442733409052,
+     "median_shift": 0.1702141461975161
+    },
+    "chi_eff": {
+     "std_ratio": 1.5300599830896793,
+     "median_shift": -1.3992995523162244
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.1887586430981603,
+     "median_shift": -0.6689225328625727
+    },
+    "cos_inclination": {
+     "std_ratio": 1.2642955734092238,
+     "median_shift": 0.29255054511626055
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio",
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 56209,
+   "snr": 19.192195611201907,
+   "snr_before": 19.192195611201914,
+   "snr_after": 19.17194309801248,
+   "ratio": 0.9989447526692771,
+   "missing_snr": 0.8814591455136167,
+   "agreement_count": 2,
+   "is_efficiency": 0.08544370772286104,
+   "predicted": {
+    "chirp_mass": 1.0027716356700496,
+    "mass_ratio": 1.001626479018045,
+    "chi_eff": 1.002365423013544,
+    "luminosity_distance": 1.000020311970121,
+    "cos_inclination": 1.0001443841296254
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 0.9931735821952064,
+     "median_shift": -0.8361932941779726
+    },
+    "mass_ratio": {
+     "std_ratio": 0.9252846181601824,
+     "median_shift": 0.17515254664462063
+    },
+    "chi_eff": {
+     "std_ratio": 1.0851644355740413,
+     "median_shift": -0.9469613687824399
+    },
+    "luminosity_distance": {
+     "std_ratio": 0.9943920791048267,
+     "median_shift": -0.02023240955555486
+    },
+    "cos_inclination": {
+     "std_ratio": 1.0326542935339798,
+     "median_shift": 0.15384919008251385
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio",
+    "truth_within_1sd_of_bound:luminosity_distance"
+   ]
+  },
+  {
+   "row": 55878,
+   "snr": 20.054953393738995,
+   "snr_before": 20.054953393738995,
+   "snr_after": 20.037137397571577,
+   "ratio": 0.9991116411084265,
+   "missing_snr": 0.8451511911379006,
+   "agreement_count": 2,
+   "is_efficiency": 0.03071635020283299,
+   "predicted": {
+    "chirp_mass": 1.010295565749473,
+    "mass_ratio": 1.0117516762147942,
+    "chi_eff": 1.0090171517289466,
+    "luminosity_distance": 1.0002530432931986,
+    "cos_inclination": 1.0000639652344954
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 0.9316995635997584,
+     "median_shift": -0.1298229345275463
+    },
+    "mass_ratio": {
+     "std_ratio": 0.949470013765301,
+     "median_shift": 0.5599370783234293
+    },
+    "chi_eff": {
+     "std_ratio": 1.0238313308410243,
+     "median_shift": -0.18891115396433125
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0304322022589434,
+     "median_shift": -0.32939272163661937
+    },
+    "cos_inclination": {
+     "std_ratio": 1.1981838739645387,
+     "median_shift": 0.2990851627559165
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 57816,
+   "snr": 23.275707345828188,
+   "snr_before": 23.275707345828188,
+   "snr_after": 23.259271303849285,
+   "ratio": 0.9992938542431944,
+   "missing_snr": 0.874557523879106,
+   "agreement_count": 1,
+   "is_efficiency": 0.029229244463056483,
+   "predicted": {
+    "chirp_mass": 1.00148482665845,
+    "mass_ratio": 1.0002861911149046,
+    "chi_eff": 1.0014288746963453,
+    "luminosity_distance": 1.0011754883289257,
+    "cos_inclination": 1.0007331110053004
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.134763769307122,
+     "median_shift": 0.33484097223002696
+    },
+    "mass_ratio": {
+     "std_ratio": 1.004184970834882,
+     "median_shift": 0.115548549754168
+    },
+    "chi_eff": {
+     "std_ratio": 1.0983756853480589,
+     "median_shift": 0.08590336432534892
+    },
+    "luminosity_distance": {
+     "std_ratio": 2.6793579108162553,
+     "median_shift": 0.6429673234743283
+    },
+    "cos_inclination": {
+     "std_ratio": 2.2205321629883352,
+     "median_shift": -0.6834591309407925
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio"
+   ]
+  },
+  {
+   "row": 58001,
+   "snr": 23.504828324758115,
+   "snr_before": 23.50482832475812,
+   "snr_after": 22.381433077769795,
+   "ratio": 0.9522057667698416,
+   "missing_snr": 7.179721997519379,
+   "agreement_count": 0,
+   "is_efficiency": 0.020850708885859222,
+   "predicted": {
+    "chirp_mass": 1.3359120215496891,
+    "mass_ratio": 1.011388324928322,
+    "chi_eff": 1.3529239681835372,
+    "luminosity_distance": 1.0002780381818646,
+    "cos_inclination": 1.0004476422426412
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.720024948200716,
+     "median_shift": -0.10448631992529171
+    },
+    "mass_ratio": {
+     "std_ratio": 1.5429219300578334,
+     "median_shift": -0.7156962408780703
+    },
+    "chi_eff": {
+     "std_ratio": 2.344139556947819,
+     "median_shift": 1.1158866390725342
+    },
+    "luminosity_distance": {
+     "std_ratio": 0.9432179630022295,
+     "median_shift": -0.021755505724074423
+    },
+    "cos_inclination": {
+     "std_ratio": 1.0108482714696796,
+     "median_shift": 1.029595620071756
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio",
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 59275,
+   "snr": 27.68052578277876,
+   "snr_before": 27.680525782778762,
+   "snr_after": 27.665444055158353,
+   "ratio": 0.9994551502475508,
+   "missing_snr": 0.9136262047375311,
+   "agreement_count": 4,
+   "is_efficiency": 0.532597061256214,
+   "predicted": {
+    "chirp_mass": 1.000858132923884,
+    "mass_ratio": 1.0005549900393442,
+    "chi_eff": 1.0006771875897007,
+    "luminosity_distance": 1.0000078108918036,
+    "cos_inclination": 1.0000356249692348
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1271445453310205,
+     "median_shift": -0.11472373217329764
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0274974095238927,
+     "median_shift": -0.25275691072057477
+    },
+    "chi_eff": {
+     "std_ratio": 1.1005761535970253,
+     "median_shift": -0.11531518327783001
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0245146678482364,
+     "median_shift": 0.06024202105580217
+    },
+    "cos_inclination": {
+     "std_ratio": 0.9551642175979352,
+     "median_shift": 0.033190745744695306
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:luminosity_distance",
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 57317,
+   "snr": 34.57348190571808,
+   "snr_before": 34.57348190571808,
+   "snr_after": 34.43151586106169,
+   "ratio": 0.9958937880470491,
+   "missing_snr": 3.129914790289478,
+   "agreement_count": 2,
+   "is_efficiency": 0.3329738035587652,
+   "predicted": {
+    "chirp_mass": 1.0424784523722281,
+    "mass_ratio": 1.0057873877892567,
+    "chi_eff": 1.0477490710549986,
+    "luminosity_distance": 1.0000070456621237,
+    "cos_inclination": 1.0003012526400934
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1640232589523212,
+     "median_shift": 0.3935817665810029
+    },
+    "mass_ratio": {
+     "std_ratio": 0.9847982649009153,
+     "median_shift": 0.1631120953520252
+    },
+    "chi_eff": {
+     "std_ratio": 1.1636676130710049,
+     "median_shift": 0.3991387439973046
+    },
+    "luminosity_distance": {
+     "std_ratio": 1.0482283828173549,
+     "median_shift": -0.015464822898985873
+    },
+    "cos_inclination": {
+     "std_ratio": 2.2686894313671075,
+     "median_shift": 0.26088956390173523
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:mass_ratio",
+    "truth_within_1sd_of_bound:luminosity_distance",
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 59390,
+   "snr": 35.41760108032275,
+   "snr_before": 35.41760108032275,
+   "snr_after": 34.49696471224365,
+   "ratio": 0.974006247176617,
+   "missing_snr": 8.022835653750809,
+   "agreement_count": 0,
+   "is_efficiency": 0.038202484310362696,
+   "predicted": {
+    "chirp_mass": 1.2180270440910494,
+    "mass_ratio": 1.303448651059806,
+    "chi_eff": 1.1497050789738006,
+    "luminosity_distance": 1.0082095548955405,
+    "cos_inclination": 1.0084415841719296
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.3386003506841249,
+     "median_shift": -0.27815134162796556
+    },
+    "mass_ratio": {
+     "std_ratio": 2.2239523813359083,
+     "median_shift": 0.8820511596599562
+    },
+    "chi_eff": {
+     "std_ratio": 1.5184217074840423,
+     "median_shift": -0.38332996691549404
+    },
+    "luminosity_distance": {
+     "std_ratio": 0.895114642058691,
+     "median_shift": -0.01415272856751243
+    },
+    "cos_inclination": {
+     "std_ratio": 0.9234208028016911,
+     "median_shift": 0.1925059859797842
+    }
+   },
+   "info_flags": [
+    "truth_within_1sd_of_bound:cos_inclination"
+   ]
+  },
+  {
+   "row": 57948,
+   "snr": 39.37257089931673,
+   "snr_before": 39.37257089931673,
+   "snr_after": 39.34952318861615,
+   "ratio": 0.9994146252029233,
+   "missing_snr": 1.34698331477497,
+   "agreement_count": 4,
+   "is_efficiency": 0.19784021804272062,
+   "predicted": {
+    "chirp_mass": 1.0010519437519334,
+    "mass_ratio": 1.000556669768173,
+    "chi_eff": 1.0007184027147344,
+    "luminosity_distance": 1.000218829547516,
+    "cos_inclination": 1.0002312029814853
+   },
+   "measured": {
+    "chirp_mass": {
+     "std_ratio": 1.1002447680484597,
+     "median_shift": -0.016179238085740393
+    },
+    "mass_ratio": {
+     "std_ratio": 1.0015229880385497,
+     "median_shift": 0.1492664494044202
+    },
+    "chi_eff": {
+     "std_ratio": 1.097434305888959,
+     "median_shift": -0.788437736206391
+    },
+    "luminosity_distance": {
+     "std_ratio": 0.9535956031049342,
+     "median_shift": -0.04530650023870292
+    },
+    "cos_inclination": {
+     "std_ratio": 0.9969584350695979,
+     "median_shift": -0.032672428327962744
+    }
+   },
+   "info_flags": []
+  }
+ ],
+ "fisher": {
+  "parametrisation": [
+   "chirp_mass",
+   "mass_ratio",
+   "chi_eff",
+   "luminosity_distance",
+   "cos_inclination",
+   "chi_diff",
+   "polarization",
+   "delta_tc",
+   "phase"
+  ],
+  "chi_diff": "chi1z - chi2z",
+  "steps": {
+   "chirp_mass": 0.01,
+   "mass_ratio": 0.001,
+   "chi_eff": 0.001,
+   "luminosity_distance": 1.0,
+   "cos_inclination": 0.001,
+   "chi_diff": 0.001,
+   "polarization": 0.001,
+   "delta_tc": 2e-06,
+   "phase": 0.001
+  },
+  "step_check_max_rel_change_diag": {
+   "chirp_mass": 0.001981600768564684,
+   "mass_ratio": 0.002176618309209566,
+   "chi_eff": 0.0005092992705220123,
+   "luminosity_distance": 4.756968367436443e-06,
+   "cos_inclination": 9.139355938714289e-13,
+   "chi_diff": 4.025269919671892e-05,
+   "polarization": 1.0000016796851696e-06,
+   "delta_tc": 2.611453276735176e-06,
+   "phase": 1.0000016397171407e-06
+  },
+  "one_sided_derivatives": {},
+  "weak_prior_std": {
+   "chirp_mass": 12.99038105676658,
+   "mass_ratio": 0.2525907427704613,
+   "chi_eff": 0.5196152422706632,
+   "luminosity_distance": 548.4827557301445,
+   "cos_inclination": 0.5773502691896258,
+   "chi_diff": 1.0392304845413265,
+   "polarization": 0.9068996821171089,
+   "delta_tc": 0.05773502691896258,
+   "phase": 1.8137993642342178
+  },
+  "weak_prior_rule": "added to F and F_P alike when any unregularised Fisher std exceeds the uniform-prior std",
+  "conditioning": [
+   {
+    "row": 55308,
+    "cond_F": 18143967100414.676,
+    "cond_F_P": 16640378351362.104,
+    "normalised_cond_F": 7341169.669219728,
+    "normalised_cond_F_P": 10947555.189684574,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 55783,
+    "cond_F": 14970417397609.709,
+    "cond_F_P": 15003856639032.367,
+    "normalised_cond_F": 17498339.964415032,
+    "normalised_cond_F_P": 17511193.637685724,
+    "prior_needed_for": [
+     "chirp_mass",
+     "mass_ratio",
+     "chi_eff",
+     "luminosity_distance",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 55878,
+    "cond_F": 547222347116314.56,
+    "cond_F_P": 545865437181757.94,
+    "normalised_cond_F": 7957954.3043511035,
+    "normalised_cond_F_P": 8214757.643253403,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 56171,
+    "cond_F": 59923740181225.95,
+    "cond_F_P": 60674532056024.58,
+    "normalised_cond_F": 14907759.211690651,
+    "normalised_cond_F_P": 14989564.75490969,
+    "prior_needed_for": [
+     "chirp_mass",
+     "mass_ratio",
+     "luminosity_distance",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 56209,
+    "cond_F": 3005827101528692.5,
+    "cond_F_P": 3005038379136217.5,
+    "normalised_cond_F": 12225461.985455418,
+    "normalised_cond_F_P": 12437580.922516137,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 57317,
+    "cond_F": 1.7918562746341354e+17,
+    "cond_F_P": 1.7700160817012954e+17,
+    "normalised_cond_F": 140685128.18810418,
+    "normalised_cond_F_P": 140888221.15504992,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "phase"
+    ]
+   },
+   {
+    "row": 57816,
+    "cond_F": 1542845605255.48,
+    "cond_F_P": 1550071858047.1177,
+    "normalised_cond_F": 1824898.62492496,
+    "normalised_cond_F_P": 1825219.5011890314,
+    "prior_needed_for": [
+     "mass_ratio",
+     "chi_diff"
+    ]
+   },
+   {
+    "row": 57914,
+    "cond_F": 7855255299228.087,
+    "cond_F_P": 7921920193143.568,
+    "normalised_cond_F": 4146636.9219684806,
+    "normalised_cond_F_P": 4177639.494276682,
+    "prior_needed_for": [
+     "mass_ratio",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 57948,
+    "cond_F": 214125908935130.75,
+    "cond_F_P": 214088982739971.4,
+    "normalised_cond_F": 9475958.264872722,
+    "normalised_cond_F_P": 9481626.312411498,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "chi_diff",
+     "phase"
+    ]
+   },
+   {
+    "row": 58001,
+    "cond_F": 1.5686916131223018e+17,
+    "cond_F_P": 9.862464507648088e+16,
+    "normalised_cond_F": 82819230.58979723,
+    "normalised_cond_F_P": 84785427.13093607,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "phase"
+    ]
+   },
+   {
+    "row": 58217,
+    "cond_F": 228871972175931.56,
+    "cond_F_P": 228907640300147.38,
+    "normalised_cond_F": 1502772.688450471,
+    "normalised_cond_F_P": 1504992.027947867,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "phase"
+    ]
+   },
+   {
+    "row": 58427,
+    "cond_F": 1.2734897447280292e+16,
+    "cond_F_P": 1.2511275195169864e+16,
+    "normalised_cond_F": 65678729.95301425,
+    "normalised_cond_F_P": 66154891.69502849,
+    "prior_needed_for": [
+     "mass_ratio",
+     "chi_eff",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 58633,
+    "cond_F": 28791674679862.39,
+    "cond_F_P": 28873092337941.273,
+    "normalised_cond_F": 5769631.691452959,
+    "normalised_cond_F_P": 5768594.835901937,
+    "prior_needed_for": [
+     "chirp_mass",
+     "mass_ratio",
+     "luminosity_distance",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 58822,
+    "cond_F": 30260907270085.8,
+    "cond_F_P": 30337272210493.332,
+    "normalised_cond_F": 17852572.952949446,
+    "normalised_cond_F_P": 17891995.524589714,
+    "prior_needed_for": [
+     "chirp_mass",
+     "mass_ratio",
+     "luminosity_distance",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 59022,
+    "cond_F": 1824901380360666.0,
+    "cond_F_P": 1822576926651985.5,
+    "normalised_cond_F": 7024675.309384574,
+    "normalised_cond_F_P": 7112824.103070222,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 59275,
+    "cond_F": 8405289189032860.0,
+    "cond_F_P": 8404670878105233.0,
+    "normalised_cond_F": 41307537.88067786,
+    "normalised_cond_F_P": 41317513.16314983,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "phase"
+    ]
+   },
+   {
+    "row": 59318,
+    "cond_F": 50643146702375.805,
+    "cond_F_P": 51109727220145.195,
+    "normalised_cond_F": 22635808.45283718,
+    "normalised_cond_F_P": 22720649.171948608,
+    "prior_needed_for": [
+     "chirp_mass",
+     "mass_ratio",
+     "luminosity_distance",
+     "chi_diff",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 59390,
+    "cond_F": 335593940627569.3,
+    "cond_F_P": 280676529073872.06,
+    "normalised_cond_F": 3580528.58868069,
+    "normalised_cond_F_P": 4397520.485590133,
+    "prior_needed_for": [
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "phase"
+    ]
+   },
+   {
+    "row": 59657,
+    "cond_F": 51323544289169.74,
+    "cond_F_P": 45331315971569.21,
+    "normalised_cond_F": 3958334.999536676,
+    "normalised_cond_F_P": 4883383.812122165,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "delta_tc",
+     "phase"
+    ]
+   },
+   {
+    "row": 59663,
+    "cond_F": 250026910587654.25,
+    "cond_F_P": 190353328583018.94,
+    "normalised_cond_F": 4097583.606907754,
+    "normalised_cond_F_P": 4203160.534249615,
+    "prior_needed_for": [
+     "mass_ratio",
+     "luminosity_distance",
+     "cos_inclination",
+     "chi_diff",
+     "polarization",
+     "phase"
+    ]
+   }
+  ],
+  "n_rows_with_prior": 20
+ },
+ "phase_rotation_ratio": {
+  "definition": "|P(i h)| / |P h|; i h is phi_c + pi/4 in the exp(2 i phi_c) convention",
+  "per_row": {
+   "55308": 1.0015988239323521,
+   "55783": 1.0000450117071336,
+   "55878": 0.9998940554013126,
+   "56171": 0.999990735823125,
+   "56209": 0.999983294037756,
+   "57317": 0.9999644771640636,
+   "57816": 0.9999903086928313,
+   "57914": 1.0000092267147194,
+   "57948": 0.9999680480896143,
+   "58001": 0.9966422715181938,
+   "58217": 0.9999991564450507,
+   "58427": 1.000973333242137,
+   "58633": 0.9999769236698232,
+   "58822": 1.0000007486326796,
+   "59022": 0.9999582111929832,
+   "59275": 0.9999988349889256,
+   "59318": 0.9999730842175172,
+   "59390": 0.9907008556894134,
+   "59657": 0.9996116319002021,
+   "59663": 0.9985807877859685
+  },
+  "min": 0.9907008556894134,
+  "median": 0.9999801088537896,
+  "max": 1.0015988239323521
+ },
+ "split": {
+  "rule": "row loses information if predicted std ratio > cut in any of chirp_mass, mass_ratio, chi_eff",
+  "cut": 1.03,
+  "cut_chosen_after_seeing_table": true,
+  "wide_threshold": 1.25,
+  "shift_threshold": 0.5,
+  "primary": {
+   "loses": {
+    "n_rows": 7,
+    "rows": [
+     59657,
+     58427,
+     55308,
+     59663,
+     58001,
+     57317,
+     59390
+    ],
+    "chirp_mass": {
+     "median_predicted": 1.154532625971282,
+     "median_measured": 1.1665016796066354,
+     "pairs_measured_above_wide": 3
+    },
+    "mass_ratio": {
+     "median_predicted": 1.1006901646931706,
+     "median_measured": 1.160215948593025,
+     "pairs_measured_above_wide": 2
+    },
+    "chi_eff": {
+     "median_predicted": 1.1497050789738006,
+     "median_measured": 1.4037471111177477,
+     "pairs_measured_above_wide": 5
+    },
+    "luminosity_distance": {
+     "median_predicted": 1.0028200850734392,
+     "median_measured": 1.0865856649238719,
+     "pairs_measured_above_wide": 0
+    },
+    "cos_inclination": {
+     "median_predicted": 1.0054821508349576,
+     "median_measured": 1.1581461719286583,
+     "pairs_measured_above_wide": 2
+    },
+    "pairs_measured_above_wide": 12,
+    "rows_shift_above": 3
+   },
+   "keeps": {
+    "n_rows": 13,
+    "rows": [
+     55783,
+     58822,
+     57914,
+     56171,
+     58633,
+     59022,
+     59318,
+     58217,
+     56209,
+     55878,
+     57816,
+     59275,
+     57948
+    ],
+    "chirp_mass": {
+     "median_predicted": 1.0010519437519334,
+     "median_measured": 1.1271445453310205,
+     "pairs_measured_above_wide": 1
+    },
+    "mass_ratio": {
+     "median_predicted": 1.000438139815228,
+     "median_measured": 1.004184970834882,
+     "pairs_measured_above_wide": 0
+    },
+    "chi_eff": {
+     "median_predicted": 1.0014288746963453,
+     "median_measured": 1.0778534560056805,
+     "pairs_measured_above_wide": 0
+    },
+    "luminosity_distance": {
+     "median_predicted": 1.000218829547516,
+     "median_measured": 1.0304322022589434,
+     "pairs_measured_above_wide": 1
+    },
+    "cos_inclination": {
+     "median_predicted": 1.0003230329311783,
+     "median_measured": 1.0558866574519294,
+     "pairs_measured_above_wide": 2
+    },
+    "pairs_measured_above_wide": 4,
+    "rows_shift_above": 6
+   }
+  },
+  "sensitivity": {
+   "1.02": {
+    "loses": {
+     "n_rows": 7,
+     "rows": [
+      59657,
+      58427,
+      55308,
+      59663,
+      58001,
+      57317,
+      59390
+     ],
+     "chirp_mass": {
+      "median_predicted": 1.154532625971282,
+      "median_measured": 1.1665016796066354,
+      "pairs_measured_above_wide": 3
+     },
+     "mass_ratio": {
+      "median_predicted": 1.1006901646931706,
+      "median_measured": 1.160215948593025,
+      "pairs_measured_above_wide": 2
+     },
+     "chi_eff": {
+      "median_predicted": 1.1497050789738006,
+      "median_measured": 1.4037471111177477,
+      "pairs_measured_above_wide": 5
+     },
+     "luminosity_distance": {
+      "median_predicted": 1.0028200850734392,
+      "median_measured": 1.0865856649238719,
+      "pairs_measured_above_wide": 0
+     },
+     "cos_inclination": {
+      "median_predicted": 1.0054821508349576,
+      "median_measured": 1.1581461719286583,
+      "pairs_measured_above_wide": 2
+     },
+     "pairs_measured_above_wide": 12,
+     "rows_shift_above": 3
+    },
+    "keeps": {
+     "n_rows": 13,
+     "rows": [
+      55783,
+      58822,
+      57914,
+      56171,
+      58633,
+      59022,
+      59318,
+      58217,
+      56209,
+      55878,
+      57816,
+      59275,
+      57948
+     ],
+     "chirp_mass": {
+      "median_predicted": 1.0010519437519334,
+      "median_measured": 1.1271445453310205,
+      "pairs_measured_above_wide": 1
+     },
+     "mass_ratio": {
+      "median_predicted": 1.000438139815228,
+      "median_measured": 1.004184970834882,
+      "pairs_measured_above_wide": 0
+     },
+     "chi_eff": {
+      "median_predicted": 1.0014288746963453,
+      "median_measured": 1.0778534560056805,
+      "pairs_measured_above_wide": 0
+     },
+     "luminosity_distance": {
+      "median_predicted": 1.000218829547516,
+      "median_measured": 1.0304322022589434,
+      "pairs_measured_above_wide": 1
+     },
+     "cos_inclination": {
+      "median_predicted": 1.0003230329311783,
+      "median_measured": 1.0558866574519294,
+      "pairs_measured_above_wide": 2
+     },
+     "pairs_measured_above_wide": 4,
+     "rows_shift_above": 6
+    }
+   },
+   "1.05": {
+    "loses": {
+     "n_rows": 6,
+     "rows": [
+      59657,
+      58427,
+      55308,
+      59663,
+      58001,
+      59390
+     ],
+     "chirp_mass": {
+      "median_predicted": 1.1644958326837478,
+      "median_measured": 1.25255101514538,
+      "pairs_measured_above_wide": 3
+     },
+     "mass_ratio": {
+      "median_predicted": 1.1180560013758876,
+      "median_measured": 1.2028293410010384,
+      "pairs_measured_above_wide": 2
+     },
+     "chi_eff": {
+      "median_predicted": 1.188490742279555,
+      "median_measured": 1.461084409300895,
+      "pairs_measured_above_wide": 5
+     },
+     "luminosity_distance": {
+      "median_predicted": 1.0036183657444542,
+      "median_measured": 1.086953643960853,
+      "pairs_measured_above_wide": 0
+     },
+     "cos_inclination": {
+      "median_predicted": 1.0069618675034437,
+      "median_measured": 1.1212784621634904,
+      "pairs_measured_above_wide": 1
+     },
+     "pairs_measured_above_wide": 11,
+     "rows_shift_above": 3
+    },
+    "keeps": {
+     "n_rows": 14,
+     "rows": [
+      55783,
+      58822,
+      57914,
+      56171,
+      58633,
+      59022,
+      59318,
+      58217,
+      56209,
+      55878,
+      57816,
+      59275,
+      57317,
+      57948
+     ],
+     "chirp_mass": {
+      "median_predicted": 1.0012683852051918,
+      "median_measured": 1.1285602346682395,
+      "pairs_measured_above_wide": 1
+     },
+     "mass_ratio": {
+      "median_predicted": 1.0004965649272861,
+      "median_measured": 1.0028539794367157,
+      "pairs_measured_above_wide": 0
+     },
+     "chi_eff": {
+      "median_predicted": 1.0018971488549446,
+      "median_measured": 1.081508945789861,
+      "pairs_measured_above_wide": 0
+     },
+     "luminosity_distance": {
+      "median_predicted": 1.0001858386335156,
+      "median_measured": 1.0333625692688093,
+      "pairs_measured_above_wide": 1
+     },
+     "cos_inclination": {
+      "median_predicted": 1.0003134523035662,
+      "median_measured": 1.0843453711937343,
+      "pairs_measured_above_wide": 3
+     },
+     "pairs_measured_above_wide": 5,
+     "rows_shift_above": 6
+    }
+   }
+  }
+ },
+ "correlations": {
+  "missing_snr_vs_agreement": {
+   "rho": -0.4561477448680027,
+   "p_value": 0.04323009646205339,
+   "n": 20
+  },
+  "is_efficiency_vs_agreement": {
+   "rho": 0.6642555543953238,
+   "p_value": 0.0014016279550109572,
+   "n": 20
+  },
+  "is_efficiency_vs_missing_snr": {
+   "rho": -0.24812030075187969,
+   "p_value": 0.29152268710345763,
+   "n": 20
+  },
+  "is_efficiency": "ESS / proposals of the final IS attempt"
+ },
+ "phase4a": {
+  "n": 5000,
+  "stored_snr_max_rel_diff": 3.7192471324942744e-14,
+  "quantiles_percent": [
+   0,
+   1,
+   5,
+   25,
+   50,
+   75,
+   95,
+   99,
+   100
+  ],
+  "ratio_quantiles": [
+   0.2642290577532567,
+   0.8870008069015376,
+   0.9380326674190589,
+   0.9710864232358482,
+   0.9981309253357575,
+   0.9993240598062544,
+   0.9994384982053656,
+   0.9994778050571146,
+   0.9995358393654297
+  ],
+  "missing_quantiles": [
+   0.008449169172047778,
+   0.07549008267029247,
+   0.1422846355880701,
+   0.3543216210796606,
+   0.6914200815112195,
+   1.5187162318702887,
+   3.997553021841073,
+   7.380243724355677,
+   26.21907600091446
+  ],
+  "missing_above": {
+   "0.5": 0.6292,
+   "1": 0.3694,
+   "2": 0.1766,
+   "3": 0.088
+  },
+  "by_snr": [
+   {
+    "bin": "[5, 8)",
+    "n": 1120,
+    "missing_above": {
+     "0.5": 0.5160714285714286,
+     "1": 0.38839285714285715,
+     "2": 0.13482142857142856,
+     "3": 0.013392857142857142
+    }
+   },
+   {
+    "bin": "[8, 12)",
+    "n": 1143,
+    "missing_above": {
+     "0.5": 0.5538057742782152,
+     "1": 0.41732283464566927,
+     "2": 0.27209098862642167,
+     "3": 0.1111111111111111
+    }
+   },
+   {
+    "bin": "[12, 18)",
+    "n": 847,
+    "missing_above": {
+     "0.5": 0.8146399055489965,
+     "1": 0.3577331759149941,
+     "2": 0.2526564344746163,
+     "3": 0.18181818181818182
+    }
+   },
+   {
+    "bin": "[18, 25)",
+    "n": 404,
+    "missing_above": {
+     "0.5": 1.0,
+     "1": 0.33910891089108913,
+     "2": 0.2376237623762376,
+     "3": 0.18564356435643564
+    }
+   },
+   {
+    "bin": "[25, 40)",
+    "n": 219,
+    "missing_above": {
+     "0.5": 1.0,
+     "1": 0.8082191780821918,
+     "2": 0.2648401826484018,
+     "3": 0.182648401826484
+    }
+   },
+   {
+    "bin": "< 5",
+    "n": 1201,
+    "missing_above": {
+     "0.5": 0.462947543713572,
+     "1": 0.20982514571190675,
+     "2": 0.004995836802664446,
+     "3": 0.0008326394671107411
+    }
+   },
+   {
+    "bin": ">= 40",
+    "n": 66,
+    "missing_above": {
+     "0.5": 1.0,
+     "1": 1.0,
+     "2": 0.7121212121212122,
+     "3": 0.42424242424242425
+    }
+   }
+  ],
+  "by_chirp_mass_tercile": [
+   {
+    "bin": "M_c < 26.83",
+    "n": 1667,
+    "missing_above": {
+     "0.5": 0.865626874625075,
+     "1": 0.6730653869226155,
+     "2": 0.36112777444511096,
+     "3": 0.17816436712657469
+    }
+   },
+   {
+    "bin": "M_c [26.83, 39.78)",
+    "n": 1666,
+    "missing_above": {
+     "0.5": 0.5516206482593037,
+     "1": 0.3043217286914766,
+     "2": 0.13085234093637454,
+     "3": 0.0666266506602641
+    }
+   },
+   {
+    "bin": "M_c >= 39.78",
+    "n": 1667,
+    "missing_above": {
+     "0.5": 0.47030593881223753,
+     "1": 0.1307738452309538,
+     "2": 0.03779244151169766,
+     "3": 0.01919616076784643
+    }
+   }
+  ]
+ },
+ "seconds": 3.2637880420079455
+}
