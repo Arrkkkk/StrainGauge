@@ -1,0 +1,242 @@
+{
+    "settings": {
+     "phase4a_seed": 20261401,
+     "phase4a_n": 5000,
+     "shard_size": 500,
+     "selection_seed": 20261402,
+     "snr_bins": [
+      5.0,
+      8.0,
+      12.0,
+      18.0,
+      25.0,
+      40.0
+     ],
+     "per_bin": 4,
+     "flow_samples": 5000,
+     "schedule": [
+      [
+       100000,
+       1
+      ],
+      [
+       100000,
+       8
+      ],
+      [
+       100000,
+       16
+      ],
+      [
+       1000000,
+       16
+      ]
+     ],
+     "ess_floor": 500.0,
+     "nlive": 1000,
+     "dlogz": 0.1,
+     "weights_git_commit": "c2bb114504cb46cb691de45029976bf83f0eb1a3"
+    },
+    "selection": [
+     {
+      "row": 55783,
+      "snr": 5.434448536786679,
+      "bin": 0,
+      "bin_range": [
+       5.0,
+       8.0
+      ],
+      "cross_check": true
+     },
+     {
+      "row": 58427,
+      "snr": 6.129684202119426,
+      "bin": 0,
+      "bin_range": [
+       5.0,
+       8.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 58822,
+      "snr": 5.8465074422443655,
+      "bin": 0,
+      "bin_range": [
+       5.0,
+       8.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 59657,
+      "snr": 6.115831737285981,
+      "bin": 0,
+      "bin_range": [
+       5.0,
+       8.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 55308,
+      "snr": 8.641888935420441,
+      "bin": 1,
+      "bin_range": [
+       8.0,
+       12.0
+      ],
+      "cross_check": true
+     },
+     {
+      "row": 56171,
+      "snr": 9.16407238825818,
+      "bin": 1,
+      "bin_range": [
+       8.0,
+       12.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 57914,
+      "snr": 9.023126110571306,
+      "bin": 1,
+      "bin_range": [
+       8.0,
+       12.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 58633,
+      "snr": 9.329364550446385,
+      "bin": 1,
+      "bin_range": [
+       8.0,
+       12.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 58217,
+      "snr": 14.533993204496591,
+      "bin": 2,
+      "bin_range": [
+       12.0,
+       18.0
+      ],
+      "cross_check": true
+     },
+     {
+      "row": 59022,
+      "snr": 13.294640481468411,
+      "bin": 2,
+      "bin_range": [
+       12.0,
+       18.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 59318,
+      "snr": 13.587307121090276,
+      "bin": 2,
+      "bin_range": [
+       12.0,
+       18.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 59663,
+      "snr": 17.255195532877,
+      "bin": 2,
+      "bin_range": [
+       12.0,
+       18.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 55878,
+      "snr": 20.054953393738995,
+      "bin": 3,
+      "bin_range": [
+       18.0,
+       25.0
+      ],
+      "cross_check": true
+     },
+     {
+      "row": 56209,
+      "snr": 19.192195611201907,
+      "bin": 3,
+      "bin_range": [
+       18.0,
+       25.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 57816,
+      "snr": 23.275707345828188,
+      "bin": 3,
+      "bin_range": [
+       18.0,
+       25.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 58001,
+      "snr": 23.504828324758115,
+      "bin": 3,
+      "bin_range": [
+       18.0,
+       25.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 57317,
+      "snr": 34.57348190571808,
+      "bin": 4,
+      "bin_range": [
+       25.0,
+       40.0
+      ],
+      "cross_check": true
+     },
+     {
+      "row": 57948,
+      "snr": 39.37257089931673,
+      "bin": 4,
+      "bin_range": [
+       25.0,
+       40.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 59275,
+      "snr": 27.68052578277876,
+      "bin": 4,
+      "bin_range": [
+       25.0,
+       40.0
+      ],
+      "cross_check": false
+     },
+     {
+      "row": 59390,
+      "snr": 35.41760108032275,
+      "bin": 4,
+      "bin_range": [
+       25.0,
+       40.0
+      ],
+      "cross_check": false
+     }
+    ]
+   }
