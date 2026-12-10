@@ -818,6 +818,11 @@ These record how the committed protocol (14.6.0 to 14.6.5) is implemented. They 
     - The prior std follows the Phase 4a recipe (seed 20261401 + 100,000).
     - Comparison uses `route_report` and `paired_report` of `straingauge.evaluate.scale`.
 12. **Strata:** from the stored Phase 4a network optimal SNR. The replayed SNR agrees with it to a relative 1e-12, the tolerance of the Phase 4a replay test.
+13. **IS proposal seeds (descriptive IS efficiency):**
+    - numpy: `SeedSequence([20261501, 9003, row])`;
+    - torch: `torch_seed(9003, row)`;
+    - the same seeds for every cell of a row.
+14. **Prior bounds and prior std for the rank statistics** come from the simulator config the run used (`data/kaggle_bank/phase2.yaml`, passed with `--simulator-config`).
 
 **Interpretations of the protocol text** (none changes a pre-registered item)
 
