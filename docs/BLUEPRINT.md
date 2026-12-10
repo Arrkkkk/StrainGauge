@@ -918,6 +918,19 @@ Everything except C1, C2a, C2b and C3 is descriptive.
 
 <!-- END GENERATED: phase4c results -->
 
+### 14.7.1 Reading of the results
+
+**Scope.** These results come from simulated glitches and a simulated stationary PSD drift on simulated signals; real glitches and real PSDs are Phase 5. Shifts are measured in the clean flow's posterior std, which Phase 4b showed to be wider than the reference, so they understate shifts in true-posterior units. Only C1, C2a, C2b and C3 are confirmatory (alpha = 0.05/4); everything else is descriptive.
+
+**Confirmatory.** C1, C2a and C3 reject their null; C2b does not (the data lean the other way for d_L, but the test was one-sided and no post hoc claim is made). C3 rests on nine drift settings and has low power.
+
+**Descriptive.**
+
+- Blips at the merger break the parameter estimates at every tested strength; slightly before it only the stronger blips do, and blips well before or after it do not.
+- Scattered light affects chirp mass before luminosity distance.
+- Modest amplitude and tilt drift are tolerated; the largest amplitude and the steepest negative tilt are not robust, mainly through the JS criterion.
+- The mechanism behind each pattern is not tested here; the IS-efficiency step is descriptive only; RQ4 (detection and mitigation) is Phase 4d.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
