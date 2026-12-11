@@ -1188,6 +1188,11 @@ The large S_A therefore comes from template mismatch at high SNR, not from the d
   - Scored a second time from the stored clean samples, with the same code, the maximum score differences against the clean scores are S_A 1.18e-10, S_B 2.12e-14 and S_C 4.32e-7.
   - These supplementary scores are in `data/phase4d_eval/identity_supplement`, outside the manifest, and are not used by the summary.
 
+**Supplementary descriptive tables (2026-12-11, post hoc, written after the results were seen).** `scripts/describe_4d_supplement.py` writes `docs/results/phase4d/supplement.json`. It is descriptive and post hoc: it tests nothing and changes no frozen quantity, and no detection or mitigation score is recomputed. It reads only the files the summary reads, plus injection metadata (network SNR from the clean shards and from the Phase 4a replay of the calibration rows). It contains:
+- the M2 shift populations per headline cell (gated rows, unflagged rows, all rows);
+- the network SNR of the gated rows in cells with at most 30 gated rows;
+- the false-positive rates of S_A, S_B, S_C and their union, with SNR quantiles, on the clean evaluation rows by group and on the calibration rows by SNR stratum.
+
 ### 14.9 Phase 4d results (measured)
 
 <!-- BEGIN GENERATED: phase4d results (scripts/summarise_4d.py) -->
