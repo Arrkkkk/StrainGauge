@@ -860,7 +860,7 @@ These record how the committed protocol (14.6.0 to 14.6.5) is implemented. They 
 
 <!-- BEGIN GENERATED: phase4c results (scripts/summarise_contamination.py) -->
 
-Generated from `summary.json` (code commit `a6aa788`). Run: 10 clean shards, 213 cell files (195 stratum, 15 headline, 3 identity), 1291 selected rows.
+Generated from `summary.json` (code commit `c33b5a2`). Run: 10 clean shards, 213 cell files (195 stratum, 15 headline, 3 identity), 1291 selected rows.
 
 **Implementation checks.** Identity cells (ρ_g = 0, A = 1, β = 0): identity_glitch_snr18-25: pass (n = 200), identity_amplitude_snr18-25: pass (n = 200), identity_tilt_snr18-25: pass (n = 200).
 
@@ -913,6 +913,24 @@ C3 has low power (n = 9 settings).
 | scatter | snr18-25 | luminosity_distance | — | 50 | 50 | 50 | 50 | 50 | 20 |
 | scatter | snr25-40 | chirp_mass | — | 20 | 20 | 20 | 20 | 20 | 20 |
 | scatter | snr25-40 | luminosity_distance | — | 50 | 50 | 50 | 50 | 20 | 20 |
+
+**IS efficiency** (descriptive only, not a confirmatory test; median over rows):
+
+- amplitude_A0.8_headline: 0.278 (n = 20)
+- amplitude_A0.9_headline: 0.263 (n = 20)
+- amplitude_A1.1_headline: 0.222 (n = 20)
+- amplitude_A1.25_headline: 0.172 (n = 20)
+- amplitude_A1.5_headline: 0.120 (n = 20)
+- blip_H1_rho20_off+0.00_headline: 0.000274 (n = 20)
+- blip_H1_rho50_off+0.00_headline: 1.92e-05 (n = 20)
+- blip_L1_rho20_off+0.00_headline: 0.000555 (n = 20)
+- scatter_H1_rho20_off+0.00_headline: 0.202 (n = 20)
+- scatter_H1_rho50_off+0.00_headline: 0.090 (n = 20)
+- scatter_L1_rho20_off+0.00_headline: 0.109 (n = 20)
+- tilt_b+0.25_headline: 0.241 (n = 20)
+- tilt_b+0.50_headline: 0.217 (n = 20)
+- tilt_b-0.25_headline: 0.239 (n = 20)
+- tilt_b-0.50_headline: 0.204 (n = 20)
 
 Everything except C1, C2a, C2b and C3 is descriptive.
 

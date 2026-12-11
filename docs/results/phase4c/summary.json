@@ -1,7 +1,7 @@
 {
  "protocol": "BLUEPRINT.md section 14.6 (pre-registered) with its implementation notes",
  "code": {
-  "commit": "a6aa788f6079f16c274f3f5ab9f9436e49968745",
+  "commit": "c33b5a20313ea3d1ad3771a896d0d337ed0c57ee",
   "dirty": false
  },
  "manifest": {
@@ -19489,6 +19489,101 @@
   }
  },
  "descriptive_note": "everything except C1, C2a, C2b and C3 is descriptive",
+ "is_efficiency_descriptive": {
+  "note": "descriptive only; not a confirmatory test",
+  "cells": {
+   "amplitude_A0.8_headline": {
+    "n": 20,
+    "median": 0.27761077319586946,
+    "min": 0.004914517657930506,
+    "max": 0.9230440129868613
+   },
+   "amplitude_A0.9_headline": {
+    "n": 20,
+    "median": 0.2634616356681907,
+    "min": 0.0038296694397545986,
+    "max": 0.917886207095794
+   },
+   "amplitude_A1.1_headline": {
+    "n": 20,
+    "median": 0.22228629102718028,
+    "min": 0.0017080426417025688,
+    "max": 0.8708187804462963
+   },
+   "amplitude_A1.25_headline": {
+    "n": 20,
+    "median": 0.1723653681076513,
+    "min": 0.0007860421235112179,
+    "max": 0.7786117160725484
+   },
+   "amplitude_A1.5_headline": {
+    "n": 20,
+    "median": 0.11962036179863926,
+    "min": 0.0001911588271194477,
+    "max": 0.45977496086555775
+   },
+   "blip_H1_rho20_off+0.00_headline": {
+    "n": 20,
+    "median": 0.0002735879253793935,
+    "min": 1.0021631357275269e-05,
+    "max": 0.36720939959588494
+   },
+   "blip_H1_rho50_off+0.00_headline": {
+    "n": 20,
+    "median": 1.919560201554637e-05,
+    "min": 1.0000000000302683e-05,
+    "max": 0.08695724329927804
+   },
+   "blip_L1_rho20_off+0.00_headline": {
+    "n": 20,
+    "median": 0.0005547527204137416,
+    "min": 1.7343822767460502e-05,
+    "max": 0.5215064203689006
+   },
+   "scatter_H1_rho20_off+0.00_headline": {
+    "n": 20,
+    "median": 0.20209517459421275,
+    "min": 0.0025477419135434675,
+    "max": 0.7368126201368626
+   },
+   "scatter_H1_rho50_off+0.00_headline": {
+    "n": 20,
+    "median": 0.08965019331438967,
+    "min": 1.1131995667962153e-05,
+    "max": 0.42553487313632926
+   },
+   "scatter_L1_rho20_off+0.00_headline": {
+    "n": 20,
+    "median": 0.1091393767027957,
+    "min": 0.0005295244419387376,
+    "max": 0.6389473426787372
+   },
+   "tilt_b+0.25_headline": {
+    "n": 20,
+    "median": 0.24105842564298746,
+    "min": 0.003388510579661665,
+    "max": 0.8915444282757361
+   },
+   "tilt_b+0.50_headline": {
+    "n": 20,
+    "median": 0.21653787938780156,
+    "min": 0.0036651338357363535,
+    "max": 0.8459224481826799
+   },
+   "tilt_b-0.25_headline": {
+    "n": 20,
+    "median": 0.2386104984817118,
+    "min": 0.001343738583759557,
+    "max": 0.8852374951531118
+   },
+   "tilt_b-0.50_headline": {
+    "n": 20,
+    "median": 0.20383588263499802,
+    "min": 0.0007409222605177321,
+    "max": 0.850949605714792
+   }
+  }
+ },
  "inputs_sha256": {
   "cells/amplitude_A0.8_headline.npz": "6bf5bcf446fe562e66c7838c237a505a2e386aca36aa92a7e76c115f4c7b56bd",
   "cells/amplitude_A0.8_snr18-25.npz": "dd547ce34d3d9c1c4955bb584aac29384452807b7a0e477b859b59b07b549860",
@@ -19714,6 +19809,21 @@
   "clean/shard_0008.npz": "d0e7170b750c9b415e272f0b90dc3f106b34ce68c24899e498c90db94839f53a",
   "clean/shard_0009.npz": "3c3277d6033e938454c021f9c5988fb8451cc60ffc003267315735d0dd1ea821",
   "mismatch.json": "22d08ddeac0c6d571dc450d2d032cd5d9b8e4db815c45f0998e4c51afde2f13b",
-  "/Users/rajitagrawal/StrainGauge/docs/results/phase4c/selection.json": "fc4a6801a8fbdbc6468b64dbc9d4201cd9bc90c59a9d9f366c64447529bbed33"
+  "/Users/rajitagrawal/StrainGauge/docs/results/phase4c/selection.json": "fc4a6801a8fbdbc6468b64dbc9d4201cd9bc90c59a9d9f366c64447529bbed33",
+  "data/phase4c_is/amplitude_A0.8_headline.npz": "045760847c1f6a3536d2b8d1b26771e00bcd564c98a5886cff8c5572a8873996",
+  "data/phase4c_is/amplitude_A0.9_headline.npz": "5f63e2f0fc88d21091f442074d9f898b05d4c64e0b49e3b1a5b351a080a17031",
+  "data/phase4c_is/amplitude_A1.1_headline.npz": "146e40aeacb5d79144494f7670bbb80959bb59925cc61d80ce329a7ade59b324",
+  "data/phase4c_is/amplitude_A1.25_headline.npz": "282ba98a70407cd2bf14495c658660a847429b5f128c13d1ac20a9485a86a2fa",
+  "data/phase4c_is/amplitude_A1.5_headline.npz": "4ac0d9a0b872141dd9e65ef5f3ecafbb19a24b797a29a73f215c9be62e4b7a46",
+  "data/phase4c_is/blip_H1_rho20_off+0.00_headline.npz": "bf898c11408c84f3b095f40b4faa223baf4f75d1bad54e3f9641a5ebb86f35fd",
+  "data/phase4c_is/blip_H1_rho50_off+0.00_headline.npz": "99af9f7fbac402e3d5f080b79274fd9727a7425c59ce4085f3e4109da966ba37",
+  "data/phase4c_is/blip_L1_rho20_off+0.00_headline.npz": "8b013a83e29585d0130b7341dbf287befcb5f5d3670b1d907211958ce043453a",
+  "data/phase4c_is/scatter_H1_rho20_off+0.00_headline.npz": "1b5a016963213721fb96784ff30c3298969b6cf57a91f5f26cddabeff804c094",
+  "data/phase4c_is/scatter_H1_rho50_off+0.00_headline.npz": "8cca1033205411409b5c6b225cc12e1350571ee639ba7f09d3c0992b3051e7a5",
+  "data/phase4c_is/scatter_L1_rho20_off+0.00_headline.npz": "4ae6c53a9e055553be8d8decbbf7c9175904fb0a6db1ca606f59bca7da1e527a",
+  "data/phase4c_is/tilt_b+0.25_headline.npz": "8afc41d5f5e377748ab2417f7ea1f41f424a6c1182211cc0d7624ca569fbcc0c",
+  "data/phase4c_is/tilt_b+0.50_headline.npz": "c76437f0f2cc29ff6aab8c25b2a3edf58c95b5cdaa55894bd078de62e6a31606",
+  "data/phase4c_is/tilt_b-0.25_headline.npz": "4c742d18dce61be3ea814628c0259032729233a4beb7d16f81f761488ae7f1f4",
+  "data/phase4c_is/tilt_b-0.50_headline.npz": "b69651a292efe1aaeafe51cade5c1b9690d6a34c0426e7e973813d5b6c366eea"
  }
 }
