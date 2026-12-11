@@ -52,7 +52,15 @@ R1_MAX_ATTEMPTS_PER_ROW = 1000
 
 
 class StopCondition(RuntimeError):
-    """A frozen STOP condition of BLUEPRINT 14.10 item 8."""
+    """A frozen STOP condition of BLUEPRINT 14.10 item 8.
+
+    ``record`` holds the selection record (with its funnel) when the stop is raised by
+    :func:`select_rows` after every arm was counted, so the caller can write it.
+    """
+
+    def __init__(self, message: str, record: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.record = record
 
 
 def _col(cat: Mapping[str, Any], name: str) -> np.ndarray:
@@ -108,6 +116,26 @@ def class_mask(cat: Mapping[str, Any], cls: str, ifo: str = "H1") -> np.ndarray:
     if cls == "blip":
         m &= _col(cat, "duration").astype(float) <= BLIP_MAX_DURATION
     return m
+
+
+def class_funnel(cat: Mapping[str, Any], cls: str, ifo: str = "H1") -> dict[str, int]:
+    """Entries remaining after each class rule of item 4, in the order of
+    :func:`class_mask` (diagnostic only; the selection uses :func:`class_mask`)."""
+    snr = _col(cat, "snr").astype(float)
+    steps = [
+        ("ml_label", _col(cat, "ml_label") == LABEL[cls]),
+        ("ml_confidence", _col(cat, "ml_confidence").astype(float) > MIN_CONFIDENCE),
+        ("ifo", _col(cat, "ifo") == ifo),
+        ("omicron_snr", (snr >= SNR_RANGE[0]) & (snr <= SNR_RANGE[1])),
+    ]
+    if cls == "blip":
+        steps.append(("duration", _col(cat, "duration").astype(float) <= BLIP_MAX_DURATION))
+    m = np.ones(len(snr), bool)
+    out = {"catalogue": int(len(snr))}
+    for name, s in steps:
+        m &= s
+        out[f"after_{name}"] = int(m.sum())
+    return out
 
 
 def block_of(t: np.ndarray | float) -> np.ndarray:
@@ -258,7 +286,7 @@ def select_rows(
     cand = {c: np.flatnonzero(class_mask(cat, c)) for c in CLASS_ID}
     blocks = select_blocks({c: peak[i] for c, i in cand.items()}, min_per_class)
     table: list[dict[str, Any]] = []
-    record: dict[str, Any] = {"blocks": blocks, "arms": {}}
+    record: dict[str, Any] = {"blocks": blocks, "arms": {}, "funnel": {}}
     rows = [int(r) for r in headline_rows]
     for c, idx in cand.items():
         counts = {
@@ -287,6 +315,13 @@ def select_rows(
         chosen = keep[permute(peak[keep], CLASS_ID[c])][:n_target] if len(keep) else keep
         counts["eligible"] = int(len(keep))
         arm = f"R2-{c}"
+        left = int(len(idx))
+        funnel = {**class_funnel(cat, c), "class_eligible": left}
+        for rule in ("block", "isolation", "dq", "nan", "event"):
+            left -= counts[rule]
+            funnel[f"after_{rule}"] = left
+        funnel["assigned"] = int(min(len(chosen), len(rows)))
+        record["funnel"][arm] = funnel
         record["arms"][arm] = {"n": int(min(len(chosen), len(rows))), "counts": counts}
         for row, i in zip(rows, chosen, strict=False):
             table.append({
@@ -301,10 +336,17 @@ def select_rows(
     }
     for row, c in zip(rows, centres, strict=False):
         table.append({"arm": "R1", "row": row, "target_gps": float(c)})
+    f1, left = {"accepted": int(len(centres))}, int(len(centres)) + sum(rej.values())
+    f1["draws"] = left
+    for rule in ("block", "dq", "nan", "event", "catalog", "spacing"):
+        left -= rej[rule]
+        f1[f"after_{rule}"] = left
+    f1["assigned"] = int(min(len(centres), len(rows)))
+    record["funnel"]["R1"] = f1
     record["arms"]["R0"] = {"n": int(min(n_target, len(rows)))}
     for row in rows[:n_target]:
         table.append({"arm": "R0", "row": row, "target_gps": None})
     short = {a: v["n"] for a, v in record["arms"].items() if v["n"] < N_MIN}
     if short:
-        raise StopCondition(f"STOP condition 3: fewer than {N_MIN} rows in {short}")
+        raise StopCondition(f"STOP condition 3: fewer than {N_MIN} rows in {short}", record)
     return table, record

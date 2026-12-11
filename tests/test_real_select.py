@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -140,3 +143,101 @@ def test_oracle_start_uses_the_combined_start_time():
     table, _ = run(cat)
     blip = [r for r in table if r["arm"] == "R2-blip"]
     assert blip and all(abs(r["start_time"] % 1.0 - 0.3) < 1e-6 for r in blip)
+
+
+def _entry(p, gid, label="Blip", ifo="H1", snr=20.0, dur=0.2, conf=0.95):
+    return dict(ifo=ifo, peak_time=float(np.floor(p)), peak_time_ns=int(round((p % 1) * 1e9)),
+                start_time=float(np.floor(p - 0.1)), start_time_ns=0, duration=dur, snr=snr,
+                ml_label=label, ml_confidence=conf, gravityspy_id=gid)  # fmt: skip
+
+
+def test_funnel_known_answers_per_rule():
+    """One planted loss per rule; the funnel must show exactly that loss at that step."""
+    p = catalogue()["peak_time"]
+    extra = [
+        _entry(B0 + 5000.0, "long", dur=0.6),  # duration
+        _entry(B0 + 5046.0, "loud", snr=100.5),  # omicron snr above 100
+        _entry(B0 + 5100.0, "edge100", snr=100.0),  # snr 100 is inside [10, 100]
+        _entry(B0 + 4096.0 - 2.0, "crosses"),  # 8 s window crosses the block end
+        _entry(B0 + 8 * 4096.0 + 50.0, "unselected"),  # in a block that is never selected
+        _entry(p[10] + 1.9, "nb", label="Tomte", ifo="L1", snr=10.0, conf=0.1),  # isolation
+        _entry(p[11] + 0.0, "dup", label="Koi_Fish", ifo="H1", snr=12.0, conf=0.2),  # isolation
+    ]
+    cat = catalogue(extra=[{**e} for e in extra])
+    dq = {"H1": [(B0, p[20] - 1.0), (p[20] + 1.0, END)], "L1": DQ["L1"]}
+    nan = {"L1": [(p[30] + 3.9, p[30] + 3.95)]}
+    events = [p[0] - 4.0 - 29.9]
+    table, rec = run(cat, events, dq, nan)
+    f = rec["funnel"]["R2-blip"]
+    assert f["after_ml_label"] == 320 + 7 - 2  # Tomte and Koi_Fish are other labels
+    assert f["after_duration"] == f["class_eligible"] == 320 + 3  # minus long and loud
+    assert f["class_eligible"] - f["after_block"] == 2  # crosses, unselected
+    assert f["after_block"] - f["after_isolation"] == 2  # p[10] (L1, low confidence) and p[11]
+    assert f["after_isolation"] - f["after_dq"] == 1
+    assert f["after_dq"] - f["after_nan"] == 1
+    assert f["after_nan"] - f["after_event"] == 1
+    assert f["after_event"] == rec["arms"]["R2-blip"]["counts"]["eligible"] == 320 + 3 - 7
+    ids = {r["gravityspy_id"] for r in table if r["arm"] == "R2-blip"}
+    assert "edge100" in ids and not ids & {
+        "long",
+        "loud",
+        "crosses",
+        "unselected",
+        "g10",
+        "g11",
+        "g20",
+        "g30",
+        "g0",
+    }
+    r1 = rec["funnel"]["R1"]
+    assert r1["after_spacing"] == r1["accepted"] and r1["assigned"] == rec["arms"]["R1"]["n"]
+
+
+def test_block_ranking_cap_bounds_the_pool():
+    """Blocks are added only until each class reaches the need; the rest are cut by 'block'."""
+    cat = catalogue(n_blip=320, n_scatter=320)  # 80 per class in each of four blocks
+    with pytest.raises(S.StopCondition) as e:  # 160 per class is below 300: a stop with its record
+        run(cat, need=150)
+    rec = e.value.record
+    assert rec["blocks"] == [B0, B0 + 4096.0]  # two blocks give 160 per class
+    f = rec["funnel"]["R2-blip"]
+    assert f["class_eligible"] == 320 and f["after_block"] == 160
+
+
+def test_funnel_written_when_stop_is_raised(tmp_path):
+    import csv
+    import importlib.util as iu
+
+    spec = iu.spec_from_file_location(
+        "p5run", Path(__file__).resolve().parents[1] / "scripts" / "phase5_run.py"
+    )
+    p5 = iu.module_from_spec(spec)
+    spec.loader.exec_module(p5)
+    with pytest.raises(S.StopCondition) as e:
+        run(catalogue(n_blip=320, n_scatter=299), need=299)
+    assert e.value.record["funnel"]["R2-scatter"]["assigned"] == 299
+    # the runner's select stage writes record.json before re-raising
+    inputs = tmp_path / "in"
+    inputs.mkdir()
+    cat = catalogue(n_blip=320, n_scatter=299)
+    cat["event_time"] = cat["peak_time"]
+    keys = list(cat)
+    h1 = [{k: cat[k][i] for k in keys} for i in range(len(cat["ifo"]))]
+    l1 = [{**h1[0], "ifo": "L1", "snr": 5.0, "peak_time": B0 + 4000.0, "gravityspy_id": "q"}]
+    for name, rows in (("H1_O3a.csv", h1), ("L1_O3a.csv", l1)):
+        with (inputs / name).open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+    (inputs / "events.json").write_text(json.dumps({"gps": []}))
+    (inputs / "dq.json").write_text(json.dumps({k: [list(v[0])] for k, v in DQ.items()}))
+    orig = S.select_rows
+    S.select_rows = lambda *a, **k: orig(*a, **{**k, "min_per_class": 299})
+    try:
+        with pytest.raises(S.StopCondition):
+            p5.stage_select(inputs, tmp_path / "out", HEAD)
+    finally:
+        S.select_rows = orig
+    rec = json.loads((tmp_path / "out" / "selection" / "record.json").read_text())
+    assert "STOP condition 3" in rec["stopped"] and rec["funnel"]["R2-scatter"]["assigned"] == 299
+    assert not (tmp_path / "out" / "selection" / "table.json").exists()

@@ -112,10 +112,20 @@ def stage_select(inputs: Path, out: Path, headline_rows: Sequence[int]) -> dict[
         if (inputs / "nan.json").exists()
         else {}
     )
-    table, record = select_rows(cats, events, dq, nan, headline_rows)
-    record["time_columns"] = {f"catalog_{i}": check_time_columns(c) for i, c in enumerate(cats)}
+    from straingauge.real.select import StopCondition
+
     d = out / "selection"
     d.mkdir(parents=True, exist_ok=True)
+    times = {f"catalog_{i}": check_time_columns(c) for i, c in enumerate(cats)}
+    try:
+        table, record = select_rows(cats, events, dq, nan, headline_rows)
+    except StopCondition as e:
+        if e.record is not None:  # a stop still leaves its counts on disk
+            e.record["time_columns"] = times
+            e.record["stopped"] = str(e)
+            (d / "record.json").write_text(json.dumps(e.record, indent=2) + "\n")
+        raise
+    record["time_columns"] = times
     (d / "table.json").write_text(json.dumps(table) + "\n")
     (d / "record.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
