@@ -53,6 +53,7 @@ RESULTS = ROOT / "docs" / "results" / "phase4d"
 WEIGHTS_SHA256 = "e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9"
 AGREEMENT_TOL = 0.01  # 14.8.1 item 5, in clean posterior std
 N_SAMPLES = 1000
+PARAMETERS = ("chirp_mass", "mass_ratio", "chi_eff", "luminosity_distance", "cos_inclination")
 
 
 class GuardError(RuntimeError):
@@ -124,9 +125,23 @@ def score_record(env: Any, d: np.ndarray, sky: np.ndarray, ra: float, dec: float
     return rec
 
 
+def agreement_report(rows: Sequence[int], diff: np.ndarray) -> dict[str, Any]:
+    """Reporting only (the rule is ``max(diff) <= AGREEMENT_TOL``): failing rows and
+    (row, parameter) pairs, the maximum and where it occurs. ``diff`` is [N, P]."""
+    i, j = np.unravel_index(int(np.argmax(diff)), diff.shape)
+    over = diff > AGREEMENT_TOL
+    return {
+        "rows_failing": int(np.sum(over.any(axis=1))),
+        "pairs_failing": int(np.sum(over)),
+        "max_diff": float(diff[i, j]),
+        "worst_row": int(rows[i]),
+        "worst_parameter": PARAMETERS[j] if diff.shape[1] == len(PARAMETERS) else int(j),
+    }
+
+
 def stage_agreement(env: Any, out: Path, fallback_local: bool) -> dict[str, Any]:
     """Agreement files per headline cell, then the verdict (``agreement.json``)."""
-    worst = {}
+    worst, by_cell = {}, {}
     for cell in [c for c in env.cells() if c.headline]:
         path = out / "agreement" / f"{cell.name}.npz"
         if not path.exists():
@@ -136,14 +151,26 @@ def stage_agreement(env: Any, out: Path, fallback_local: bool) -> dict[str, Any]
                               for r in rows])  # fmt: skip
             clean = np.stack([env.clean(r)["samples"] for r in rows])
             save_npz(path, {"rows": rows, "diff": agreement(stored, local, clean)})
-        worst[cell.name] = float(np.load(path)["diff"].max())
+        z = np.load(path)
+        worst[cell.name] = float(z["diff"].max())
+        by_cell[cell.name] = agreement_report(list(z["rows"]), z["diff"])
     n_fail = sum(v > AGREEMENT_TOL for v in worst.values())
+    top = max(by_cell, key=lambda k: by_cell[k]["max_diff"])
     verdict = {
         "tolerance": AGREEMENT_TOL,
         "passed": n_fail == 0,
         "cells_failing": n_fail,
         "max_by_cell": worst,
         "fallback_local": bool(fallback_local and n_fail > 0),
+        "by_cell": by_cell,
+        "totals": {
+            "rows_failing": sum(v["rows_failing"] for v in by_cell.values()),
+            "pairs_failing": sum(v["pairs_failing"] for v in by_cell.values()),
+            "max_diff": by_cell[top]["max_diff"],
+            "worst_cell": top,
+            "worst_row": by_cell[top]["worst_row"],
+            "worst_parameter": by_cell[top]["worst_parameter"],
+        },
     }
     (out / "agreement.json").write_text(json.dumps(verdict, indent=2) + "\n")
     return verdict
@@ -427,6 +454,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         v = stage_agreement(env, a.out, a.fallback_local)
         print(f"agreement: {'PASS' if v['passed'] else 'FAIL'} "
               f"({v['cells_failing']} of {len(v['max_by_cell'])} cells over {AGREEMENT_TOL})")  # fmt: skip
+        tot = v["totals"]
+        print(f"agreement counts: rows_failing {tot['rows_failing']}, pairs_failing "
+              f"{tot['pairs_failing']}, max_diff {tot['max_diff']:.3g} at {tot['worst_cell']} "
+              f"row {tot['worst_row']} {tot['worst_parameter']}")  # fmt: skip
         return 0 if v["passed"] or a.fallback_local else 3
     if not ag_path.exists():
         print("refusing: run the agreement stage first")

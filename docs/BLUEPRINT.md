@@ -1173,6 +1173,11 @@ The large S_A therefore comes from template mismatch at high SNR, not from the d
 - **Unpaired AUC.** The unpaired AUC uses all 1,291 clean evaluation rows.
 - **Strata for the false-positive rates.** The false-positive rates use the three SNR strata, plus the headline rows outside the strata as a fourth group.
 
+**Reporting additions and assertions (2026-12-11, no rule change).** No pass/fail rule, threshold, definition or score code changes.
+- **Agreement report.** `agreement.json` now also gives, per headline cell, the failing rows, the failing (row, parameter) pairs, the maximum difference, and the worst row and parameter. It also gives overall totals and the overall worst cell, row and parameter, and the agreement stage prints these counts with its verdict. The pass/fail rule is unchanged: every row and parameter at most 0.01.
+- **Size assertions.** `scripts/summarise_4d.py` asserts n = 1,000 for D1 and D2 and n = 1,291 for D3.
+- **D2 descriptive fields.** D2 additionally reports, descriptively, its effective n after `zero_method="wilcox"` drops zeros, and the median of u among S_A-flagged and unflagged rows.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |

@@ -85,6 +85,8 @@ def fpr_by_stratum(
 
 def test_d1(k: int, n: int) -> dict[str, Any]:
     """D1: TPR > 0.8, one-sided exact binomial."""
+    if int(n) != 1000:
+        raise ValueError(f"D1 needs n = 1,000 rows, got {n}")
     r = stats.binomtest(int(k), int(n), 0.8, alternative="greater")
     return {"k": int(k), "n": int(n), "tpr": k / n, "p": float(r.pvalue),
             "alpha": ALPHA, "reject_h0": bool(r.pvalue < ALPHA)}  # fmt: skip
@@ -97,15 +99,29 @@ def d2_u(gated_mc: np.ndarray, ungated_mc: np.ndarray, flagged: np.ndarray) -> n
     return np.abs(g) - 0.5 * np.abs(ungated_mc)
 
 
-def test_d2(u: np.ndarray) -> dict[str, Any]:
-    """D2: one-sided Wilcoxon signed-rank, median of u below 0."""
+def test_d2(u: np.ndarray, flagged: np.ndarray) -> dict[str, Any]:
+    """D2: one-sided Wilcoxon signed-rank, median of u below 0 (``zero_method="wilcox"``
+    drops u = 0). The effective n and the medians of u among S_A-flagged and unflagged
+    rows are descriptive additions."""
+    u, flagged = np.asarray(u, float), np.asarray(flagged, bool)
+    if len(u) != 1000 or len(flagged) != 1000:
+        raise ValueError(f"D2 needs n = 1,000 rows, got {len(u)}")
     r = stats.wilcoxon(u, alternative="less", zero_method="wilcox")
-    return {"n": int(len(u)), "median_u": float(np.median(u)), "W": float(r.statistic),
-            "p": float(r.pvalue), "alpha": ALPHA, "reject_h0": bool(r.pvalue < ALPHA)}  # fmt: skip
+
+    def med(x):
+        return float(np.median(x)) if len(x) else None
+
+    return {"n": int(len(u)), "n_effective": int(np.sum(u != 0)),
+            "median_u": float(np.median(u)), "W": float(r.statistic),
+            "p": float(r.pvalue), "alpha": ALPHA, "reject_h0": bool(r.pvalue < ALPHA),
+            "median_u_flagged": med(u[flagged]), "median_u_unflagged": med(u[~flagged]),
+            "n_flagged": int(flagged.sum())}  # fmt: skip
 
 
 def test_d3(k: int, n: int) -> dict[str, Any]:
     """D3: M1 false-positive rate on the clean rows below 0.03, one-sided exact binomial."""
+    if int(n) != 1291:
+        raise ValueError(f"D3 needs n = 1,291 rows, got {n}")
     r = stats.binomtest(int(k), int(n), 0.03, alternative="less")
     return {"k": int(k), "n": int(n), "fpr": k / n, "p": float(r.pvalue),
             "alpha": ALPHA, "reject_h0": bool(r.pvalue < ALPHA),
@@ -267,11 +283,12 @@ def analyse(run: Path, ev: Path, results: Path, sel: Mapping[str, Any]) -> dict[
         if c.name == D_CELL:
             u = d2_u(mt["shift_gated"][:, MC], cont["shift"][:, MC], fl)
             entry["d2_u"] = u.tolist()
+            entry["d2_flagged"] = fl.tolist()
         mitig[c.name] = entry
 
     zd = sc_all[D_CELL]
     d1 = test_d1(int(np.sum(zd["s_a"] > th["S_A"])), len(zd["s_a"]))
-    d2 = test_d2(np.array(mitig[D_CELL].pop("d2_u")))
+    d2 = test_d2(np.array(mitig[D_CELL].pop("d2_u")), np.array(mitig[D_CELL].pop("d2_flagged")))
     d3 = test_d3(int(flag_clean.sum()), len(flag_clean))
     return {
         "manifest": manifest,

@@ -109,9 +109,10 @@ class FakeEnv:
 
     fs = 4096.0
 
-    def __init__(self, n=6, plant=0.0, stored_offset=0.0):
+    def __init__(self, n=6, plant=0.0, stored_offset=0.0, plant_at=None):
         self._rows = list(range(100, 100 + n))
         self.plant, self.stored_offset = plant, stored_offset
+        self.plant_at = plant_at  # (row, parameter index, offset) in the stored samples
         self.calls = 0
 
     def cells(self):
@@ -157,9 +158,13 @@ class FakeEnv:
     def stored(self, cell):
         if not cell.headline:
             return None
-        return np.stack(
+        out = np.stack(
             [self.sample(self.datum(cell, r), None, r)[0] + self.stored_offset for r in self._rows]
         )
+        if self.plant_at is not None:
+            r, j, off = self.plant_at
+            out[self._rows.index(r), :, j] += off
+        return out
 
     def sample(self, d, sky, row):
         self.calls += 1
@@ -199,6 +204,22 @@ def test_agreement_passes_and_fails(tmp_path):
     assert not bad["passed"] and bad["cells_failing"] == 1 and not bad["fallback_local"]
     fb = ev4d.stage_agreement(FakeEnv(stored_offset=0.5), tmp_path / "fb", fallback_local=True)
     assert fb["fallback_local"] is True
+
+
+def test_agreement_report_locates_planted_discrepancy(tmp_path):
+    env = FakeEnv(plant_at=(103, 3, 0.3))  # one row, luminosity distance
+    v = ev4d.stage_agreement(env, tmp_path, fallback_local=False)
+    c = v["by_cell"]["blip_head"]
+    assert not v["passed"] and v["cells_failing"] == 1
+    assert c["rows_failing"] == 1 and c["pairs_failing"] == 1
+    assert c["worst_row"] == 103 and c["worst_parameter"] == "luminosity_distance"
+    assert c["max_diff"] == pytest.approx(v["max_by_cell"]["blip_head"]) and c["max_diff"] > 0.01
+    assert v["totals"] == {
+        "rows_failing": 1, "pairs_failing": 1, "max_diff": c["max_diff"],
+        "worst_cell": "blip_head", "worst_row": 103, "worst_parameter": "luminosity_distance",
+    }  # fmt: skip
+    ok = ev4d.stage_agreement(FakeEnv(), tmp_path / "ok", fallback_local=False)
+    assert ok["passed"] and ok["totals"]["rows_failing"] == 0 and ok["totals"]["pairs_failing"] == 0
 
 
 def test_agreement_function():
@@ -287,6 +308,10 @@ def test_d1_d3_exact_binomial():
     d3 = sm4d.test_d3(20, 1291)
     assert d3["p"] == pytest.approx(stats.binomtest(20, 1291, 0.03, alternative="less").pvalue)
     assert d3["reject_h0"] and not sm4d.test_d3(39, 1291)["reject_h0"]
+    with pytest.raises(ValueError, match="1,000"):
+        sm4d.test_d1(85, 100)
+    with pytest.raises(ValueError, match="1,291"):
+        sm4d.test_d3(20, 1290)
 
 
 def test_d2_unflagged_rule():
@@ -295,9 +320,17 @@ def test_d2_unflagged_rule():
     flagged = np.array([True, True, False, False])
     u = sm4d.d2_u(gated, ungated, flagged)
     np.testing.assert_allclose(u, [0.1 - 0.5, 0.1 - 1.0, 2.0, 3.0])  # unflagged: 0.5 |shift|
-    r = sm4d.test_d2(np.full(30, -1.0))
-    assert r["reject_h0"] and r["median_u"] == -1.0
-    assert not sm4d.test_d2(np.full(30, 0.5))["reject_h0"]
+    fl = np.zeros(1000, bool)
+    fl[:600] = True
+    u2 = np.where(fl, -1.0, 0.5)
+    u2[-10:] = 0.0  # zeros are dropped by zero_method="wilcox"
+    r = sm4d.test_d2(u2, fl)
+    assert r["reject_h0"] and r["n"] == 1000 and r["n_effective"] == 990
+    assert r["median_u_flagged"] == -1.0 and r["median_u_unflagged"] == 0.5
+    assert r["n_flagged"] == 600
+    assert not sm4d.test_d2(np.full(1000, 0.5), np.zeros(1000, bool))["reject_h0"]
+    with pytest.raises(ValueError, match="1,000"):
+        sm4d.test_d2(np.full(30, -1.0), np.ones(30, bool))
 
 
 def test_m1_retained_fractions():
@@ -349,7 +382,7 @@ def test_blueprint_block_markers(tmp_path):
         "identity": {"pipeline_check_passed": True},
         "confirmatory": {
             "D1": sm4d.test_d1(850, 1000),
-            "D2": sm4d.test_d2(np.full(30, -1.0)),
+            "D2": sm4d.test_d2(np.full(1000, -1.0), np.ones(1000, bool)),
             "D3": sm4d.test_d3(20, 1291),
         },
         "detection": {
