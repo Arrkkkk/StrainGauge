@@ -1300,7 +1300,7 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 - S_A is one-sided and does not flag A < 1: its true-positive rate is 0.007 at A = 0.8 and at A = 0.9.
 - At A = 1.1 the paired AUC of S_A is 0.995, while its true-positive rate is 0.02.
 - A = 1.5 is flagged by S_A (true-positive rate 1.0), and tilt β = −0.50 by S_B (0.904). These are the two drift cells 4c judged not robust: 14.7 marks them "no", and 14.7.1 says "the largest amplitude and the steepest negative tilt are not robust, mainly through the JS criterion".
-- Tilt β = +0.50 and A = 1.25 are marked "yes" (robust) in 14.7. M1 retains 0 and 0.696 of their rows, while their shifts are 0.099 and 0.106. For these two cells, detection does not coincide with 4c's not-robust verdict.
+- Tilt β = +0.50 and A = 1.25 are marked "yes" (robust) in 14.7. M1 retains 0 and 0.696 of their rows, while their shifts are 0.099 and 0.106. M1 abstains on every tilt +0.50 row (retained 0) and on 30.4% of A = 1.25 rows (retained 0.696); 4c judged both cells robust (14.7 table).
 - Only M_c shifts are in the mitigation table. JS and calibration metrics are in `summary.json` and are not read here.
 
 **6. Mitigation (M_c only).**
