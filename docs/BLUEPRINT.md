@@ -951,7 +951,7 @@ Everything except C1, C2a, C2b and C3 is descriptive.
 
 ### 14.8 Phase 4d: detection and mitigation (pre-registered, draft)
 
-**Status: DRAFT. Not approved; nothing in 14.8 is binding until it is approved, and no 4d code exists.** Once approved, the text of 14.8 is frozen before any 4d score is computed. Later notes go in a separate implementation-notes block, as in 14.6.
+**APPROVED and FROZEN on 2026-12-11. The text of 14.8 (14.8.0 to 14.8.10) may no longer be changed; any later note goes in a separate implementation-notes block, as in 14.6.**
 
 #### 14.8.0 Scope decisions
 
@@ -973,8 +973,8 @@ Everything except C1, C2a, C2b and C3 is descriptive.
 3. **Contaminated data and samples for detection.**
    - Stored contaminated samples exist for the 15 headline cells only (14.6.4).
    - For the detection metrics (14.8.5), the contaminated datum of every cell is rebuilt locally from the clean shard records and the cell recipe, exactly as `scripts/contamination_is_efficiency.py` does.
-   - Its 1,000 flow samples are recomputed locally with the 4c seeds and the same z (`SeedSequence([20261501, 9001, row])`).
-   - Clean evaluation rows use the stored clean samples.
+   - Score inputs (the posterior-median point and S_C) use: the stored Kaggle samples for the 15 headline cells; locally recomputed samples for the 198 non-headline cells (195 stratum, 3 identity), drawn with the 4c seeds and the same z (`SeedSequence([20261501, 9001, row])`); and the stored clean samples for clean evaluation rows.
+   - If the agreement-check fallback (item 5) fires, locally computed samples are used for everything.
 4. **Mitigation data.**
    - The mitigations (14.8.6) and D2 use the 15 headline cells only, where both stored clean and stored contaminated samples exist.
    - Gated runs are computed locally with the same z. They are compared with the stored clean samples.
@@ -986,7 +986,7 @@ Three scores are fixed now. They are computed per row and detector.
 
 1. **Posterior-median point (S_A and S_B).**
    - The point is the per-parameter marginal medians of the 1,000 flow samples, combined into one parameter vector. It is not a joint mode.
-   - For evaluation rows, the medians come from the shared-z 4c samples: stored samples for clean data and for the headline cells, and recomputed samples (14.8.1, item 3) for the other contaminated cells. No other draws are made.
+   - For evaluation rows, the medians come from the shared-z 4c samples, as set out in 14.8.1, item 3: the stored Kaggle samples for the 15 headline cells, locally recomputed samples for the 198 non-headline cells (195 stratum, 3 identity), and the stored clean samples for clean data. If the agreement-check fallback fires, locally computed samples are used for everything. No other draws are made.
 2. **Residual.**
    - The residual is r = d_w − h_w(θ̂). Here d_w is the whitened datum and h_w(θ̂) is the whitened signal generated at the median point θ̂, using the row's ra and dec context and the detector projection, as in the injection replay.
    - **Time-domain residual.** The whitened bins have unit variance per real and imaginary part (BLUEPRINT 6.3, `sim/noise.py`). Bins outside 20–512 Hz are set to zero, and the result is transformed with irfft on the full grid at fs = 4096 Hz (n_t = 16,384).
@@ -1057,8 +1057,9 @@ These use the 15 headline cells only (14.8.1, item 4).
    - **Report.** The 4c metrics for the gated data, against the ungated clean posterior (paired).
    - **Control.** Apply the identical procedure, with the same window and detector, to the clean data of the same rows. Report the cost of gating: the shift of the gated clean posterior against the ungated clean posterior.
 3. **Oracle gating (descriptive, not confirmatory).**
-   - On the blip and scattered-light headline cells, gate at the known glitch window: the window the injected glitch occupies, with the same 0.05 s extension and taper.
-   - This is an upper bound that separates gating from detection.
+   - On the blip and scattered-light headline cells, gate at the known glitch window. The window is the equal-tail interval in the glitched detector: the smallest single interval that remains after cutting 0.5% of the whitened glitch energy from each end, so that it holds 99%. For multi-arch scattered light it is one interval covering all arches.
+   - The gate uses the same 0.05 s extension and 0.05 s cosine taper as M2.
+   - This is an upper bound that separates gating from detection. For scattered light the window may remove most of the signal; the result is descriptive.
 
 #### 14.8.7 Confirmatory tests
 
