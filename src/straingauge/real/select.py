@@ -401,6 +401,7 @@ def diagnose(
         "isolation_h1_only": {},
     }
     post: dict[str, np.ndarray] = {}
+    clean: dict[str, np.ndarray] = {}
     for c in CLASS_ID:
         idx = np.flatnonzero(class_mask(cat, c))
         iso = _n_isolated(peak, snr, idx, every)
@@ -424,6 +425,7 @@ def diagnose(
             "after_isolation": int(_n_isolated(peak, snr, idx, h1).sum()),
         }
         post[c] = peak[idx][iso & dqok]
+        clean[c] = peak[idx][iso & dqok & evok]
     if table is not None:
         blocks = {
             arm: sorted({float(block_of(r["target_gps"])) for r in table if r["arm"] == arm})
@@ -456,4 +458,75 @@ def diagnose(
         "after_isolation_dq": have,
         "reached": all(v >= need for v in have.values()),
     }
+    out["cumulative"] = cumulative_curve(clean)
+    return out
+
+
+CURVE_B = (30, 60, 100, 125, 150, 200, 250, 300, 400)
+CURVE_BLIP_TARGETS = (300, 500, 800, 1000)
+GB_PER_BLOCK_DETECTOR = 0.13  # unverified (A19)
+
+
+def _ranked(starts: np.ndarray, key: np.ndarray) -> np.ndarray:
+    return np.array(sorted(range(len(starts)), key=lambda i: (-key[i], starts[i])), int)
+
+
+def cumulative_curve(
+    clean: Mapping[str, np.ndarray], b_values: Sequence[int] = CURVE_B
+) -> dict[str, Any]:
+    """Cumulative post-isolation, post-DQ, post-event counts over ranked blocks
+    (diagnostic only). ``clean`` maps class -> peak times of the surviving entries."""
+    pk = {c: np.asarray(clean.get(c, []), float) for c in CLASS_ID}
+    starts = (
+        np.unique(np.concatenate([block_of(v) for v in pk.values()]))
+        if any(len(v) for v in pk.values())
+        else np.array([])
+    )
+    cnt = {c: np.array([np.sum(block_of(v) == s) for s in starts], int) for c, v in pk.items()}
+
+    def curve(order: np.ndarray) -> dict[str, Any]:
+        cb, cs = np.cumsum(cnt["blip"][order]), np.cumsum(cnt["scatter"][order])
+
+        def at(b: int) -> tuple[int, int]:
+            k = min(b, len(order))
+            return (int(cb[k - 1]), int(cs[k - 1])) if k else (0, 0)
+
+        def first(cond: np.ndarray) -> int | None:
+            j = np.flatnonzero(cond)
+            return int(j[0] + 1) if len(j) else None
+
+        return {
+            "points": [
+                {
+                    "blocks": b,
+                    "blip": at(b)[0],
+                    "scatter": at(b)[1],
+                    "download_gb_per_pass_unverified": round(b * 2 * GB_PER_BLOCK_DETECTOR, 2),
+                }
+                for b in b_values
+            ],
+            "smallest_blocks_for_blip": {str(n): first(cb >= n) for n in CURVE_BLIP_TARGETS},
+            "_cb": cb,
+            "_cs": cs,
+            "_first": first,
+        }
+
+    by_blip = curve(_ranked(starts, cnt["blip"])) if starts.size else None
+    by_sum = curve(_ranked(starts, cnt["blip"] + cnt["scatter"])) if starts.size else None
+    out: dict[str, Any] = {
+        "note": "diagnostic only; download per pass = B x 2 detectors x 0.13 GB (unverified, A19)",
+        "n_blocks_with_any": int(starts.size),
+        "totals": {c: int(len(v)) for c, v in pk.items()},
+    }
+    for name, cv in (("ranked_by_blip", by_blip), ("ranked_by_sum", by_sum)):
+        if cv is None:
+            out[name] = None
+            continue
+        if name == "ranked_by_sum":
+            b = cv["_first"]((cv["_cb"] >= 300) & (cv["_cs"] >= 1000))
+            cv["smallest_blocks_for_300_blip_and_1000_scatter"] = b
+            cv["download_gb_per_pass_unverified_at_that_b"] = (
+                None if b is None else round(b * 2 * GB_PER_BLOCK_DETECTOR, 2)
+            )
+        out[name] = {k: v for k, v in cv.items() if not k.startswith("_")}
     return out

@@ -278,3 +278,37 @@ def test_diagnose_known_answers():
     fast = S._n_isolated(pk, sn, idx, np.arange(len(pk)))
     assert fast.tolist() == [S.isolated(i, pk, sn) for i in idx]
     assert S.diagnose([cat], events, dq, None, need=150)["assigned_blocks"] is None
+
+
+def test_cumulative_curve_known_answers():
+    blip_n, scat_n = (500, 300, 0, 100), (0, 400, 600, 100)
+    clean = {
+        "blip": np.concatenate([B0 + k * 4096.0 + 10 + np.arange(n) for k, n in enumerate(blip_n)]),
+        "scatter": np.concatenate(
+            [B0 + k * 4096.0 + 2000 + np.arange(n) for k, n in enumerate(scat_n)]
+        ),
+    }
+    c = S.cumulative_curve(clean, b_values=(1, 2, 3, 4, 10))
+    pts = [(p["blocks"], p["blip"], p["scatter"]) for p in c["ranked_by_blip"]["points"]]
+    assert pts == [(1, 500, 0), (2, 800, 400), (3, 900, 500), (4, 900, 1100), (10, 900, 1100)]
+    assert c["ranked_by_blip"]["smallest_blocks_for_blip"] == {
+        "300": 1,
+        "500": 1,
+        "800": 2,
+        "1000": None,
+    }
+    s = c["ranked_by_sum"]
+    assert [(p["blip"], p["scatter"]) for p in s["points"][:4]] == [
+        (300, 400),
+        (300, 1000),
+        (800, 1000),
+        (900, 1100),
+    ]
+    assert s["smallest_blocks_for_300_blip_and_1000_scatter"] == 2
+    assert s["download_gb_per_pass_unverified_at_that_b"] == 0.52
+    assert c["ranked_by_blip"]["points"][1]["download_gb_per_pass_unverified"] == 0.52
+    # ties: earlier block first
+    tie = S.cumulative_curve(
+        {"blip": np.array([B0 + 4096.0 + 5, B0 + 5]), "scatter": np.array([])}, b_values=(1,)
+    )
+    assert tie["n_blocks_with_any"] == 2 and tie["ranked_by_blip"]["points"][0]["blip"] == 1
