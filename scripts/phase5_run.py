@@ -131,6 +131,55 @@ def stage_select(inputs: Path, out: Path, headline_rows: Sequence[int]) -> dict[
     return record
 
 
+def _load_inputs(inputs: Path):
+    import csv
+
+    cats = []
+    for name in ("H1_O3a.csv", "L1_O3a.csv"):
+        with (inputs / name).open() as f:
+            rows = list(csv.DictReader(f))
+        cats.append({k: np.array([r[k] for r in rows]) for k in rows[0]})
+    for c in cats:
+        for k in (
+            "peak_time",
+            "peak_time_ns",
+            "start_time",
+            "start_time_ns",
+            "duration",
+            "snr",
+            "ml_confidence",
+            "event_time",
+        ):
+            c[k] = c[k].astype(float)
+    return (
+        cats,
+        json.loads((inputs / "events.json").read_text())["gps"],
+        json.loads((inputs / "dq.json").read_text()),
+    )
+
+
+def stage_diagnose(inputs: Path, out: Path, headline_rows: Sequence[int]) -> dict[str, Any]:
+    """Diagnostics only (no strain): ``selection/diagnose.json``. Re-runs the selection
+    to get the assigned rows (a STOP still yields them) and writes nothing else."""
+    from straingauge.real.select import StopCondition, diagnose, select_rows
+
+    cats, events, dq = _load_inputs(inputs)
+    nan = (
+        json.loads((inputs / "nan.json").read_text())["nan"]
+        if (inputs / "nan.json").exists()
+        else {}
+    )
+    try:
+        table, _ = select_rows(cats, events, dq, nan, headline_rows)
+    except StopCondition as e:
+        table = e.table
+    res = diagnose(cats, events, dq, table)
+    d = out / "selection"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "diagnose.json").write_text(json.dumps(res, indent=2) + "\n")
+    return res
+
+
 def download_estimate(
     n_blocks: int, detectors: int = 2, mb_per_block: float = 130.0
 ) -> dict[str, float]:
@@ -443,7 +492,7 @@ class Env:
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("stage", choices=("select", "build", "check", "score"))
+    ap.add_argument("stage", choices=("select", "diagnose", "build", "check", "score"))
     ap.add_argument("--out", type=Path, default=Path("phase5"))
     ap.add_argument("--inputs", type=Path, default=Path("phase5_inputs"))
     ap.add_argument("--weights", default="data/models/stage_a_weights.pt")
@@ -462,6 +511,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         rec = stage_select(a.inputs, a.out, head)
         print(json.dumps({"blocks": len(rec["blocks"]), "arms": {k: v["n"] for k, v in rec["arms"].items()},
                           "download": download_estimate(len(rec["blocks"]))}))  # fmt: skip
+        return 0
+    if a.stage == "diagnose":
+        head = json.loads(Path(a.selection).read_text())["headline"]["rows"]
+        print(json.dumps(stage_diagnose(a.inputs, a.out, head), indent=2))
         return 0
     if a.stage == "score":
         th = score_guards(a.out, a.weights)

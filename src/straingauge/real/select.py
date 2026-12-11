@@ -58,9 +58,12 @@ class StopCondition(RuntimeError):
     :func:`select_rows` after every arm was counted, so the caller can write it.
     """
 
-    def __init__(self, message: str, record: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self, message: str, record: dict[str, Any] | None = None, table: list | None = None
+    ) -> None:
         super().__init__(message)
         self.record = record
+        self.table = table
 
 
 def _col(cat: Mapping[str, Any], name: str) -> np.ndarray:
@@ -348,5 +351,109 @@ def select_rows(
         table.append({"arm": "R0", "row": row, "target_gps": None})
     short = {a: v["n"] for a, v in record["arms"].items() if v["n"] < N_MIN}
     if short:
-        raise StopCondition(f"STOP condition 3: fewer than {N_MIN} rows in {short}", record)
+        raise StopCondition(f"STOP condition 3: fewer than {N_MIN} rows in {short}", record, table)
     return table, record
+
+
+# ---------------------------------------------------------------- diagnostics (not used)
+
+
+def _n_isolated(peak: np.ndarray, snr: np.ndarray, idx: np.ndarray, pool: np.ndarray) -> np.ndarray:
+    """Mask over ``idx``: no entry of ``pool`` (indices) other than itself with snr >= 10
+    within 2 s (vectorised :func:`isolated` restricted to ``pool``)."""
+    q = pool[snr[pool] >= ISOLATION_SNR]
+    t = np.sort(peak[q])
+    lo = np.searchsorted(t, peak[idx] - ISOLATION_DT, side="left")
+    hi = np.searchsorted(t, peak[idx] + ISOLATION_DT, side="right")
+    self_in = np.isin(idx, q).astype(int)
+    return (hi - lo - self_in) == 0
+
+
+def _inside_segments(a: np.ndarray, b: np.ndarray, segs: Sequence[Sequence[float]]) -> np.ndarray:
+    s = np.asarray(sorted(segs), float).reshape(-1, 2)
+    if not len(s):
+        return np.zeros(len(a), bool)
+    j = np.searchsorted(s[:, 0], a, side="right") - 1
+    ok = j >= 0
+    jj = np.clip(j, 0, None)
+    return ok & (b <= s[jj, 1]) & (a >= s[jj, 0])
+
+
+def diagnose(
+    catalogs: Sequence[Mapping[str, Any]],
+    events: Sequence[float],
+    dq: Mapping[str, Sequence[Sequence[float]]],
+    table: Sequence[Mapping[str, Any]] | None,
+    need: int = MIN_PER_CLASS_BLOCKS,
+) -> dict[str, Any]:
+    """Descriptive funnel without the block restriction, an H1-only isolation
+    sensitivity, the blocks holding assigned rows, and an alternative block ranking by
+    post-isolation, post-DQ counts. Reported only; nothing here is used by the selection."""
+    cols = ("ifo", "peak_time", "peak_time_ns", "snr", "ml_label", "ml_confidence", "duration")
+    cat = {k: np.concatenate([_col(c, k) for c in catalogs]) for k in cols}
+    peak, snr = glitch_time(cat, "peak"), cat["snr"].astype(float)
+    ev = np.sort(np.asarray(events, float))
+    every = np.arange(len(peak))
+    h1 = np.flatnonzero(cat["ifo"] == "H1")
+    out: dict[str, Any] = {
+        "note": "diagnostic only; not used by the selection",
+        "no_block_restriction": {},
+        "isolation_h1_only": {},
+    }
+    post: dict[str, np.ndarray] = {}
+    for c in CLASS_ID:
+        idx = np.flatnonzero(class_mask(cat, c))
+        iso = _n_isolated(peak, snr, idx, every)
+        a, b = peak[idx] - HALF_WINDOW, peak[idx] + HALF_WINDOW
+        dqok = (
+            np.all([_inside_segments(a, b, dq[d]) for d in dq], axis=0)
+            if dq
+            else np.ones(len(idx), bool)
+        )
+        lo = np.searchsorted(ev, a - EVENT_EXCLUSION, side="left")
+        hi = np.searchsorted(ev, b + EVENT_EXCLUSION, side="right")
+        evok = hi == lo
+        out["no_block_restriction"][f"R2-{c}"] = {
+            "class_eligible": int(len(idx)),
+            "after_isolation": int(iso.sum()),
+            "after_dq": int((iso & dqok).sum()),
+            "after_event": int((iso & dqok & evok).sum()),
+        }
+        out["isolation_h1_only"][f"R2-{c}"] = {
+            "class_eligible": int(len(idx)),
+            "after_isolation": int(_n_isolated(peak, snr, idx, h1).sum()),
+        }
+        post[c] = peak[idx][iso & dqok]
+    if table is not None:
+        blocks = {
+            arm: sorted({float(block_of(r["target_gps"])) for r in table if r["arm"] == arm})
+            for arm in ("R2-blip", "R2-scatter", "R1")
+        }
+        out["assigned_blocks"] = {
+            **{a: len(v) for a, v in blocks.items()},
+            "union": len(set().union(*blocks.values())),
+        }
+    else:
+        out["assigned_blocks"] = None
+    starts = (
+        np.unique(np.concatenate([block_of(p) for p in post.values()]))
+        if any(len(p) for p in post.values())
+        else np.array([])
+    )
+    cnt = {c: np.array([np.sum(block_of(p) == s) for s in starts]) for c, p in post.items()}
+    total = sum(cnt.values()) if starts.size else np.array([])
+    order = sorted(range(len(starts)), key=lambda i: (-total[i], starts[i]))
+    have, n = dict.fromkeys(CLASS_ID, 0), 0
+    for i in order:
+        if all(v >= need for v in have.values()):
+            break
+        n += 1
+        for c in CLASS_ID:
+            have[c] += int(cnt[c][i])
+    out["alternative_ranking_post_isolation_dq"] = {
+        "need": need,
+        "blocks": n,
+        "after_isolation_dq": have,
+        "reached": all(v >= need for v in have.values()),
+    }
+    return out

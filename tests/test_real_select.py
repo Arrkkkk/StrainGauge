@@ -241,3 +241,40 @@ def test_funnel_written_when_stop_is_raised(tmp_path):
     rec = json.loads((tmp_path / "out" / "selection" / "record.json").read_text())
     assert "STOP condition 3" in rec["stopped"] and rec["funnel"]["R2-scatter"]["assigned"] == 299
     assert not (tmp_path / "out" / "selection" / "table.json").exists()
+
+
+def test_diagnose_known_answers():
+    p = catalogue()["peak_time"]
+    extra = [
+        _entry(
+            p[10] + 1.5, "l1nb", label="Tomte", ifo="L1", snr=10.0, conf=0.1
+        ),  # L1-only neighbour
+        _entry(p[11] + 1.0, "h1nb", label="Koi_Fish", ifo="H1", snr=11.0, conf=0.2),  # H1 neighbour
+        _entry(B0 + 8 * 4096.0 + 50.0, "far"),  # outside every selected block
+    ]
+    cat = catalogue(extra=extra)
+    dq = {"H1": [(B0, p[20] - 1.0), (p[20] + 1.0, B0 + 9 * 4096.0)], "L1": [(B0, B0 + 9 * 4096.0)]}
+    events = [p[0] - 4.0 - 29.9]
+    table, _ = S.select_rows([cat], events, dq, {}, HEAD, min_per_class=300)
+    d = S.diagnose([cat], events, dq, table, need=150)
+    b = d["no_block_restriction"]["R2-blip"]
+    assert b == {"class_eligible": 321, "after_isolation": 319, "after_dq": 318, "after_event": 317}
+    assert (
+        d["isolation_h1_only"]["R2-blip"]["after_isolation"] == 320
+    )  # the L1 neighbour no longer counts
+    assert d["no_block_restriction"]["R2-scatter"]["after_event"] == 320
+    assert d["assigned_blocks"] == {"R2-blip": 4, "R2-scatter": 4, "R1": 4, "union": 4}
+    alt = d["alternative_ranking_post_isolation_dq"]
+    assert alt == {
+        "need": 150,
+        "blocks": 2,
+        "after_isolation_dq": {"blip": 160, "scatter": 160},
+        "reached": True,
+    }
+    # the vectorised isolation used here equals the selection's isolated()
+    allc = {k: np.asarray(v) for k, v in cat.items()}
+    pk, sn = S.glitch_time(allc), allc["snr"].astype(float)
+    idx = np.flatnonzero(S.class_mask(allc, "blip"))
+    fast = S._n_isolated(pk, sn, idx, np.arange(len(pk)))
+    assert fast.tolist() == [S.isolated(i, pk, sn) for i in idx]
+    assert S.diagnose([cat], events, dq, None, need=150)["assigned_blocks"] is None
