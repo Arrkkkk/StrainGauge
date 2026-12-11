@@ -146,6 +146,38 @@ def calibration_snr(rows: Sequence[int], sel: Mapping[str, Any]) -> np.ndarray:
     return np.array([snr[int(r)] for r in rows])
 
 
+V1_ROWS = (55103, 55130, 55288, 55535, 55767, 55811)
+V3_QUOTE = {
+    "source": "BLUEPRINT 14.7 headline table (robust column) and 14.7.1",
+    "not_robust": ["amplitude_A1.5", "tilt_b-0.50"],
+    "robust": ["amplitude_A0.8", "amplitude_A0.9", "amplitude_A1.1", "amplitude_A1.25",
+               "tilt_b-0.25", "tilt_b+0.25", "tilt_b+0.50"],
+    "quote_14_7_1": "Modest amplitude and tilt drift are tolerated; the largest amplitude and the steepest negative tilt are not robust, mainly through the JS criterion.",
+}  # fmt: skip
+
+
+def clean_flags(
+    rows: Sequence[int], clean_rows: Sequence[int], s_a: np.ndarray, threshold: float
+) -> dict[str, Any]:
+    """V1: clean-data S_A flag and S_A / threshold for the given rows."""
+    idx = {int(r): i for i, r in enumerate(clean_rows)}
+    return {
+        str(r): {
+            "flagged_clean": bool(s_a[idx[r]] > threshold),
+            "s_a_over_threshold": float(s_a[idx[r]] / threshold),
+        }
+        for r in rows
+    }
+
+
+def exact_ci(k: int, n: int, level: float = 0.95) -> dict[str, Any]:
+    """V2: Clopper-Pearson interval (no test)."""
+    from scipy import stats
+
+    ci = stats.binomtest(k, n).proportion_ci(level, method="exact")
+    return {"k": int(k), "n": int(n), "rate": k / n, "low": float(ci.low), "high": float(ci.high)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--run", type=Path, default=Path("data/phase4c"))
@@ -189,7 +221,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise ValueError("calibration scores do not cover the calibration rows")
     snr_cal = calibration_snr(cal_rows, sel)
     cmasks = {**stratum_masks(snr_cal), "all": np.ones(len(cal_rows), bool)}
+    cmasks["outside_strata"] = ~np.any([v for k, v in cmasks.items() if k in STRATA], axis=0)
     cal_tab = {g: fpr_group(cs, th, snr_cal, m) for g, m in cmasks.items()}
+    u = "union_S_A_or_S_B"
+    v2 = {
+        "evaluation_all": exact_ci(clean_tab["all"][u]["k"], clean_tab["all"]["n"]),
+        "evaluation_headline_only": exact_ci(
+            clean_tab["headline_only"][u]["k"], clean_tab["headline_only"]["n"]
+        ),
+        "calibration_all": exact_ci(cal_tab["all"][u]["k"], cal_tab["all"]["n"]),
+        "calibration_outside_strata": exact_ci(
+            cal_tab["outside_strata"][u]["k"], cal_tab["outside_strata"]["n"]
+        ),
+    }
 
     out = {
         "note": NOTE,
@@ -197,6 +241,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         "b_few_gated": few_gated(gated, snr_ev),
         "c_clean_evaluation_fpr": clean_tab,
         "c_calibration_fpr": cal_tab,
+        "v1_common_false_alarm_rows_on_clean_data": clean_flags(
+            V1_ROWS, rows, clean["s_a"], th["S_A"]
+        ),
+        "v1_network_snr": {str(r): snr_ev[r] for r in V1_ROWS},
+        "v2_union_fpr_exact_95": v2,
+        "v3_4c_robustness": V3_QUOTE,
         "calibration_snr_quantiles": dict(
             zip([f"q{q}" for q in Q], np.percentile(snr_cal, Q).tolist(), strict=True)
         ),

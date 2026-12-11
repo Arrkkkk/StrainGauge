@@ -523,7 +523,116 @@
         "q50": 7.9765564104034326,
         "q90": 16.95039025399306
       }
+    },
+    "outside_strata": {
+      "n": 2586,
+      "S_A": {
+        "k": 12,
+        "n": 2586,
+        "fpr": 0.004640371229698376
+      },
+      "S_B": {
+        "k": 14,
+        "n": 2586,
+        "fpr": 0.005413766434648105
+      },
+      "S_C": {
+        "k": 38,
+        "n": 2586,
+        "fpr": 0.014694508894044857
+      },
+      "union_S_A_or_S_B": {
+        "k": 24,
+        "n": 2586,
+        "fpr": 0.009280742459396751
+      },
+      "snr_quantiles": {
+        "q10": 2.564615423399188,
+        "q50": 6.072487611495699,
+        "q90": 15.629351069412348
+      }
     }
+  },
+  "v1_common_false_alarm_rows_on_clean_data": {
+    "55103": {
+      "flagged_clean": true,
+      "s_a_over_threshold": 8.359626465893616
+    },
+    "55130": {
+      "flagged_clean": true,
+      "s_a_over_threshold": 2.7156456616830784
+    },
+    "55288": {
+      "flagged_clean": true,
+      "s_a_over_threshold": 2.5265889883291828
+    },
+    "55535": {
+      "flagged_clean": true,
+      "s_a_over_threshold": 2.0303885443423875
+    },
+    "55767": {
+      "flagged_clean": true,
+      "s_a_over_threshold": 2.8327974460244265
+    },
+    "55811": {
+      "flagged_clean": true,
+      "s_a_over_threshold": 1.7313757998065125
+    }
+  },
+  "v1_network_snr": {
+    "55103": 31.214687966428663,
+    "55130": 20.800043897717682,
+    "55288": 174.70168718979684,
+    "55535": 60.43031813192238,
+    "55767": 15.816896637031153,
+    "55811": 14.675016910395309
+  },
+  "v2_union_fpr_exact_95": {
+    "evaluation_all": {
+      "k": 24,
+      "n": 1291,
+      "rate": 0.018590240123934933,
+      "low": 0.011946524269001717,
+      "high": 0.02753518085278233
+    },
+    "evaluation_headline_only": {
+      "k": 13,
+      "n": 691,
+      "rate": 0.01881331403762663,
+      "low": 0.010054378783155772,
+      "high": 0.03195648227236244
+    },
+    "calibration_all": {
+      "k": 36,
+      "n": 3709,
+      "rate": 0.009706120248045295,
+      "low": 0.006807046117437737,
+      "high": 0.013412265772935921
+    },
+    "calibration_outside_strata": {
+      "k": 24,
+      "n": 2586,
+      "rate": 0.009280742459396751,
+      "low": 0.005955140776120894,
+      "high": 0.013777722295211507
+    }
+  },
+  "v3_4c_robustness": {
+    "source": "BLUEPRINT 14.7 headline table (robust column) and 14.7.1",
+    "not_robust": [
+      "amplitude_A1.5",
+      "tilt_b-0.50"
+    ],
+    "robust": [
+      "amplitude_A0.8",
+      "amplitude_A0.9",
+      "amplitude_A1.1",
+      "amplitude_A1.25",
+      "tilt_b-0.25",
+      "tilt_b+0.25",
+      "tilt_b+0.50"
+    ],
+    "quote_14_7_1": "Modest amplitude and tilt drift are tolerated; the largest amplitude and the steepest negative tilt are not robust, mainly through the JS criterion."
   },
   "calibration_snr_quantiles": {
     "q10": 3.0799995890348444,

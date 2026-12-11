@@ -1262,6 +1262,95 @@ Everything except D1, D2 and D3 is descriptive.
 
 <!-- END GENERATED: phase4d results -->
 
+### 14.9.1 Reading of the results
+
+Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post hoc, descriptive), `identity_diagnosis.json`, the generated block above, and 14.7 and 14.7.1. Every shift is the median |M_c shift| in clean posterior std.
+
+**1. Pre-registered tests.**
+- All three tests reject at α = 0.0167:
+  - D1: k/n = 998/1000, p = 3.9e-93.
+  - D2: W = 169735, median u = −0.177, p = 6.1e-19.
+  - D3: k/n = 24/1291, p = 0.0070.
+- D3 is a pipeline check.
+- The identity-cell check FAILED against the frozen criterion. The cause is a conflict between two frozen rules, diagnosed in the 14.8 implementation notes. The rebuilt datum matches the clean datum to 3e-8. Rescored from the stored clean samples, the S_A difference is 1.18e-10.
+
+**2. Scope of D2.**
+- D2 tests one cell, blip H1 at ρ_g = 20.
+- On that cell the shift on the gated rows goes from 1.32 ungated to 0.367 gated.
+- Gating the clean data of the same rows costs 0.366.
+- Oracle gating gives 0.371.
+
+**3. S_A and S_B are complementary.**
+- S_A true-positive rate:
+  - blips at ρ_g = 20: 0.998 on H1 and 1.0 on L1;
+  - blips at ρ_g = 50: 1.0;
+  - scatter at ρ_g = 20: 0.058 on H1 and 0.052 on L1.
+- S_B true-positive rate:
+  - 1.0 in all three scatter cells;
+  - blips at ρ_g = 20: 0.097 on H1 and 0.093 on L1.
+- M1 retains 0.002 or 0 of the contaminated rows in every blip and scatter cell.
+
+**4. S_C.**
+- Its true-positive rate is at most 0.013 in every headline cell.
+- Its false-positive rate on the clean rows is 0.0062 overall and 0.0116 on the headline rows outside the strata.
+- Its paired AUC on the blip cells is 0.157, 0.091 and 0.208. So in most pairs the contaminated S_C is below the clean one, which means a higher mean log q.
+- S_C is a descriptive baseline and is not used in any mitigation.
+
+**5. Drift.**
+- S_A is one-sided and does not flag A < 1: its true-positive rate is 0.007 at A = 0.8 and at A = 0.9.
+- At A = 1.1 the paired AUC of S_A is 0.995, while its true-positive rate is 0.02.
+- A = 1.5 is flagged by S_A (true-positive rate 1.0), and tilt β = −0.50 by S_B (0.904). These are the two drift cells 4c judged not robust: 14.7 marks them "no", and 14.7.1 says "the largest amplitude and the steepest negative tilt are not robust, mainly through the JS criterion".
+- Tilt β = +0.50 and A = 1.25 are marked "yes" (robust) in 14.7. M1 retains 0 and 0.696 of their rows, while their shifts are 0.099 and 0.106. For these two cells, detection does not coincide with 4c's not-robust verdict.
+- Only M_c shifts are in the mitigation table. JS and calibration metrics are in `summary.json` and are not read here.
+
+**6. Mitigation (M_c only).**
+- **Blips:** M2 gives shifts at the oracle level, gated against oracle:
+
+  | Cell | Gated | Oracle | Cost of gating the clean data |
+  |---|---|---|---|
+  | H1, ρ_g = 20 | 0.367 | 0.371 | 0.366 |
+  | H1, ρ_g = 50 | 0.371 | 0.369 | 0.367 |
+  | L1, ρ_g = 20 | 0.656 | 0.723 | 0.652 |
+
+  In each case the post-gate shift is within 0.004 of the cost of gating the clean data of the same rows.
+- **Scatter:**
+  - M2 acts on 58, 921 and 52 rows, which are S_A flags only.
+  - On those rows the shift changes from 0.132 to 0.173, from 0.329 to 0.32, and from 0.452 to 0.595.
+  - Oracle gating gives an all-rows shift of 0.394 on both H1 cells, against 0.0826 and 0.273 ungated. On L1 it gives 0.823 against 0.287.
+- **Drift:** the shift changes from 0.212 to 0.24 at A = 1.5, and from 0.099 to 0.126 at tilt β = +0.50.
+- **M1 retained rows:** M1 retains 2 rows in blip H1 at ρ_g = 20, with a shift of 6.46 (n = 2).
+
+**7. False alarms.**
+- Six rows are gated in all five cells that have at most 30 gated rows: 55103, 55130, 55288, 55535, 55767 and 55811. Their network SNR ranges from 14.7 to 175.
+- amplitude_A1.1 has 20 gated rows, with a minimum network SNR of 5.15.
+- All six common rows are also flagged on the clean data, with S_A at 1.7 to 8.4 times the threshold.
+- Gating costs 2.2 on the 7 gated rows of A = 0.8 and of A = 0.9, and 3.2 on the 6 gated rows of tilt β = −0.50 and of β = −0.25.
+- For comparison, M2's gain on blip H1 is from 1.32 to 0.367 at ρ_g = 20 and from 2.22 to 0.371 at ρ_g = 50.
+
+**8. False-positive rates of the union.**
+- Overall, the evaluation rate is 24/1291 = 0.0186 (95% exact interval 0.0119–0.0275), against 36/3709 = 0.00971 (0.0068–0.0134) on calibration.
+- By SNR stratum the evaluation rates (0, 0.02, 0.035) are at or below the calibration rates (0.00667, 0.0245, 0.0526; n = 900, 204, 19).
+- Outside the strata:
+  - evaluation headline rows: 13/691 = 0.0188 (0.0101–0.0320);
+  - calibration rows: 24/2586 = 0.00928 (0.0060–0.0138).
+- The two groups have similar network-SNR quantiles: 2.64 / 6.45 / 15.4 against 2.56 / 6.07 / 15.6 for q10 / q50 / q90. So SNR composition does not account for the difference.
+- The two intervals overlap (0.0101 to 0.0138), so the comparison is inconclusive. No pre-registered comparison exists, and the difference is described, not tested.
+
+**9. Scope and limits (frozen design).**
+- Only the simulated 4c contaminations are used.
+- One global threshold set comes from the calibration rows.
+- There are no real glitches or real PSDs (that is Phase 5).
+- The mitigation table covers M_c only.
+- D2 covers one cell.
+- The identity check failed, as stated in item 1.
+
+**10. Answer to RQ4 (measured terms only).**
+- Detection by S_A or S_B flags the blip and scatter cells at rates of 0.998 to 1.0 for the union (M1 retains 0.002 or 0), and the drift cells at A = 1.5 and tilt β = ±0.50.
+- Gating gives M_c shifts at the oracle level for blips only.
+- In the other flagged cells, abstention (M1) is the available mitigation, and it returns no estimate.
+- The false alarms common to the lightly flagged cells are at network SNR 14.7 to 175, and gating them costs 2.2 to 3.2.
+
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |

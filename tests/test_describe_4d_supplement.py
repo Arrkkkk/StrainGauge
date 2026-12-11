@@ -54,3 +54,18 @@ def test_fpr_group_and_strata():
     assert m["snr25-40"].tolist() == [False, False, True, False]  # 50 is outside every stratum
     empty = sup.fpr_group(scores, th, snr, np.zeros(4, bool))
     assert empty["n"] == 0 and empty["S_A"]["fpr"] is None and empty["snr_quantiles"] is None
+
+
+def test_v1_clean_flags():
+    r = sup.clean_flags([7, 9], [9, 8, 7], np.array([3.0, 0.0, 0.5]), 1.0)
+    assert r == {"7": {"flagged_clean": False, "s_a_over_threshold": 0.5},
+                 "9": {"flagged_clean": True, "s_a_over_threshold": 3.0}}  # fmt: skip
+
+
+def test_v2_exact_ci():
+    r = sup.exact_ci(24, 2586)
+    assert r["low"] < 24 / 2586 < r["high"]
+    assert r["low"] == pytest.approx(0.00596, abs=1e-5) and r["high"] == pytest.approx(
+        0.01378, abs=1e-5
+    )
+    assert sup.exact_ci(0, 200)["low"] == 0.0
