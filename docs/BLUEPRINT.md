@@ -1135,6 +1135,25 @@ These notes sit outside the frozen text of 14.8 (14.8.0 to 14.8.10), which is un
 - **Smooth PSD (the tests of 14.8.2, item 7; they run on CI).** The table is `docs/results/phase4d/mc_smooth_psd.json`. Every test passes within 4 standard errors: the per-window S_A mean 0 and sd 1 for each window length, the S_B band ratio mean 1, and the per-sample variance 1.
 - **Reference PSD (descriptive).** The table is `docs/results/phase4d/null_profile_reference_psd.json`. Edge windows lie inside the first or last 0.5 s of the usable interval; central windows lie inside [1.5, 2.5] s. These committed, per-realisation-seeded values supersede the rough edge figures quoted in A1 above, which came from an earlier unseeded diagnostic. They change nothing in A1: the bias is absorbed by the calibration thresholds either way.
 
+**Amendment A2 (2026-12-11), recorded before any calibration score exists.**
+
+- **What the frozen text leaves open.** 14.8.2 item 2 defines r = d_w − h_w(θ̂), the whitened signal at the median point. Stage A infers only five parameters (M_c, q, χ_eff, d_L, cos ι), so the frozen text does not define the spin split, ψ, φ_c or Δt_c. A2 fixes them once, with no later tuning. Calibration rows and evaluation rows go through exactly the same procedure (`straingauge.robustness.profile.profile_residual`).
+- **Spin split.** χ1z is the midpoint (a + b)/2 of the feasible segment [a, b] given (q, χ_eff). This is the median of the Phase 4b conditional prior: see `draw_spins` and `chi1_segment` in `src/straingauge/sim/stage_a_prior.py`. Then χ2z = ((1 + q) χ_eff − χ1z)/q. If the segment is empty (b < a), the row uses equal spins χ1z = χ2z = χ_eff. Rows that use this fallback are counted, reported separately for calibration and evaluation rows, and are descriptive only.
+- **ψ, Δt_c and φ_c.**
+  - ψ is searched on a fixed grid of 16 values kπ/16, k = 0..15.
+  - Δt_c comes from the joint detector-aligned overlap series (`WhitenedLikelihood.overlap_series`) within the ±0.1 s prior, at native sample resolution (1/4096 s).
+  - φ_c is fitted analytically: the model carries exp(2iφ_c), and ⟨h, h⟩ does not depend on φ_c.
+  - ψ, φ_c and Δt_c are shared by the two detectors, each projected through its own response, with ra and dec as known context.
+- **Amplitude.** There is no free amplitude: the template's amplitude comes only from the d_L and cos ι medians.
+- **Fit criterion.** The profile likelihood ⟨d, h⟩ − ½⟨h, h⟩, maximised over ψ and Δt_c, with φ_c analytic.
+- **Replaced first wording.** The first wording of A2 used the maximum of the whitened overlap ⟨d, h⟩ alone. It failed the noiseless-recovery test in 16 of 20 synthetic injections: with the amplitude fixed, a wrong ψ with a larger template norm gives a larger overlap. It was replaced by the profile likelihood before any calibration score existed. Everything else in A2 is unchanged.
+- **Tests** (`tests/test_profile.py`):
+  - noiseless recovery, with residual power below 1e-10 of the signal power when ψ and Δt_c lie on their grids;
+  - a glitch in one detector raises S_A at the right window and detector;
+  - determinism;
+  - a noisy sanity count at network SNR 20, which prints its counts and is not a gate.
+- **Flow samples and S_C.** `profile.flow_samples_log_q` draws the base samples exactly as `paired.shared_z_samples` does (a test checks that the samples are identical) and returns log q in the flow's standardised space.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
