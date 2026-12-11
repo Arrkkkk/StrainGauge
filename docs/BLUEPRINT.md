@@ -949,6 +949,157 @@ Everything except C1, C2a, C2b and C3 is descriptive.
 - Modest amplitude and tilt drift are tolerated; the largest amplitude and the steepest negative tilt are not robust, mainly through the JS criterion.
 - The mechanism behind each pattern is not tested here; the IS-efficiency step is descriptive only; RQ4 (detection and mitigation) is Phase 4d.
 
+### 14.8 Phase 4d: detection and mitigation (pre-registered, draft)
+
+**Status: DRAFT. Not approved; nothing in 14.8 is binding until it is approved, and no 4d code exists.** Once approved, the text of 14.8 is frozen before any 4d score is computed. Later notes go in a separate implementation-notes block, as in 14.6.
+
+#### 14.8.0 Scope decisions
+
+1. **Question.** RQ4 (cheap diagnostics for untrustworthy posteriors, and their use as mitigations), on the Phase 4c simulated contaminations only.
+2. **Out of scope.**
+   - Real glitches and real PSDs (Phase 5).
+   - Retraining the flow, including augmentation and a larger input stage (stage A v2).
+   - PSD re-estimation from an off-source segment (follow-up).
+3. **Seeds.** All 4d randomness uses the new base seed 20261601 (4c used 20261501). The only exception is the recomputation of 4c contaminated samples (14.8.1, item 3), which reuses the 4c seeds so that it reproduces 4c.
+
+#### 14.8.1 Data
+
+1. **Evaluation rows.** These are the 4c clean shards and cells: clean and contaminated data are paired on the same rows with the same shared flow z. The 1,291 selected 4c rows are the union of the 1,000 headline rows and the 600 stratum rows. The cells are 195 stratum, 15 headline and 3 identity.
+2. **Calibration rows.**
+   - These are the clean-only rows of the Phase 4a injections (seed 20261401, 5,000 rows) that are not among the 1,291 selected 4c rows: 3,709 rows, at all SNRs.
+   - They are replayed with the existing replay machinery from their own Phase 4a noise states, on the full route (coloured noise, Tukey window, whitening), as in 4c.
+   - Calibration and evaluation rows are disjoint by row index. A test asserts this in code.
+   - Their flow draws use 1,000 samples with fresh base samples z, seeded by `SeedSequence([20261601, 9001, row])`.
+3. **Contaminated data and samples for detection.**
+   - Stored contaminated samples exist for the 15 headline cells only (14.6.4).
+   - For the detection metrics (14.8.5), the contaminated datum of every cell is rebuilt locally from the clean shard records and the cell recipe, exactly as `scripts/contamination_is_efficiency.py` does.
+   - Its 1,000 flow samples are recomputed locally with the 4c seeds and the same z (`SeedSequence([20261501, 9001, row])`).
+   - Clean evaluation rows use the stored clean samples.
+4. **Mitigation data.**
+   - The mitigations (14.8.6) and D2 use the 15 headline cells only, where both stored clean and stored contaminated samples exist.
+   - Gated runs are computed locally with the same z. They are compared with the stored clean samples.
+5. **Agreement check (pipeline check, not a result).** On the headline cells, the locally recomputed ungated contaminated samples must agree with the stored Kaggle samples. For every row and every parameter, the difference of the sample medians, in units of the clean posterior std, must be at most 0.01 in absolute value. If any row fails, stop and report; nothing downstream is run.
+
+#### 14.8.2 Scores
+
+Three scores are fixed now. They are computed per row and detector.
+
+1. **Posterior-median point (S_A and S_B).**
+   - The point is the per-parameter marginal medians of the 1,000 flow samples, combined into one parameter vector. It is not a joint mode.
+   - For evaluation rows, the medians come from the shared-z 4c samples: stored samples for clean data and for the headline cells, and recomputed samples (14.8.1, item 3) for the other contaminated cells. No other draws are made.
+2. **Residual.**
+   - The residual is r = d_w − h_w(θ̂). Here d_w is the whitened datum and h_w(θ̂) is the whitened signal generated at the median point θ̂, using the row's ra and dec context and the detector projection, as in the injection replay.
+   - **Time-domain residual.** The whitened bins have unit variance per real and imaginary part (BLUEPRINT 6.3, `sim/noise.py`). Bins outside 20–512 Hz are set to zero, and the result is transformed with irfft on the full grid at fs = 4096 Hz (n_t = 16,384).
+   - The scaling constant gives unit variance per time sample for whitened Gaussian noise. It is the irfft factor √(n_t / 2) times the band-fraction factor √(n_t / (2 F)), where F is the number of in-band bins.
+   - The exact constant, including the window factor c, is derived from the whitening code in step (i). A test asserts unit variance on synthetic noise. The constant is stated in the implementation notes.
+3. **S_A: time-localised excess power.**
+   - **Windows.** Per detector, sliding windows of 0.05, 0.1 and 0.25 s are used, with a stride of half the window. Each window lies entirely inside the usable interval (item 4).
+   - **Per-window statistic.** For a window of n samples:
+     (Σ r² − n) / √(2 Σᵢⱼ ρ(i − j)²),
+     where the sum over i and j runs over the window. ρ is the sample autocorrelation of unit-variance band-limited noise (20–512 Hz at fs = 4096 Hz). It is derived analytically from the band mask and the window factor, never from data.
+   - **Aggregation.** S_A is the maximum over windows, window lengths and detectors.
+4. **Usable interval for S_A.**
+   - **Definition.** Start from the Tukey plateau, [0.2, 3.8] s of the 4 s segment. The merger is at 3.0 s, ± 0.1 s of t_c offset. Shrink the plateau at each end by L, the whitening filter's effective length. L is the duration holding 99.9% of the squared impulse response of the whitening filter, from the reference PSD. The usable interval is [0.2 + L, 3.8 − L] s.
+   - **When it is computed.** The numerical interval is computed in step (i) from the reference PSD and the configs only. It is committed in its own commit before any calibration or evaluation score is computed, and it is printed in the report.
+   - **STOP rules, fixed now.**
+     - If L > 0.7 s, the merger (up to 3.1 s) would leave the usable interval: stop and report.
+     - As a statement of geometry: the 0.25 s windows fit while 3.6 − 2L ≥ 0.25, that is L ≤ 1.675 s. This rule cannot trigger before the 0.7 s rule.
+     - If either rule fires, no window length and no other pre-registered quantity is adjusted.
+   - **Offsets outside the interval.** A glitch whose centre falls outside the usable interval can be detected only through the part of the glitch that lies inside it. An example is a late positive offset when L is large. Detection rates at those offsets are therefore descriptive and limited by construction, and they enter no confirmatory test.
+5. **S_B: band excess.**
+   - Per detector, take the band power of r from its real FFT in 8 log-spaced bands between 20 and 512 Hz.
+   - Divide it by its expected value under unit-variance whitened noise. The expected value is derived analytically from the pipeline's own whitening, including its window-power factor.
+   - S_B is the maximum over bands and detectors of |log(band power / expected)|.
+6. **S_C: flow-only baseline (no waveform).**
+   - S_C is the negative mean of log q(θ_k | d) over the 1,000 flow samples θ_k: the stored shared-z samples for evaluation rows, and the fresh-z samples for calibration rows.
+   - **Standardising map:** logit then affine, fixed; q evaluated in z-space, no Jacobian. The map is the per-parameter logit followed by an affine standardisation, with fixed buffers stored with the weights (`models/transforms.py`). S_C is therefore a z-space quantity, not a physical-space density.
+   - S_C is a baseline and is confounded by SNR. It is descriptive only and is not used in the mitigations.
+7. **Null expectations.**
+   - The 0 and the denominator of S_A, and the expected value of S_B, come from first principles, never from the calibration rows.
+   - A Monte Carlo test on synthetic pure-noise whitened data checks that the S_A per-window statistic has mean 0 and sd 1 inside the usable interval, for each of the three window lengths. It also checks that the S_B band ratio has mean 1.
+   - Only the per-window statistic is checked this way. The maximum over overlapping windows has no simple null, which is acceptable because the thresholds come from the calibration rows.
+
+#### 14.8.3 Unit of decision
+
+- A row is flagged on the maximum over detectors; S_A and S_B already take that maximum.
+- S_C is one scalar per row.
+
+#### 14.8.4 Thresholds
+
+1. **How they are set.** Thresholds come from the calibration rows only:
+   - S_A and S_B at their 99.5th percentile, so the union has a false-positive rate of at most 1% on the calibration rows;
+   - S_C at its 99th percentile.
+2. **One global threshold per score.** There are no per-SNR-bin thresholds, because the true SNR is unknown at test time.
+3. **Order.** The thresholds file is committed, together with the calibration row list and its sha256, before any evaluation-row score is computed. The evaluation scores are computed once.
+
+#### 14.8.5 Detection metrics
+
+These are descriptive unless listed in 14.8.7.
+
+1. **Per cell** (195 stratum, 15 headline, 3 identity):
+   - the TPR at the threshold of each score;
+   - the AUC of contaminated rows against the clean evaluation rows, paired, and also unpaired as a check.
+2. **False-positive rates.** The false-positive rate of every score on the clean evaluation rows, by SNR stratum.
+3. **Identity cells (pipeline check).** The identity cells must give zero contaminated-minus-clean differences in every score.
+
+#### 14.8.6 Mitigations
+
+These use the 15 headline cells only (14.8.1, item 4).
+
+1. **M1: abstention.**
+   - Flag a row if S_A or S_B exceeds its threshold.
+   - On the retained rows, report the 4c metrics (median shift, JS exceedance, M_c maximum |P-P deviation|) and the retained fraction, for contaminated and for clean data.
+2. **M2: gating.**
+   - **Gate.** For rows flagged by S_A, zero the whitened time series of that detector over the maximising S_A window, extended by 0.05 s on each side, with a 0.05 s cosine taper at the edges. The true glitch time is not used.
+   - **Re-run.** Transform the gated series back with the same normalisation the flow input normally gets (rfft), and re-run the flow with the same z.
+   - **Single pass.** The scores are not recomputed after gating.
+   - **Identity.** A zero-width gate must be the identity, and a test asserts this.
+   - **Report.** The 4c metrics for the gated data, against the ungated clean posterior (paired).
+   - **Control.** Apply the identical procedure, with the same window and detector, to the clean data of the same rows. Report the cost of gating: the shift of the gated clean posterior against the ungated clean posterior.
+3. **Oracle gating (descriptive, not confirmatory).**
+   - On the blip and scattered-light headline cells, gate at the known glitch window: the window the injected glitch occupies, with the same 0.05 s extension and taper.
+   - This is an upper bound that separates gating from detection.
+
+#### 14.8.7 Confirmatory tests
+
+There are three, each at α = 0.05 / 3.
+
+- **D1.** The S_A TPR at its threshold on the headline cell blip H1, ρ_g = 20, offset 0 is above 0.8. One-sided exact binomial test, n = 1,000.
+- **D2.** On the same cell, for each row let u_i = |M_c shift, gated| − 0.5 × |M_c shift, ungated|. Shifts are in units of the clean posterior std, and the ungated shift is used for rows that S_A does not flag. The test is a one-sided Wilcoxon signed-rank test that the median of u is below 0 over the 1,000 rows, that is, that gating halves the shift.
+- **D3.** The false-positive rate of M1 (S_A or S_B) on the 1,291 clean evaluation rows is below 0.03. One-sided exact binomial test. This is a pipeline check, not a finding.
+- **Everything else** is descriptive and is reported with its n and an interval.
+
+#### 14.8.8 What the design can and cannot support
+
+- **Simulated families only.** The scores were designed for simulated contaminations of known type. Detection and gating rates are rates for these simulated families, not for real glitches.
+- **Gating can remove signal.** Gating removes signal when the glitch overlaps the merger; the gated-clean control measures that cost.
+- **D2 tests the whole procedure.** D2 combines detection and gating. For rows that S_A does not flag, u = 0.5 × |shift| ≥ 0, so each miss counts against H1. D2 therefore tests the end-to-end detect-then-gate procedure, not gating alone. Oracle gating (14.8.6, item 3) is the descriptive bound for gating alone.
+- **S_C and SNR.** S_C is confounded by SNR. Its false-positive rate by SNR stratum is descriptive, and no fixed-rate claim is made for it.
+- **S_A and ρ_g.** ρ_g is the glitch's own whitened SNR, so S_A rising with ρ_g is expected by construction. D1 asks whether detection works at the pre-registered strength, not whether the score tracks glitch strength.
+- **Offsets outside the usable interval** are limited by construction (14.8.2, item 4).
+
+#### 14.8.9 Exit criterion and STOP conditions
+
+1. **Exit.** All of the following hold:
+   - the scoring, thresholding, detection, M1 and M2 code exists and passes the synthetic-fixture tests;
+   - the usable interval and the thresholds are committed;
+   - the evaluation outputs are analysed once.
+2. **STOP and report** if any of these happens:
+   - a score, threshold, window or test would be chosen after seeing evaluation scores;
+   - the calibration and evaluation rows overlap;
+   - the standardising map is not the fixed logit-then-affine map stated in 14.8.2, item 6;
+   - L > 0.7 s (14.8.2, item 4);
+   - the agreement check (14.8.1, item 5) fails;
+   - any of this text turns out to contradict the code or 14.6.
+
+#### 14.8.10 Order of work (checklist; not implemented)
+
+1. Pure functions for S_A, S_B, S_C, thresholds and gating, with the Monte Carlo and synthetic-fixture tests. Compute and commit the usable interval in its own commit.
+2. The calibration script and the thresholds commit.
+3. The evaluation script, which refuses to run unless the thresholds file and its hash exist.
+4. The summary script and the generated 14.9 block.
+5. One real run.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
