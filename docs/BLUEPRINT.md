@@ -1454,6 +1454,12 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 - **Feasibility count (not a design input):** O3a H1 has 4,047 Blips and 9,436 Scattered_Light glitches with `ml_confidence` above 0.9.
 - If any of this differs later, STOP condition 7 applies.
 
+**Amendments (2026-12-11, draft, recorded before any real-data score exists).**
+1. **Injection geometry.** Injections are generated exactly as in 4c, at the reference time, and then time-shifted to the real GPS time. The network receives the original ra and dec as context. Stated limitation: the injections use the detector response at the reference time, not the Earth orientation at the real GPS time.
+2. **R1 placement.** In R1 the merger's H1 arrival is at the centre of the drawn window, and the row keeps its own Δt_c.
+3. **E1 population.** E1 uses all R1 rows (n = 1,000).
+4. **Scatter oracle.** Catalogue-oracle gating for scattered light is out of scope; the oracle is defined for blips only.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
