@@ -1154,6 +1154,8 @@ These notes sit outside the frozen text of 14.8 (14.8.0 to 14.8.10), which is un
   - a noisy sanity count at network SNR 20, which prints its counts and is not a gate.
 - **Flow samples and S_C.** `profile.flow_samples_log_q` draws the base samples exactly as `paired.shared_z_samples` does (a test checks that the samples are identical) and returns log q in the flow's standardised space.
 
+**Thresholds committed (2026-12-11), before any evaluation score exists.** `scripts/calibrate_4d.py` scored the calibration rows only. No evaluation row was scored, and `data/phase4c` was not opened. The thresholds, the calibration-row hash, the input hashes and the code commit are in `docs/results/phase4d/thresholds.json`, whose hash is in `thresholds.sha256`. The union false-positive rate on the calibration rows, the score quantiles and the spin-fallback count are in `docs/results/phase4d/calibration_summary.json`. The evaluation script must refuse to run unless `thresholds.json` matches `thresholds.sha256`.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |

@@ -1,0 +1,26 @@
+{
+  "thresholds": {
+    "S_A": 6.622751519751609,
+    "S_B": 0.8787830665004677,
+    "S_C": 6.5432886801528936
+  },
+  "percentiles": {
+    "S_A": 99.5,
+    "S_B": 99.5,
+    "S_C": 99.0
+  },
+  "percentile_method": "numpy.percentile, method='linear'",
+  "flag_rule": "score > threshold",
+  "n_rows": 3709,
+  "calibration_rows_sha256": "054c550878426b82db9fdcb5112f6f04ab8539d91f13c1a4824c6ab424681eec",
+  "calibration_rows_hash_definition": "sha256 of json.dumps(sorted rows) (bank row ids)",
+  "inputs_sha256": {
+    "data/models/stage_a_weights.pt": "e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9",
+    "docs/results/phase4d/constants.json": "785837bc964cc4f787cd93ba250bb30da8a9a20cd0037c267e9b3d13bf55b24b",
+    "docs/results/phase4c/selection.json": "fc4a6801a8fbdbc6468b64dbc9d4201cd9bc90c59a9d9f366c64447529bbed33",
+    "configs/phase2.yaml": "25ca3290d44851f843ac0856d8a45e14a2b6e65fd201cb2c22664ed998817cc0",
+    "data/kaggle_bank/reference_psd/GW190521_074359.npz": "b7db9add64411c6c3fda25126c1272dc23226b69fc9e925c073edcd1e9085255"
+  },
+  "code_commit": "b70bd9fc6a856a72a5e3242589d2c5c7816124a1",
+  "code_dirty": false
+}
