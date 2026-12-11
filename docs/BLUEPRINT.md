@@ -1462,6 +1462,22 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 5. **Amendment A5.** Where an amendment differs from the body (item 5, R1 placement), the amendment governs.
 6. **Amendment A6.** The Omicron-snr strata of item 6 apply to the R2 arms only; R0 and R1 are reported overall.
 
+**Part 1 implementation notes (2026-12-11; code only, no real data, no network, no scores).**
+- **`straingauge.real.select`** (network-free) implements the item 4 rules: class rules, isolation, CBC_CAT1 and NaN checks, the 30 s event exclusion, block selection, R1 windows, the seeded glitch permutation, and assignment to the 4c headline rows in selection order. It returns a selection table and a JSON record (block list, counts per exclusion rule, n per arm). It raises STOP condition 3 below 300 rows in an arm.
+- **`straingauge.real.datum`** builds the datum through `straingauge.robustness.contamination.row_datum`, the simulator's full-noise route, with real strain in place of the coloured noise.
+  - The H1 offset comes from `straingauge.robustness.glitches.arrival_times` at the reference time (amendment 1).
+  - The segment start is rounded to the strain's sample grid.
+  - R0 uses coloured noise from the reference PSD, seeded SeedSequence([20261701, 9000, row]).
+- **`scripts/phase5_fetch.py`** is the Kaggle-only fetch layer. It writes small JSON files and never writes strain.
+- **`scripts/phase5_check_convention.py`** gives descriptive diagnostics of a datum: shapes, finiteness and per-band whitened variance. It uses no flow and computes no score.
+- **Tests** use synthetic fixtures only.
+- **Provisional interpretations of item 4, pending approval.** These are encoded in `straingauge.real.select` and listed in its docstring:
+  - isolation compares `peak_time` values;
+  - the 8 s window is [peak − 4, peak + 4] and lies inside one selected block;
+  - the event exclusion uses the window edges;
+  - blocks are ranked by the summed count of the two classes;
+  - the R1 catalogue clearance is measured from the window edges, and windows are drawn by seeded rejection sampling.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
