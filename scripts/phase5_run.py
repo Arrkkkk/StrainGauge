@@ -184,7 +184,7 @@ def download_estimate(
     n_blocks: int, detectors: int = 2, mb_per_block: float = 130.0
 ) -> dict[str, float]:
     """Rough download of ``n_blocks`` 4,096 s blocks at 4,096 Hz (GWOSC HDF5, about
-    130 MB per block and detector); A10 stops above 60 blocks."""
+    130 MB per block and detector, unverified, A19); A20 stops above 220 blocks."""
     return {"blocks": n_blocks, "gb": n_blocks * detectors * mb_per_block / 1e3}
 
 
@@ -523,8 +523,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     env = Env(a)
     if a.stage == "build":
         table, rec = load_selection(a.out)
-        if len(rec["blocks"]) > 60:
-            raise SystemExit(f"STOP (A10): {len(rec['blocks'])} blocks selected, more than 60")
+        if len(rec["blocks"]) > 220:
+            raise SystemExit(f"STOP (A20): {len(rec['blocks'])} blocks in the union, more than 220")
         print(json.dumps(stage_build(env, a.out, table)))
     else:
         res = stage_check(a.out, env.band)

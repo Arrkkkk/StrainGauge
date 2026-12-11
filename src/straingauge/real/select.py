@@ -13,13 +13,15 @@ Interpretations fixed here (also recorded in the Phase 5 implementation notes):
   selected 4,096 s block, inside a CBC_CAT1 segment of each detector and outside every
   NaN interval. "Within 30 s of a confirmed event" means an event in
   ``[window start - 30, window end + 30]``.
-- Block eligibility counts use the class rules before isolation and data-quality
-  exclusions. Blocks are added in descending order of the summed count of the two
-  classes (ties: earlier block first) until each class has at least 1,200.
+- Block selection follows amendment A20 (:func:`select_blocks_a20`): each class has its
+  own block set, ranked by its post-exclusion count (class rules, isolation, DQ, event);
+  the Blip set is the first 150 blocks, the scatter set reaches 1,100 rows within 60
+  blocks, and the union holds at most 220 blocks. :func:`select_blocks` is the
+  superseded A10 rule, kept for reference and no longer used by the selection.
 - R1 windows are 8 s windows; "no catalogue entry within 8 s" means no catalogue
   ``peak_time`` (any class, any detector, any confidence) within 8 s of the window
   edges. Accepted windows do not overlap and their gaps are at least 8 s. Centres are
-  drawn uniformly over the selected blocks with one generator, in draw order, until
+  drawn uniformly over the union of the selected blocks with one generator, in draw order, until
   the target or the attempt cap is reached.
 """
 
@@ -47,6 +49,10 @@ R1_GAP = 8.0  # s
 BLOCK = 4096.0  # s
 MIN_PER_CLASS_BLOCKS = 1200
 N_TARGET = 1000
+A20_BLIP_BLOCKS = 150
+A20_SCATTER_MIN_ROWS = 1100
+A20_SCATTER_MAX_BLOCKS = 60
+A20_UNION_CAP = 220
 N_MIN = 300  # STOP condition 3
 R1_MAX_ATTEMPTS_PER_ROW = 1000
 
@@ -243,6 +249,82 @@ def draw_r1(
     return np.array(acc), rej
 
 
+def post_exclusion(
+    cat: Mapping[str, Any],
+    cls: str,
+    peak: np.ndarray,
+    snr: np.ndarray,
+    dq: Mapping[str, Sequence[Sequence[float]]],
+    events: np.ndarray,
+) -> np.ndarray:
+    """Mask over the catalogue: class rules, isolation (A7), DQ and the event exclusion
+    (A9), with no block restriction (A20 ranking counts; A8 and NaN come later)."""
+    idx = np.flatnonzero(class_mask(cat, cls))
+    ok = _n_isolated(peak, snr, idx, np.arange(len(peak)))
+    a, b = peak[idx] - HALF_WINDOW, peak[idx] + HALF_WINDOW
+    if dq:
+        ok &= np.all([_inside_segments(a, b, dq[d]) for d in dq], axis=0)
+    ev = np.sort(np.asarray(events, float))
+    ok &= np.searchsorted(ev, a - EVENT_EXCLUSION, "left") == np.searchsorted(
+        ev, b + EVENT_EXCLUSION, "right"
+    )
+    m = np.zeros(len(peak), bool)
+    m[idx[ok]] = True
+    return m
+
+
+def select_blocks_a20(
+    post_peaks: Mapping[str, np.ndarray],
+    blip_blocks: int = A20_BLIP_BLOCKS,
+    scatter_min_rows: int = A20_SCATTER_MIN_ROWS,
+    scatter_max_blocks: int = A20_SCATTER_MAX_BLOCKS,
+    union_cap: int = A20_UNION_CAP,
+) -> dict[str, Any]:
+    """Per-class block sets of amendment A20 and its clarifications.
+
+    Blocks are ranked per class by that class's post-exclusion count (ties: earlier
+    block first). Blip set: the first ``blip_blocks`` (all, if fewer hold a Blip).
+    Scatter set: blocks in ranked order until the cumulative count is at least
+    ``scatter_min_rows``; STOP if not reached within ``scatter_max_blocks``. The union
+    may hold at most ``union_cap`` blocks (STOP otherwise). Raises
+    :class:`StopCondition` with a partial record.
+    """
+    sets: dict[str, list[float]] = {}
+    info: dict[str, Any] = {}
+    for c, p in post_peaks.items():
+        bl = block_of(np.asarray(p, float))
+        starts, counts = np.unique(bl, return_counts=True)
+        order = sorted(range(len(starts)), key=lambda i: (-counts[i], starts[i]))
+        cum = np.cumsum(counts[order]) if len(order) else np.array([], int)
+        if c == "blip":
+            k = min(blip_blocks, len(order))
+        else:
+            hit = np.flatnonzero(cum >= scatter_min_rows)
+            k = int(hit[0] + 1) if len(hit) else None
+            if k is None or k > scatter_max_blocks:
+                info[c] = {
+                    "blocks": None,
+                    "rows_at_cap": int(cum[min(scatter_max_blocks, len(cum)) - 1])
+                    if len(cum)
+                    else 0,
+                }
+                raise StopCondition(
+                    f"A20: scatter set does not reach {scatter_min_rows} rows "
+                    f"within {scatter_max_blocks} blocks",
+                    {"block_selection": info},
+                )
+        sets[c] = sorted(float(starts[i]) for i in order[:k])
+        info[c] = {"blocks": k, "post_exclusion_rows_in_set": int(cum[k - 1]) if k else 0}
+    union = sorted(set().union(*sets.values()))
+    info["union_blocks"] = len(union)
+    if len(union) > union_cap:
+        raise StopCondition(
+            f"A20: {len(union)} blocks in the union, more than {union_cap}",
+            {"block_selection": info},
+        )
+    return {"sets": sets, "union": union, "info": info}
+
+
 def select_rows(
     catalogs: Sequence[Mapping[str, Any]],
     events: Sequence[float],
@@ -250,7 +332,10 @@ def select_rows(
     nan: Mapping[str, Sequence[Sequence[float]]],
     headline_rows: Sequence[int],
     n_target: int = N_TARGET,
-    min_per_class: int = MIN_PER_CLASS_BLOCKS,
+    blip_blocks: int = A20_BLIP_BLOCKS,
+    scatter_min_rows: int = A20_SCATTER_MIN_ROWS,
+    scatter_max_blocks: int = A20_SCATTER_MAX_BLOCKS,
+    union_cap: int = A20_UNION_CAP,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Selection table (one dict per arm row) and the JSON record.
 
@@ -287,9 +372,17 @@ def select_rows(
     start_t = glitch_time(cat, "start")
     events = np.asarray(events, float)
     cand = {c: np.flatnonzero(class_mask(cat, c)) for c in CLASS_ID}
-    blocks = select_blocks({c: peak[i] for c, i in cand.items()}, min_per_class)
+    post = {c: peak[post_exclusion(cat, c, peak, snr, dq, events)] for c in CLASS_ID}
+    sel = select_blocks_a20(post, blip_blocks, scatter_min_rows, scatter_max_blocks, union_cap)
+    blocks, own = sel["union"], sel["sets"]
     table: list[dict[str, Any]] = []
-    record: dict[str, Any] = {"blocks": blocks, "arms": {}, "funnel": {}}
+    record: dict[str, Any] = {
+        "blocks": blocks,
+        "blocks_by_class": own,
+        "block_selection": sel["info"],
+        "arms": {},
+        "funnel": {},
+    }
     rows = [int(r) for r in headline_rows]
     for c, idx in cand.items():
         counts = {
@@ -303,7 +396,7 @@ def select_rows(
         keep = []
         for i in idx:
             a, b = peak[i] - HALF_WINDOW, peak[i] + HALF_WINDOW
-            if not any(s <= a and b <= s + BLOCK for s in blocks):
+            if not any(s <= a and b <= s + BLOCK for s in own[c]):  # A8 on the class's own set
                 counts["block"] += 1
                 continue
             if not isolated(i, peak, snr):

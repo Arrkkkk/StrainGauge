@@ -37,8 +37,12 @@ DQ = {"H1": [(B0, END)], "L1": [(B0, END)]}
 HEAD = list(range(55000, 56000))
 
 
-def run(cat, events=(), dq=DQ, nan=None, need=300):
-    return S.select_rows([cat], events, dq, nan or {}, HEAD, min_per_class=need)
+def run(cat, events=(), dq=DQ, nan=None, need=300, blip_blocks=4):
+    """A20 selection on the synthetic catalogue: the Blip set is the first ``blip_blocks``
+    blocks and the scatter set reaches ``need`` post-exclusion rows."""
+    return S.select_rows(
+        [cat], events, dq, nan or {}, HEAD, blip_blocks=blip_blocks, scatter_min_rows=need
+    )
 
 
 def test_class_rules_planted():
@@ -193,15 +197,62 @@ def test_funnel_known_answers_per_rule():
     assert r1["after_spacing"] == r1["accepted"] and r1["assigned"] == rec["arms"]["R1"]["n"]
 
 
-def test_block_ranking_cap_bounds_the_pool():
-    """Blocks are added only until each class reaches the need; the rest are cut by 'block'."""
+def test_a20_rows_restricted_to_own_set_and_r1_to_union():
+    """Scatter set of two blocks (150 rows), Blip set of four: each class keeps only rows in
+    its own set; R1 is drawn from the union."""
     cat = catalogue(n_blip=320, n_scatter=320)  # 80 per class in each of four blocks
-    with pytest.raises(S.StopCondition) as e:  # 160 per class is below 300: a stop with its record
+    with pytest.raises(S.StopCondition, match="STOP condition 3") as e:  # 160 scatter < 300
         run(cat, need=150)
-    rec = e.value.record
-    assert rec["blocks"] == [B0, B0 + 4096.0]  # two blocks give 160 per class
-    f = rec["funnel"]["R2-blip"]
+    rec, table = e.value.record, e.value.table
+    assert rec["blocks_by_class"]["scatter"] == [B0, B0 + 4096.0]  # ties: earlier block first
+    assert rec["blocks_by_class"]["blip"] == [B0 + k * 4096.0 for k in range(4)]
+    assert rec["blocks"] == rec["blocks_by_class"]["blip"]  # the union
+    f = rec["funnel"]["R2-scatter"]
     assert f["class_eligible"] == 320 and f["after_block"] == 160
+    sc = [r["target_gps"] for r in table if r["arm"] == "R2-scatter"]
+    assert len(sc) == 160 and all(S.block_of(x) in (B0, B0 + 4096.0) for x in sc)
+    r1 = [r["target_gps"] for r in table if r["arm"] == "R1"]
+    assert r1 and all(any(b <= x - 4 and x + 4 <= b + 4096 for b in rec["blocks"]) for x in r1)
+    assert rec["block_selection"]["union_blocks"] == 4
+
+
+def _peaks(counts, offset=10.0):
+    return np.concatenate(
+        [B0 + k * 4096.0 + offset + np.arange(n) * 3.0 for k, n in enumerate(counts)]
+    )
+
+
+def test_a20_blip_150_rule_and_fewer_case():
+    counts = [1 + (k % 7) for k in range(200)]  # 200 blocks, 1 to 7 blips each
+    sel = S.select_blocks_a20({"blip": _peaks(counts), "scatter": _peaks([600, 600])})
+    order = sorted(range(200), key=lambda k: (-counts[k], k))[:150]
+    assert sel["sets"]["blip"] == sorted(B0 + k * 4096.0 for k in order)
+    assert sel["info"]["blip"] == {
+        "blocks": 150,
+        "post_exclusion_rows_in_set": sum(counts[k] for k in order),
+    }
+    few = S.select_blocks_a20({"blip": _peaks([3, 0, 5]), "scatter": _peaks([1100])})
+    assert few["sets"]["blip"] == [B0, B0 + 2 * 4096.0]  # fewer than 150 blocks: all of them
+
+
+def test_a20_scatter_1100_rule_and_stops():
+    sel = S.select_blocks_a20({"blip": _peaks([1]), "scatter": _peaks([300, 500, 400, 100])})
+    assert sel["sets"]["scatter"] == [B0, B0 + 4096.0, B0 + 2 * 4096.0]  # 500 + 400 + 300 = 1,200
+    assert sel["info"]["scatter"]["post_exclusion_rows_in_set"] == 1200
+    with pytest.raises(S.StopCondition, match="1100 rows within 2 blocks") as e:
+        S.select_blocks_a20(
+            {"blip": _peaks([1]), "scatter": _peaks([300, 500, 400])}, scatter_max_blocks=2
+        )
+    assert e.value.record["block_selection"]["scatter"]["rows_at_cap"] == 900
+    with pytest.raises(S.StopCondition, match="scatter set does not reach"):
+        S.select_blocks_a20({"blip": _peaks([1]), "scatter": _peaks([500, 500])})
+    with pytest.raises(S.StopCondition, match="more than 2"):
+        S.select_blocks_a20(
+            {"blip": _peaks([1, 0, 0, 1]), "scatter": _peaks([0, 1100])}, union_cap=2
+        )
+    assert S.select_blocks_a20({"blip": _peaks([1, 1]), "scatter": _peaks([1100])}, union_cap=2)[
+        "union"
+    ] == [B0, B0 + 4096.0]
 
 
 def test_funnel_written_when_stop_is_raised(tmp_path):
@@ -232,7 +283,7 @@ def test_funnel_written_when_stop_is_raised(tmp_path):
     (inputs / "events.json").write_text(json.dumps({"gps": []}))
     (inputs / "dq.json").write_text(json.dumps({k: [list(v[0])] for k, v in DQ.items()}))
     orig = S.select_rows
-    S.select_rows = lambda *a, **k: orig(*a, **{**k, "min_per_class": 299})
+    S.select_rows = lambda *a, **k: orig(*a, **{**k, "scatter_min_rows": 299, "blip_blocks": 4})
     try:
         with pytest.raises(S.StopCondition):
             p5.stage_select(inputs, tmp_path / "out", HEAD)
@@ -255,7 +306,7 @@ def test_diagnose_known_answers():
     cat = catalogue(extra=extra)
     dq = {"H1": [(B0, p[20] - 1.0), (p[20] + 1.0, B0 + 9 * 4096.0)], "L1": [(B0, B0 + 9 * 4096.0)]}
     events = [p[0] - 4.0 - 29.9]
-    table, _ = S.select_rows([cat], events, dq, {}, HEAD, min_per_class=300)
+    table, _ = S.select_rows([cat], events, dq, {}, HEAD, blip_blocks=4, scatter_min_rows=300)
     d = S.diagnose([cat], events, dq, table, need=150)
     b = d["no_block_restriction"]["R2-blip"]
     assert b == {"class_eligible": 321, "after_isolation": 319, "after_dq": 318, "after_event": 317}
