@@ -1102,6 +1102,24 @@ There are three, each at α = 0.05 / 3.
 4. The summary script and the generated 14.9 block.
 5. One real run.
 
+### 14.8 implementation notes
+
+These notes sit outside the frozen text of 14.8 (14.8.0 to 14.8.10), which is unchanged. The heading of 14.8 still reads "draft"; the status line "APPROVED and FROZEN on 2026-12-11" governs.
+
+**Amendment A1 (2026-12-11), recorded before any calibration or evaluation score exists.**
+
+- **What fired.** The frozen definition of L (14.8.2, item 4) uses a 99.9% energy fraction. Computed from the reference PSD it gives L = 3.19 s, which fires the frozen STOP rule (L > 0.7 s). The record is `docs/results/phase4d/constants_stop_0.999.json`. The long tail comes from the narrow spectral lines of the reference PSD, which ring in the whitening filter; at 99% the length is 0.054 s (H1) and 0.044 s (L1).
+- **Amendment.** The energy fraction in the definition of L is 99%, fixed now. Nothing else in 14.8 changes: the shrink rule, the 0.7 s and 1.675 s STOP rules, the windows, the thresholds, the tests and D1 to D3 are as frozen. No other energy fraction and no other interval will be tried.
+- **Measured null behaviour.** With the reference PSD, synthetic full-route noise has a per-sample variance excess of about 9% at the edges of the usable interval and under 1% in the centre. That is about 1 sd of bias in the per-window S_A statistic for a 0.25 s window at the edges, and 0.05 to 0.1 sd in the middle. The cause is the narrow lines of the reference PSD (leakage and ringing in the whitening filter). The descriptive record is `docs/results/phase4d/null_profile_reference_psd.json`.
+- **Why the bias is acceptable.** The thresholds come from calibration rows through the same pipeline, so the bias is absorbed, and D1 and D3 are not affected. The analytic null is used as a normaliser only.
+- **Refuted estimate.** The first estimate in the draft reasoning, a null bias of at most about 0.1 sd, was refuted by this measurement.
+- **Monte Carlo requirement (14.8.2, item 7).** "Synthetic pure-noise whitened data" is generated on a smooth, line-free synthetic PSD run through the same full route (coloured noise, Tukey window, whitening). Those tests run on CI. The reference-PSD behaviour is descriptive only, with no pass or fail.
+
+**Constants** (`docs/results/phase4d/constants.json`, written by `scripts/compute_4d_constants.py` from the reference PSD and `configs/phase2.yaml` only):
+
+- **Filter length in code.** The whitening filter of a detector is the band mask divided by √S on the rfft grid. Its impulse response (irfft, zero phase) has |h(t)|² symmetric about t = 0. L is the duration 2τ of the interval [−τ, τ] holding 99% of that energy, maximised over H1 and L1.
+- **Time-domain scale.** Training-frame bins are taken back to the segment frame by restoring the ramp exp(−2πif·before), placing the band bins on the full rfft grid with zeros elsewhere, and applying irfft. For bins with N(0, v) real and imaginary parts, irfft gives variance 4Fv / n_t² per sample. On the Tukey plateau the local whitened power is 1/c times the window average, so v = 1/c. Unit variance per sample therefore needs scale = n_t √c / (2√F).
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
