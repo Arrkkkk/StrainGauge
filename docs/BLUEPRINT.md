@@ -978,7 +978,7 @@ Everything except C1, C2a, C2b and C3 is descriptive.
 4. **Mitigation data.**
    - The mitigations (14.8.6) and D2 use the 15 headline cells only, where both stored clean and stored contaminated samples exist.
    - Gated runs are computed locally with the same z. They are compared with the stored clean samples.
-5. **Agreement check (pipeline check, not a result).** On the headline cells, the locally recomputed ungated contaminated samples must agree with the stored Kaggle samples. For every row and every parameter, the difference of the sample medians, in units of the clean posterior std, must be at most 0.01 in absolute value. If any row fails, stop and report; nothing downstream is run.
+5. **Agreement check (pipeline check, not a result).** On the headline cells, the locally recomputed ungated contaminated samples must agree with the stored Kaggle samples. For every row and every parameter, the difference of the sample medians, in units of the clean posterior std, must be at most 0.01 in absolute value. If any row fails, stop and report; nothing downstream is run until the report is made. The pre-registered fallback, decided now before any such check is run, is then to recompute the clean headline samples locally as well and to run every paired 4d metric on locally computed samples only. The results state that the fallback was used.
 
 #### 14.8.2 Scores
 
@@ -991,7 +991,7 @@ Three scores are fixed now. They are computed per row and detector.
    - The residual is r = d_w − h_w(θ̂). Here d_w is the whitened datum and h_w(θ̂) is the whitened signal generated at the median point θ̂, using the row's ra and dec context and the detector projection, as in the injection replay.
    - **Time-domain residual.** The whitened bins have unit variance per real and imaginary part (BLUEPRINT 6.3, `sim/noise.py`). Bins outside 20–512 Hz are set to zero, and the result is transformed with irfft on the full grid at fs = 4096 Hz (n_t = 16,384).
    - The scaling constant gives unit variance per time sample for whitened Gaussian noise. It is the irfft factor √(n_t / 2) times the band-fraction factor √(n_t / (2 F)), where F is the number of in-band bins.
-   - The exact constant, including the window factor c, is derived from the whitening code in step (i). A test asserts unit variance on synthetic noise. The constant is stated in the implementation notes.
+   - The exact constant, including the window factor c, is derived from the whitening code in step (i). A test asserts unit variance on synthetic noise. The constant is committed together with the numerical usable interval (item 4), before any calibration or evaluation score is computed.
 3. **S_A: time-localised excess power.**
    - **Windows.** Per detector, sliding windows of 0.05, 0.1 and 0.25 s are used, with a stride of half the window. Each window lies entirely inside the usable interval (item 4).
    - **Per-window statistic.** For a window of n samples:
@@ -1000,7 +1000,7 @@ Three scores are fixed now. They are computed per row and detector.
    - **Aggregation.** S_A is the maximum over windows, window lengths and detectors.
 4. **Usable interval for S_A.**
    - **Definition.** Start from the Tukey plateau, [0.2, 3.8] s of the 4 s segment. The merger is at 3.0 s, ± 0.1 s of t_c offset. Shrink the plateau at each end by L, the whitening filter's effective length. L is the duration holding 99.9% of the squared impulse response of the whitening filter, from the reference PSD. The usable interval is [0.2 + L, 3.8 − L] s.
-   - **When it is computed.** The numerical interval is computed in step (i) from the reference PSD and the configs only. It is committed in its own commit before any calibration or evaluation score is computed, and it is printed in the report.
+   - **When it is computed.** The numerical interval is computed in step (i) from the reference PSD and the configs only. It is committed in its own commit, together with the normalisation constant of item 2, before any calibration or evaluation score is computed, and it is printed in the report.
    - **STOP rules, fixed now.**
      - If L > 0.7 s, the merger (up to 3.1 s) would leave the usable interval: stop and report.
      - As a statement of geometry: the 0.25 s windows fit while 3.6 − 2L ≥ 0.25, that is L ≤ 1.675 s. This rule cannot trigger before the 0.7 s rule.
@@ -1068,6 +1068,7 @@ There are three, each at α = 0.05 / 3.
 - **D2.** On the same cell, for each row let u_i = |M_c shift, gated| − 0.5 × |M_c shift, ungated|. Shifts are in units of the clean posterior std, and the ungated shift is used for rows that S_A does not flag. The test is a one-sided Wilcoxon signed-rank test that the median of u is below 0 over the 1,000 rows, that is, that gating halves the shift.
 - **D3.** The false-positive rate of M1 (S_A or S_B) on the 1,291 clean evaluation rows is below 0.03. One-sided exact binomial test. This is a pipeline check, not a finding.
 - **Everything else** is descriptive and is reported with its n and an interval.
+- **Failed tests.** A failed D1 or D2 is an informative result and is reported as such. No definition, window, threshold or test may be changed afterwards.
 
 #### 14.8.8 What the design can and cannot support
 
@@ -1094,7 +1095,7 @@ There are three, each at α = 0.05 / 3.
 
 #### 14.8.10 Order of work (checklist; not implemented)
 
-1. Pure functions for S_A, S_B, S_C, thresholds and gating, with the Monte Carlo and synthetic-fixture tests. Compute and commit the usable interval in its own commit.
+1. Pure functions for S_A, S_B, S_C, thresholds and gating, with the Monte Carlo and synthetic-fixture tests. Compute the normalisation constant and the usable interval and commit them together in their own commit.
 2. The calibration script and the thresholds commit.
 3. The evaluation script, which refuses to run unless the thresholds file and its hash exist.
 4. The summary script and the generated 14.9 block.
