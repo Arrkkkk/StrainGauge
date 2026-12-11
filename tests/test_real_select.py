@@ -23,6 +23,9 @@ def catalogue(n_blip=320, n_scatter=320, extra=()):
                          snr=20.0, ml_label="Blip" if blip else "Scattered_Light",
                          ml_confidence=0.95, gravityspy_id=f"g{k}"))  # fmt: skip
     rows += list(extra)
+    for r in rows:
+        r.setdefault("peak_time_ns", 0)
+        r.setdefault("start_time_ns", 0)
     return {k: np.array([r[k] for r in rows]) for k in rows[0]}
 
 
@@ -107,3 +110,24 @@ def test_block_selection_descending_counts():
     assert S.select_blocks(peaks, need=2) == [B0 + 4096, B0 + 8192]
     with pytest.raises(S.StopCondition):
         S.select_blocks(peaks, need=5)
+
+
+def test_glitch_time_and_time_columns():
+    cat = {"peak_time": np.array([100.0, 200.0]), "peak_time_ns": np.array([250_000_000, 0]),
+           "start_time": np.array([99.0, 199.5]), "start_time_ns": np.array([900_000_000, 0]),
+           "event_time": np.array([100.25, 200.0])}  # fmt: skip
+    np.testing.assert_allclose(S.glitch_time(cat), [100.25, 200.0])
+    np.testing.assert_allclose(S.glitch_time(cat, "start"), [99.9, 199.5])
+    np.testing.assert_allclose(S.glitch_time(cat, mode="seconds"), [100.0, 200.0])
+    r = S.check_time_columns(cat)
+    assert r["peak_time_integer_valued"] and not r["start_time_integer_valued"]
+    assert r["event_time_minus_peak_combined"]["max_abs"] < 1e-9
+    assert r["event_time_minus_peak_seconds"]["max_abs"] == 0.25
+
+
+def test_selection_uses_the_combined_time():
+    cat = catalogue()
+    cat["peak_time_ns"] = np.full(len(cat["peak_time"]), 500_000_000)
+    table, _ = run(cat)
+    blip = [r for r in table if r["arm"] == "R2-blip"]
+    assert all(r["target_gps"] % 1.0 == 0.5 for r in blip)

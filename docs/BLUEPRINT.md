@@ -1478,6 +1478,27 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
   - blocks are ranked by the summed count of the two classes;
   - the R1 catalogue clearance is measured from the window edges, and windows are drawn by seeded rejection sampling.
 
+**Amendments A7 to A12 (2026-12-11, recorded before any real-data score exists).**
+7. **A7, isolation.** "Within 2 s of the peak" compares the other entries' peak times.
+8. **A8, glitch window.** The 8 s window is [peak − 4, peak + 4]. It must lie inside one selected 4,096 s block; a window that crosses a block boundary is excluded and counted under `block`.
+9. **A9, event exclusion.** The 30 s exclusion is measured from the window edges: a window is excluded if a confirmed event lies in [start − 30, end + 30].
+10. **A10, block selection.** Blocks are ranked by the summed count of the two classes (ties: earlier block first) and added until each class has at least 1,200. Operational cost check (not a change of design): after block selection, the notebook reports the number of selected blocks and the estimated download before fetching any strain. If more than 60 blocks are selected, STOP and report.
+11. **A11, R1 windows.** "No catalogue entry within 8 s" is measured from the window edges (any class, detector or confidence). Gaps between windows are at least 8 s, so centres are at least 16 s apart. Windows are drawn by seeded rejection sampling, capped at 1,000 attempts per row.
+12. **A12, fewer rows.** With fewer than 1,000 but at least 300 eligible rows, they are assigned to the first n headline rows in selection order.
+
+**Part 2 implementation notes (2026-12-11; code only, no real data, no network, no scores).**
+- **Glitch times.** Every use of a glitch time goes through `straingauge.real.select.glitch_time`: eligibility, isolation, windows, placement and the oracle start time. Its provisional default is `peak_time + 1e-9 * peak_time_ns`, and `start_time` likewise. `check_time_columns` reports, for the notebook, whether `peak_time` is integer-valued and how `event_time` compares with the combined value. Amendment A13 will fix the definition after the catalogue has been checked on Kaggle.
+- **Runner, `scripts/phase5_run.py`.** It has four stages:
+  - `select` writes the selection table and record;
+  - `build` streams strain one block at a time, builds every datum with `straingauge.real.datum` and writes no strain;
+  - `check` runs the non-scoring convention check;
+  - `score` runs only after its guards pass: the weights and thresholds hashes, thresholds committed in HEAD, `check.json` with every datum finite, and every arm at least 300 rows.
+
+  `score` runs the Phase 4d pipeline by import: `evaluate_4d.Env.score`, `score_record` and `gate_datum`. It uses flow samples seeded with SeedSequence([20261701, 9001, row]), applies M2 to S_A-flagged rows, and applies catalogue-oracle gating to blip rows only. It prints counts and timings only. Every stage is resumable per arm and shard.
+- **Summary, `scripts/summarise_phase5.py`.** It runs the manifest check, then E1 to E4 as frozen, then the item 6 descriptive outputs, with strata for the R2 arms only (A6). It writes `summary.json`, and with `--blueprint` it writes the generated block "14.11 Phase 5 results".
+- **Notebooks.** `notebooks/06a_phase5_prepare.ipynb` and `06b_phase5_score.ipynb`, with setup steps in `docs/results/phase5/README.md`.
+- **Tests.** Synthetic only.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |

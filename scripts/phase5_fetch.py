@@ -84,6 +84,23 @@ def fetch_nan(out: Path, blocks: list[float]) -> None:
     (out / "nan.json").write_text(json.dumps({"blocks": blocks, "nan": res}) + "\n")
 
 
+def fetch_block(block: float, detectors=DETECTORS) -> tuple[np.ndarray, float]:
+    """Strain [D, 4096 * 4096] of one 4,096 s block, in memory only (never written)."""
+    from gwpy.timeseries import TimeSeries
+
+    out = []
+    for d in detectors:
+        ts = TimeSeries.fetch_open_data(d, block, block + BLOCK, sample_rate=FS)
+        if float(ts.sample_rate.value) != FS or float(ts.t0.value) != float(block):
+            raise StopCondition(
+                f"STOP condition 7: {d} block {block}: rate {ts.sample_rate}, t0 {ts.t0}"
+            )
+        if len(ts) != FS * BLOCK:
+            raise StopCondition(f"STOP condition 7: {d} block {block} has {len(ts)} samples")
+        out.append(np.asarray(ts.value, float))
+    return np.stack(out), float(block)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("stage", choices=("catalog", "events", "dq", "nan"))

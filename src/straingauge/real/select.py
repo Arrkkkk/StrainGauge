@@ -59,6 +59,43 @@ def _col(cat: Mapping[str, Any], name: str) -> np.ndarray:
     return np.asarray(cat[name])
 
 
+TIME_MODE = "combined"  # provisional until amendment A13 fixes the definition
+
+
+def glitch_time(cat: Mapping[str, Any], which: str = "peak", mode: str = TIME_MODE) -> np.ndarray:
+    """GPS time (s) of every catalogue entry; the only way glitch times are read.
+
+    ``which`` is ``"peak"`` or ``"start"``. ``mode="combined"`` (provisional default)
+    gives ``<which>_time + 1e-9 * <which>_time_ns``; ``mode="seconds"`` gives
+    ``<which>_time`` alone. Amendment A13 fixes the definition after the catalogue
+    columns are checked with :func:`check_time_columns`.
+    """
+    base = _col(cat, f"{which}_time").astype(np.float64)
+    if mode == "seconds":
+        return base
+    if mode == "combined":
+        return base + 1e-9 * _col(cat, f"{which}_time_ns").astype(np.float64)
+    raise ValueError(f"unknown time mode {mode!r}")
+
+
+def check_time_columns(cat: Mapping[str, Any]) -> dict[str, Any]:
+    """Whether ``peak_time`` and ``start_time`` are integer-valued, and how
+    ``event_time`` compares with the seconds-only and combined peak times (s)."""
+    out: dict[str, Any] = {"n": int(len(_col(cat, "peak_time")))}
+    for w in ("peak", "start"):
+        v = _col(cat, f"{w}_time").astype(np.float64)
+        out[f"{w}_time_integer_valued"] = bool(np.all(v == np.floor(v)))
+        ns = _col(cat, f"{w}_time_ns").astype(np.float64)
+        out[f"{w}_time_ns_range"] = [float(ns.min()), float(ns.max())]
+    ev = _col(cat, "event_time").astype(np.float64)
+    for mode in ("seconds", "combined"):
+        d = ev - glitch_time(cat, "peak", mode)
+        out[f"event_time_minus_peak_{mode}"] = {
+            "median": float(np.median(d)), "max_abs": float(np.max(np.abs(d)))
+        }  # fmt: skip
+    return out
+
+
 def class_mask(cat: Mapping[str, Any], cls: str, ifo: str = "H1") -> np.ndarray:
     """Class rules of item 4 (label, confidence, detector, SNR, blip duration)."""
     snr = _col(cat, "snr").astype(float)
@@ -206,7 +243,9 @@ def select_rows(
     cols = (
         "ifo",
         "peak_time",
+        "peak_time_ns",
         "start_time",
+        "start_time_ns",
         "duration",
         "snr",
         "ml_label",
@@ -214,7 +253,8 @@ def select_rows(
         "gravityspy_id",
     )
     cat = {k: np.concatenate([_col(c, k) for c in catalogs]) for k in cols}
-    peak, snr = cat["peak_time"].astype(float), cat["snr"].astype(float)
+    peak, snr = glitch_time(cat, "peak"), cat["snr"].astype(float)
+    start_t = glitch_time(cat, "start")
     events = np.asarray(events, float)
     cand = {c: np.flatnonzero(class_mask(cat, c)) for c in CLASS_ID}
     blocks = select_blocks({c: peak[i] for c, i in cand.items()}, min_per_class)
@@ -253,7 +293,7 @@ def select_rows(
             table.append({
                 "arm": arm, "row": row, "target_gps": float(peak[i]),
                 "gravityspy_id": str(cat["gravityspy_id"][i]), "omicron_snr": float(snr[i]),
-                "start_time": float(cat["start_time"][i]), "duration": float(cat["duration"][i]),
+                "start_time": float(start_t[i]), "duration": float(cat["duration"][i]),
             })  # fmt: skip
     centres, rej = draw_r1(blocks, peak, dq, nan, events, n_target)
     record["arms"]["R1"] = {
