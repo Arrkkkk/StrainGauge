@@ -1352,7 +1352,7 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 
 ### 14.10 Phase 5 real-data test (pre-registered, draft)
 
-**Status: APPROVED and FROZEN on 2026-12-11 (commit FREEZE_HASH; the heading still reads draft, the status line governs).** The text of items 0 to 9 must not be edited. Later notes go in the Phase 5 implementation notes, after the Amendments. No real-data score may be computed before the analysis scripts are committed.
+**Status: APPROVED and FROZEN on 2026-12-11 (commit 9586846; the heading still reads draft, the status line governs).** The text of items 0 to 9 must not be edited. Later notes go in the Phase 5 implementation notes, after the Amendments. No real-data score may be computed before the analysis scripts are committed.
 
 **0. Question (RQ5).** Do the Phase 4 detector (S_A, S_B), its thresholds and M2 gating transfer, unchanged, to real O3 data? Everything runs on Kaggle. The laptop holds only the repository.
 
