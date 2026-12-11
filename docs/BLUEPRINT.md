@@ -1352,7 +1352,7 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 
 ### 14.10 Phase 5 real-data test (pre-registered, draft)
 
-**Status: DRAFT, awaiting approval.** Nothing in this section is frozen until it is approved. No real-data score may be computed before the approval and before the analysis scripts are committed.
+**Status: APPROVED and FROZEN on 2026-12-11 (commit FREEZE_HASH; the heading still reads draft, the status line governs).** The text of items 0 to 9 must not be edited. Later notes go in the Phase 5 implementation notes, after the Amendments. No real-data score may be computed before the analysis scripts are committed.
 
 **0. Question (RQ5).** Do the Phase 4 detector (S_A, S_B), its thresholds and M2 gating transfer, unchanged, to real O3 data? Everything runs on Kaggle. The laptop holds only the repository.
 
@@ -1459,6 +1459,8 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 2. **R1 placement.** In R1 the merger's H1 arrival is at the centre of the drawn window, and the row keeps its own Δt_c.
 3. **E1 population.** E1 uses all R1 rows (n = 1,000).
 4. **Scatter oracle.** Catalogue-oracle gating for scattered light is out of scope; the oracle is defined for blips only.
+5. **Amendment A5.** Where an amendment differs from the body (item 5, R1 placement), the amendment governs.
+6. **Amendment A6.** The Omicron-snr strata of item 6 apply to the R2 arms only; R0 and R1 are reported overall.
 
 ## 15. Risks and Mitigations
 
