@@ -1350,6 +1350,109 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 - In the other flagged cells, abstention (M1) is the available mitigation, and it returns no estimate.
 - The false alarms common to the lightly flagged cells are at network SNR 14.7 to 175, and gating them costs 2.2 to 3.2.
 
+### 14.10 Phase 5 real-data test (pre-registered, draft)
+
+**Status: DRAFT, awaiting approval.** Nothing in this section is frozen until it is approved. No real-data score may be computed before the approval and before the analysis scripts are committed.
+
+**0. Question (RQ5).** Do the Phase 4 detector (S_A, S_B), its thresholds and M2 gating transfer, unchanged, to real O3 data? Everything runs on Kaggle. The laptop holds only the repository.
+
+**1. Frozen inputs.** None of these may change in Phase 5.
+- Stage A weights, sha256 `e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9`.
+- `docs/results/phase4d/thresholds.json`, sha256 `7ab1818eb611c6f303a5260ff852dc82400bf636c28114d9339be1dc0d81e2cd`.
+- `docs/results/phase4d/constants.json` (amendment A1).
+- The A2 profile residual.
+- The code at tag `phase4d-complete`.
+- Every threshold, window, score and mitigation definition.
+- Whitening uses the GW190521 reference PSD, unchanged. The mismatch between that PSD and real noise is part of what is tested (see the §6 exception in the Phase 5 implementation notes).
+- Base seed 20261701.
+- Flow samples: 1,000 per row, with z drawn from SeedSequence([20261701, 9001, row]).
+
+**2. Data.**
+- **Strain:** GWOSC O3a open strain at 4,096 Hz for H1 and L1 (CC BY 4.0, cited as GWOSC and the LVK).
+- **Glitch catalogue:** the Gravity Spy O3a catalogues, Zenodo record 5649212, files `H1_O3a.csv` and `L1_O3a.csv`.
+- **Detectors:** glitches are in H1 only, and L1 is the other detector at the same GPS time. Arms with an L1 glitch are out of scope; this is a stated limitation.
+- **What is committed:** strain is fetched inside the notebook and never stored in the repository. Only per-row scores, GPS times and summary files are committed, with a target of under 1 MB per file.
+
+**3. Arms.**
+- **Size:** each arm has N = 1,000 rows, or the number available. STOP if any arm has fewer than 300.
+  - **R0:** simulated Gaussian noise, recomputed in the same run as a reference. It uses the same pipeline, with noise drawn from SeedSequence([20261701, 9000, row]).
+  - **R1:** real glitch-free O3a noise with injections.
+  - **R2-blip and R2-scatter:** real glitches with injections.
+- **Injections:** all arms use the same 1,000 injection parameter sets, the 1,000 headline rows of the 4c selection (`docs/results/phase4c/selection.json`). Every injection therefore appears in every arm.
+- **Glitch assignment:** eligible glitches of a class are sorted by GPS time and permuted with SeedSequence([20261701, 9003, class_id]), where class_id is 0 for blip and 1 for scatter. The first 1,000 are assigned to the headline rows in selection order.
+
+**4. Eligibility.**
+- **R2-blip:** Gravity Spy `ml_label` Blip, `ml_confidence` > 0.9, H1, O3a, `duration` ≤ 0.5 s, Omicron `snr` in [10, 100].
+- **R2-scatter:** `ml_label` Scattered_Light, `ml_confidence` > 0.9, H1, O3a, Omicron `snr` in [10, 100], any duration.
+- **Isolation:** apart from the glitch itself, no other catalogue entry in either detector (any class, any confidence) with Omicron `snr` ≥ 10 within 2 s of the peak.
+- **Data quality:**
+  - the 8 s window around the peak passes the GWOSC CBC_CAT1 flags in both detectors and contains no NaN;
+  - windows within 30 s of any GWOSC confirmed event are excluded.
+- **R1 windows:**
+  - no catalogue entry (any class, any detector) within 8 s, and the same data-quality rules;
+  - windows are non-overlapping and at least 8 s apart;
+  - drawn uniformly over the eligible clean windows of the same GWOSC blocks as the glitches, with SeedSequence([20261701, 9002]).
+- **Block selection:** the smallest set of 4,096 s GWOSC files that contains enough eligible glitches (at least 1,200 per class before exclusions), chosen in descending order of eligible counts to bound the download. The block list is recorded in the results.
+
+**5. Datum rule.**
+- **Placement:** the 4c placement of 14.6 note A is reused (`straingauge.robustness.glitches.arrival_times`), so the merger's H1 arrival time, t_trigger + Δt_c + Δt_H1, coincides with the glitch `peak_time`. This is offset 0, as in the 4c headline cells, and each row keeps its own Δt_c.
+- **Segment:** the 4 s window [t_trigger − 3, t_trigger + 1] in both detectors.
+- **R1:** t_trigger is set the same way, with the arrival placed at a drawn time inside the clean window.
+- **Processing:**
+  - the injection (the 4c waveform path) is added to the raw strain;
+  - a Tukey window with 0.2 s edges (α = 0.1) is applied;
+  - whitening, the band mask and the rfft normalisation follow the simulator's data convention exactly.
+- **STOP:** if the pipeline cannot reproduce the simulator convention for real strain, or any further detail is needed, a dated amendment is recorded before any real-data score is computed.
+
+**6. Metrics.** They are truth-based, because no glitch-free copy of the same noise exists.
+- **Posterior quality:** the 4c rank-based M_c P-P maximum deviation, and the median |median − truth| / std per parameter. Both are reported per arm and per Omicron-snr stratum ([10, 20), [20, 50), [50, 100]). Each stratum is descriptive and reported with its n; there is no minimum n.
+- **Detection:**
+  - true-positive rates of S_A, S_B and S_C at the committed thresholds;
+  - unpaired AUC against the R1 rows;
+  - M1 retained fractions.
+- **Mitigation (descriptive):**
+  - M2 gating;
+  - for blips, catalogue-oracle gating: from `start_time` to `start_time` + `duration`, extended by 0.05 s on each side, with the same taper.
+- S_C stays descriptive.
+
+**7. Confirmatory tests.**
+- **Common rules:** α = 0.05/4 = 0.0125. Exact binomial unless stated, with n = the rows in the arm, and n must be at least 300.
+- **E1:** the M1 false-positive rate (S_A or S_B) on the R1 rows is below 0.05 (one-sided). This tests transfer to real noise.
+- **E2:** the S_A true-positive rate on the R2-blip rows is above 0.5.
+- **E3:** the S_B true-positive rate on the R2-scatter rows is above 0.5.
+- **E4:** on the R2-blip rows flagged by S_A, u_i = (|M_c median gated − truth| − |M_c median ungated − truth|) / (std of the ungated samples).
+  - Test: one-sided Wilcoxon signed-rank test that the median of u is below 0 (`zero_method="wilcox"`).
+  - At least 100 flagged rows are required. Otherwise E4 is reported as not testable and counts as not rejected.
+  - Because there is no clean copy, u is truth-based. It is therefore not comparable to D2's u (14.8).
+- A failed test is informative, and nothing may be changed afterwards.
+
+**8. STOP conditions.**
+1. The weights or thresholds hash does not match.
+2. Any change to score or threshold code.
+3. Fewer than 300 eligible rows in an arm.
+4. The data convention cannot be reproduced for real strain (item 5).
+5. Fetched data fail the quality rules.
+6. Any need to look at R1 or R2 scores before the analysis scripts are committed.
+7. The Gravity Spy record, file names or columns, or the GWOSC strain format, differ from the verification recorded in the Phase 5 implementation notes.
+
+**9. Exit criterion (replaces the §14 Phase 5 row).** E1 to E4 are run and reported, together with a descriptive by-stratum table that replaces the bias heat map. Publishing the notebook is a separate deliverable (§13), not a gate.
+
+### 14.10 Phase 5 implementation notes
+
+**Scope decisions (2026-12-11, draft).**
+- **§12.1 replaced for RQ5.** The glitch study of §12.1 is replaced, for RQ5, by items 3 and 4.
+  - Out of scope: the classes Koi_Fish and Tomte, offsets other than 0, the SNR grid (10, 20, 40), and arms with an L1 glitch.
+  - Injections use the 4c headline parameter sets.
+- **§12.2 out of scope.** PSD drift across O3a and O3b dates is a stated limitation. R1 is drawn from the same O3a blocks as the glitches.
+- **§14 Phase 5 exit criterion** is replaced by item 9.
+- **§6 PSD exception (convention at the boundary).** §6 estimates the PSD off-source by Welch. Phase 5 instead whitens real strain with the fixed GW190521 reference PSD used in training, because the question is whether the frozen pipeline transfers. The resulting PSD mismatch is part of what is tested.
+
+**Source verification (2026-12-11, from a Kaggle notebook).**
+- **Gravity Spy record:** Zenodo record 5649212 contains `H1_O3a.csv` and `L1_O3a.csv`.
+- **Columns:** event_time, ifo, peak_time, peak_time_ns, start_time, start_time_ns, duration, peak_frequency, central_freq, bandwidth, channel, amplitude, snr, q_value, gravityspy_id, the class scores, ml_label and ml_confidence.
+- **GWOSC strain:** `gwpy` `fetch_open_data` returned 4,096 Hz H1 strain.
+- **Feasibility count (not a design input):** O3a H1 has 4,047 Blips and 9,436 Scattered_Light glitches with `ml_confidence` above 0.9.
+- If any of this differs later, STOP condition 7 applies.
 
 ## 15. Risks and Mitigations
 
