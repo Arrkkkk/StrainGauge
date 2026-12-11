@@ -1120,6 +1120,21 @@ These notes sit outside the frozen text of 14.8 (14.8.0 to 14.8.10), which is un
 - **Filter length in code.** The whitening filter of a detector is the band mask divided by √S on the rfft grid. Its impulse response (irfft, zero phase) has |h(t)|² symmetric about t = 0. L is the duration 2τ of the interval [−τ, τ] holding 99% of that energy, maximised over H1 and L1.
 - **Time-domain scale.** Training-frame bins are taken back to the segment frame by restoring the ramp exp(−2πif·before), placing the band bins on the full rfft grid with zeros elsewhere, and applying irfft. For bins with N(0, v) real and imaginary parts, irfft gives variance 4Fv / n_t² per sample. On the Tukey plateau the local whitened power is 1/c times the window average, so v = 1/c. Unit variance per sample therefore needs scale = n_t √c / (2√F).
 
+**Functions** (`straingauge.robustness.detect`, pure, no I/O; tests in `tests/test_detect.py`):
+
+- **Residual to time domain.** `residual_to_time` applies the committed scale; `time_to_training_frame` is its inverse and is the path a gated series takes back to the flow input.
+- **ACF and window variance.** `band_acf` gives ρ(m) = (1/F) Σ_{k in band} cos(2πkm/n_t), for a flat spectrum on the band bins. On the plateau the window is 1, so the window factor enters only through the scale. `window_variance` gives 2 Σᵢⱼ ρ(i − j)².
+- **S_A.** Windows of round(w · fs) samples, stride n // 2, every sample inside the usable interval.
+- **S_B.** Bin f is in band i if eᵢ ≤ f < eᵢ₊₁, with edges `np.geomspace(20, 512, 9)`; the last band includes 512 Hz. The expected band power is 2 per bin.
+- **Thresholds.** `np.percentile` with its default linear interpolation; a row is flagged if its score is above the threshold.
+- **Zero-width gate.** A window with end ≤ start is the identity: no extension and no taper are applied.
+- **Oracle window.** Taken from the cumulative energy of the whitened glitch series in the glitched detector, cutting 0.5% from each end.
+
+**Monte Carlo and null profile** (`scripts/null_profile_4d.py`, 200 realisations, `SeedSequence([20261601, 7001, k])`; standard errors over realisations):
+
+- **Smooth PSD (the tests of 14.8.2, item 7; they run on CI).** The table is `docs/results/phase4d/mc_smooth_psd.json`. Every test passes within 4 standard errors: the per-window S_A mean 0 and sd 1 for each window length, the S_B band ratio mean 1, and the per-sample variance 1.
+- **Reference PSD (descriptive).** The table is `docs/results/phase4d/null_profile_reference_psd.json`. Edge windows lie inside the first or last 0.5 s of the usable interval; central windows lie inside [1.5, 2.5] s. These committed, per-realisation-seeded values supersede the rough edge figures quoted in A1 above, which came from an earlier unseeded diagnostic. They change nothing in A1: the bias is absorbed by the calibration thresholds either way.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
