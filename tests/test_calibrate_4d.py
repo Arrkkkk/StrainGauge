@@ -146,3 +146,23 @@ def test_flow_samples_match_shared_z_samples():
     smp, lq = flow_samples_log_q(rel["model"], d, sky, 50, seed)
     np.testing.assert_array_equal(smp, ref)
     assert lq.shape == (50,) and np.all(np.isfinite(lq))
+
+
+@pytest.mark.skipif(not (WEIGHTS.exists() and BANK.exists()), reason="needs local weights")
+def test_log_q_at_stored_samples_matches_sampler():
+    """S_C from stored samples (flow_log_q_at) equals the sampler's log q (synthetic datum)."""
+    from straingauge.evaluate.release import load_release
+    from straingauge.robustness.profile import flow_log_q_at, flow_samples_log_q
+
+    rel = load_release(
+        WEIGHTS, BANK, simulator_config=ROOT / "configs" / "phase2.yaml",
+        reference_psd=BANK / "reference_psd" / "GW190521_074359.npz",
+    )  # fmt: skip
+    rng = np.random.default_rng(np.random.SeedSequence([20261601, 7106, 0]))
+    d = (rng.standard_normal((2, BAND.size)) + 1j * rng.standard_normal((2, BAND.size))).astype(
+        np.complex64
+    )
+    sky = np.array([0.3, -0.2, 0.5], dtype=np.float32)
+    smp, lq = flow_samples_log_q(rel["model"], d, sky, 200, cal4d.flow_seed(2))
+    again = flow_log_q_at(rel["model"], d, sky, smp)
+    np.testing.assert_allclose(again, lq, rtol=0, atol=2e-3)  # float32 round trip through the logit

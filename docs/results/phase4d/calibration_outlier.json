@@ -1,0 +1,70 @@
+{
+  "note": "descriptive, calibration rows only; no definition, threshold or window changes",
+  "s_a_threshold": 6.622751519751609,
+  "rows_above_2x_threshold": 10,
+  "rows_above_3x_threshold": 9,
+  "largest_five_s_a": [
+    36.854204944675324,
+    42.649020724215134,
+    42.74385304688523,
+    73.084836239613,
+    848.7684246143702
+  ],
+  "row": 59653,
+  "s_a": 848.7684246143702,
+  "s_a_detector": "L1",
+  "s_a_window_s": [
+    2.869140625,
+    2.919189453125
+  ],
+  "s_b": 3.012588731300016,
+  "network_snr": 97.10055364481039,
+  "truth": {
+    "chirp_mass": 50.52332572833138,
+    "mass_ratio": 0.6078763383939972,
+    "chi_eff": 0.2190138430976103,
+    "luminosity_distance": 305.02859545960246,
+    "cos_inclination": -0.8692653745839606
+  },
+  "flow_median": {
+    "chirp_mass": 49.88673119803647,
+    "mass_ratio": 0.5649012352138949,
+    "chi_eff": 0.19947883629747487,
+    "luminosity_distance": 306.4504797605171,
+    "cos_inclination": -0.8917160113231358
+  },
+  "flow_std": {
+    "chirp_mass": 1.0218527891563356,
+    "mass_ratio": 0.04167163569695308,
+    "chi_eff": 0.030229470434072113,
+    "luminosity_distance": 33.950915333899104,
+    "cos_inclination": 0.10178456639979824
+  },
+  "fit": {
+    "chi1z": 0.31216467732094877,
+    "chi2z": 0.0,
+    "spin_fallback": false,
+    "psi": 1.7671458676442586,
+    "delta_tc": -0.09814453125,
+    "phase": 0.06350760859022828,
+    "overlap": 1333.7223988224011,
+    "log_likelihood_ratio": -3186.0753427044665,
+    "overlap_series_peak": 1333.7257228119893
+  },
+  "true_extrinsics": {
+    "polarization": 1.4731939125872728,
+    "phase_mod_pi": 1.6652434757331225,
+    "delta_tc": -0.09883912843339622
+  },
+  "delta_tc_at_prior_edge": false,
+  "residual_power": 24004.410378619483,
+  "true_signal_power": 9428.5175181287,
+  "noise_power_at_truth": 8352.819716509624,
+  "expected_noise_power": 7876,
+  "input_projection": {
+    "before": 97.10055364481039,
+    "after": 96.97783142578666,
+    "ratio": 0.9987361326540667,
+    "missing": 4.880341184835712
+  }
+}

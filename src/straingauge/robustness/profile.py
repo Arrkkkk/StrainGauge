@@ -141,3 +141,23 @@ def flow_samples_log_q(
         log_q = dist.log_prob(z)[:, 0]
         theta = model.params.inverse(z).transpose(0, 1)[0]
     return theta.cpu().numpy().astype(np.float64), log_q.double().cpu().numpy()
+
+
+def flow_log_q_at(
+    model: Any, data: np.ndarray, sky: np.ndarray, theta: np.ndarray, device: Any = "cpu"
+) -> np.ndarray:
+    """``log q`` [n] in the flow's standardised space (z-space, no Jacobian) at given
+    physical samples ``theta`` [n, P] (for stored samples; 14.8.2 item 6)."""
+    import torch
+
+    model.eval()
+    with torch.no_grad():
+        d = torch.as_tensor(data[None], device=device)
+        k = torch.as_tensor(sky[None], device=device)
+        ctx = model.context(d, k)
+        dist = model.flow(ctx)
+        z, _ = model.params.forward(
+            torch.as_tensor(np.asarray(theta, dtype=np.float64), device=device)
+        )
+        log_q = dist.log_prob(z.to(ctx.dtype)[:, None, :])[:, 0]
+    return log_q.double().cpu().numpy()

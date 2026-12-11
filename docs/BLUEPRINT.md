@@ -1156,6 +1156,23 @@ These notes sit outside the frozen text of 14.8 (14.8.0 to 14.8.10), which is un
 
 **Thresholds committed (2026-12-11), before any evaluation score exists.** `scripts/calibrate_4d.py` scored the calibration rows only. No evaluation row was scored, and `data/phase4c` was not opened. The thresholds, the calibration-row hash, the input hashes and the code commit are in `docs/results/phase4d/thresholds.json`, whose hash is in `thresholds.sha256`. The union false-positive rate on the calibration rows, the score quantiles and the spin-fallback count are in `docs/results/phase4d/calibration_summary.json`. The evaluation script must refuse to run unless `thresholds.json` matches `thresholds.sha256`.
 
+**Calibration outlier (2026-12-11, descriptive, calibration rows only).** `scripts/diagnose_calibration_outlier_4d.py` writes `docs/results/phase4d/calibration_outlier.json`. It records the counts of calibration rows above 2× and 3× the S_A threshold, and diagnoses the row with the largest S_A:
+- **The injection is very loud.** The row's network SNR is far above the calibration median.
+- **The flow is close.** Its medians lie within about one posterior std of the truth.
+- **The fit is not at an edge.** The profile fit lands neither at a ψ-grid edge nor at the Δt_c prior edge; its ψ, Δt_c and φ_c are close to but not equal to the injected values.
+- **The residual is larger than the signal.** At this SNR, those small parameter and spin-split errors leave a residual whose power exceeds the true signal's, and the profile log-likelihood ratio is negative.
+- **Input projection is not the cause.** The 14.5.1 input-projection loss for this row is small compared with its SNR.
+
+The large S_A therefore comes from template mismatch at high SNR, not from the data. Nothing changes: no definition, threshold or window is altered.
+
+**Evaluation implementation choices (2026-12-11, before any evaluation score exists).** `scripts/evaluate_4d.py` and `scripts/summarise_4d.py`:
+- **M2 gated detector.** M2 gates the detector of the maximising S_A window (14.8.6 item 2, "that detector"), never the true glitched detector. Only oracle gating uses the true glitched detector and glitch.
+- **S_C from stored samples.** For stored samples (clean rows and the headline cells), log q is evaluated in the flow's standardised space at the stored samples (`profile.flow_log_q_at`). For recomputed samples it comes from the sampler. A local test checks that the two agree to the float32 round trip.
+- **Shared code.** The scores use the same `profile_residual`, S_A, S_B and S_C code as the calibration.
+- **Control and oracle metrics.** The M2 clean control and oracle gating store their own ranks, so their M_c maximum |P-P| deviations are their own.
+- **Unpaired AUC.** The unpaired AUC uses all 1,291 clean evaluation rows.
+- **Strata for the false-positive rates.** The false-positive rates use the three SNR strata, plus the headline rows outside the strata as a fourth group.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
