@@ -1,0 +1,47 @@
+{
+  "note": "supplementary and descriptive; it does not change the frozen identity-check verdict (FAIL)",
+  "cells": {
+    "identity_glitch_snr18-25": {
+      "n_rows": 200,
+      "max_abs_datum_difference": 2.9802322387695312e-08,
+      "max_abs_score_difference_stored_clean_samples": {
+        "s_a": 1.1803358290762844e-10,
+        "s_b": 2.120525977034049e-14,
+        "s_c": 4.3249130243783185e-07
+      },
+      "max_abs_score_difference_frozen_run": {
+        "s_a": 1.947860128126422e-05,
+        "s_b": 1.0491916175858762e-06,
+        "s_c": 5.140781402568351e-06
+      }
+    },
+    "identity_amplitude_snr18-25": {
+      "n_rows": 200,
+      "max_abs_datum_difference": 2.9802322387695312e-08,
+      "max_abs_score_difference_stored_clean_samples": {
+        "s_a": 1.1803358290762844e-10,
+        "s_b": 2.120525977034049e-14,
+        "s_c": 4.3249130243783185e-07
+      },
+      "max_abs_score_difference_frozen_run": {
+        "s_a": 1.947860128126422e-05,
+        "s_b": 1.0491916175858762e-06,
+        "s_c": 5.140781402568351e-06
+      }
+    },
+    "identity_tilt_snr18-25": {
+      "n_rows": 200,
+      "max_abs_datum_difference": 2.9802322387695312e-08,
+      "max_abs_score_difference_stored_clean_samples": {
+        "s_a": 1.1803358290762844e-10,
+        "s_b": 2.120525977034049e-14,
+        "s_c": 4.3249130243783185e-07
+      },
+      "max_abs_score_difference_frozen_run": {
+        "s_a": 1.947860128126422e-05,
+        "s_b": 1.0491916175858762e-06,
+        "s_c": 5.140781402568351e-06
+      }
+    }
+  }
+}
