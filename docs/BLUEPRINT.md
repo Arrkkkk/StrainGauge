@@ -1499,6 +1499,8 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 - **Notebooks.** `notebooks/06a_phase5_prepare.ipynb` and `06b_phase5_score.ipynb`, with setup steps in `docs/results/phase5/README.md`.
 - **Tests.** Synthetic only.
 
+**Amendment A13 (2026-12-11, recorded before any real-data score exists).** Glitch time. Verified on Kaggle on 2026-12-11 for H1_O3a.csv (80,763 rows): peak_time and start_time are integer GPS seconds in 100% of rows, with the fraction in peak_time_ns and start_time_ns; peak_time + 1e-9 * peak_time_ns agrees with the catalogue's event_time to within 5e-6 s in every row. All glitch times used in Phase 5 (eligibility, isolation, windows, placement at offset 0, the oracle start) are therefore peak_time + 1e-9 * peak_time_ns, and start_time + 1e-9 * start_time_ns. This corrects the reading of 'peak_time' in items 2 to 5 (which refer to the glitch's peak time); it changes no design item.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |

@@ -59,16 +59,15 @@ def _col(cat: Mapping[str, Any], name: str) -> np.ndarray:
     return np.asarray(cat[name])
 
 
-TIME_MODE = "combined"  # provisional until amendment A13 fixes the definition
+TIME_MODE = "combined"  # amendment A13
 
 
 def glitch_time(cat: Mapping[str, Any], which: str = "peak", mode: str = TIME_MODE) -> np.ndarray:
     """GPS time (s) of every catalogue entry; the only way glitch times are read.
 
-    ``which`` is ``"peak"`` or ``"start"``. ``mode="combined"`` (provisional default)
-    gives ``<which>_time + 1e-9 * <which>_time_ns``; ``mode="seconds"`` gives
-    ``<which>_time`` alone. Amendment A13 fixes the definition after the catalogue
-    columns are checked with :func:`check_time_columns`.
+    ``which`` is ``"peak"`` or ``"start"``. ``mode="combined"`` (the default, fixed by
+    amendment A13) gives ``<which>_time + 1e-9 * <which>_time_ns``; ``mode="seconds"``
+    gives ``<which>_time`` alone and is kept only for :func:`check_time_columns`.
     """
     base = _col(cat, f"{which}_time").astype(np.float64)
     if mode == "seconds":

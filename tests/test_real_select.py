@@ -131,3 +131,12 @@ def test_selection_uses_the_combined_time():
     table, _ = run(cat)
     blip = [r for r in table if r["arm"] == "R2-blip"]
     assert all(r["target_gps"] % 1.0 == 0.5 for r in blip)
+
+
+def test_oracle_start_uses_the_combined_start_time():
+    cat = catalogue()
+    cat["start_time_ns"] = np.full(len(cat["start_time"]), 300_000_000)
+    cat["start_time"] = np.floor(cat["start_time"])
+    table, _ = run(cat)
+    blip = [r for r in table if r["arm"] == "R2-blip"]
+    assert blip and all(abs(r["start_time"] % 1.0 - 0.3) < 1e-6 for r in blip)
