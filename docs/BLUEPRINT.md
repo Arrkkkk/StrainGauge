@@ -1501,6 +1501,14 @@ Numbers come from `docs/results/phase4d/summary.json`, `supplement.json` (post h
 
 **Amendment A13 (2026-12-11, recorded before any real-data score exists).** Glitch time. Verified on Kaggle on 2026-12-11 for H1_O3a.csv (80,763 rows): peak_time and start_time are integer GPS seconds in 100% of rows, with the fraction in peak_time_ns and start_time_ns; peak_time + 1e-9 * peak_time_ns agrees with the catalogue's event_time to within 5e-6 s in every row. All glitch times used in Phase 5 (eligibility, isolation, windows, placement at offset 0, the oracle start) are therefore peak_time + 1e-9 * peak_time_ns, and start_time + 1e-9 * start_time_ns. This corrects the reading of 'peak_time' in items 2 to 5 (which refer to the glitch's peak time); it changes no design item.
 
+**Amendments A14 to A19 (2026-12-11, recorded before any real-data score exists).**
+14. **A14, double download.** The NaN scan and the build stage each download the selected blocks. This double download is accepted.
+15. **A15, runner wiring.** The runner's setup mirrors about 10 lines of `evaluate_4d.Env` wiring (the `profile_residual` arguments), because `Env.__init__` needs the Phase 4c run folder. It imports `Env.score`, `score_record` and `gate_datum` unchanged.
+16. **A16, gate coordinates.** The oracle window runs from the catalogue start to start + duration, in seconds from the real segment start, plus the 0.05 s extension applied in `gate_datum`. The M2 window is the S_A window, as in 4d.
+17. **A17, AUC for R0.** The unpaired AUC against R1 is also reported for R0, as a descriptive output.
+18. **A18, top stratum.** The top Omicron-snr stratum is [50, 100], inclusive.
+19. **A19, download estimate.** The download estimate (about 130 MB per block and detector) is unverified and is printed as an estimate only.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
