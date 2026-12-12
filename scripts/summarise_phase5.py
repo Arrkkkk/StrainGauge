@@ -299,12 +299,27 @@ def write_blueprint(block: str, path: Path = BLUEPRINT) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--run", type=Path, required=True, help="the phase5 output folder")
+    ap.add_argument("--run", type=Path, help="the phase5 output folder")
+    ap.add_argument(
+        "--from-summary",
+        type=Path,
+        help="render the block from an existing summary.json (no analysis)",
+    )
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "results" / "phase5")
     ap.add_argument("--blueprint", action="store_true")
     ap.add_argument("--commit", default=None, help="code commit (default: git HEAD)")
     ap.add_argument("--weights", type=Path, help="stage A weights, hashed into the summary")
     a = ap.parse_args(argv)
+    if a.from_summary:
+        s = json.loads(a.from_summary.read_text())
+        block = blueprint_block(s, s["code"]["commit"])
+        if a.blueprint:
+            (a.out / "blueprint_block.md").write_text(block + "\n")
+            write_blueprint(block)
+        print(block)
+        return 0
+    if a.run is None:
+        ap.error("--run or --from-summary is required")
     s = analyse(a.run)
     commit = (
         a.commit
