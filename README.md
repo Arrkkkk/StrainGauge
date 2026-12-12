@@ -121,7 +121,7 @@ Published notebook: [Gravitational-wave signal processing from scratch](https://
 
 This research uses data obtained from the [Gravitational Wave Open Science Center](https://gwosc.org) (GWOSC), a service of the LIGO Laboratory, the LIGO Scientific Collaboration, the Virgo Collaboration and KAGRA (the LVK). The data are released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).
 - **Glitch labels.** These come from the Gravity Spy O3a catalogue (Zenodo record 5649212).
-- **Simulation bank.** It is published as a Kaggle dataset under CC BY 4.0: [StrainGauge BBH waveform bank (SVD-compressed)](https://www.kaggle.com/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed/data). It holds 500,000 IMRPhenomD aligned-spin waveforms as complex64 SVD coefficients to rank 100.
+- **Simulation bank.** It is published as a Kaggle dataset under CC BY 4.0: [StrainGauge BBH waveform bank (SVD compressed)](https://www.kaggle.com/datasets/rajitagrawall/straingauge-bbh-waveform-bank-svd-compressed). It holds 500,000 IMRPhenomD aligned-spin waveforms as complex64 SVD coefficients to rank 100.
 
 Data references:
 - R. Abbott et al. (LVK), "Open data from the third observing run of LIGO, Virgo, KAGRA and GEO", ApJS 267, 29 (2023).
