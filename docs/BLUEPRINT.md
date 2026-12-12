@@ -1590,6 +1590,25 @@ Every number is rendered from `docs/results/phase5/summary.json` (key in bracket
   - The top R2-blip stratum is small (n = 9).
   - The R0 variances above 1 at the band edges are window leakage (06a completion note).
 
+A post hoc breakdown by data stretch, which is not pre-registered, is in 14.11.2.
+
+### 14.11.2 Post hoc breakdown by data stretch (not pre-registered)
+
+**Note (2026-12-12, written after the Phase 5 results were seen).** This section is produced by `scripts/phase5_post_hoc.py`, run on the 06b outputs by `notebooks/07_phase5_post_hoc.ipynb`. It is descriptive and not pre-registered. It changes no frozen item, no pre-registered result, and neither `summary.json` nor its analysis.
+- **(a) Cutoffs chosen after the results.** The status cutoffs (clean below 0.1, bad above 0.9, at least 4 R1 windows per bin) and the edge cutoff (`s_a_start` < 0.3 s) were chosen after seeing the results.
+- **(b) The R1 columns are circular.** A bin's status comes from the detector's own R1 S_A flags. Only the R2 columns are a comparison.
+- **(c) Bins approximate the blocks.** Bins are floor(target_gps / 4096), an approximation of the A20 blocks. R0 has no GPS time.
+- **(d) Groups are not matched.** The status groups are not matched on glitch strength or SNR, so bias differences between statuses are confounded by composition.
+- **(e) Verdicts unchanged.** The cause of the bad stretches is not identified. The pre-registered verdicts are unchanged, and E1 stays failed.
+- **Detector index.** `s_a_detector` is the row index of the datum. Datums are stacked in the release's detector order: `load_release` in `straingauge/evaluate/release.py` sets `dets = tuple(cfg["detectors"])`, which is `['H1', 'L1']` in the weights' training config. `straingauge.robustness.detect.s_a` returns `np.unravel_index(...)` over those rows as `"detector"`. So index 0 is H1 and index 1 is L1.
+- **Gated posteriors.** These exist only for S_A-flagged rows, because M2 gates S_A flags. The gated median is "—" for a group with no gated row.
+
+<!-- BEGIN GENERATED: phase5 post hoc -->
+
+(Rendered from `docs/results/phase5/post_hoc.json` once it is available.)
+
+<!-- END GENERATED: phase5 post hoc -->
+
 
 ## 15. Risks and Mitigations
 
