@@ -126,3 +126,11 @@ def test_render_markers(tmp_path):
     nomark.write_text("no markers")
     with pytest.raises(ph.GuardError, match="markers"):
         ph.write_render("z", nomark)
+
+
+def test_perm_text():
+    assert (
+        ph.perm_text({"p": 0.0, "n_shuffles": 2000})
+        == "none of 2000 shuffles reached the observed value"
+    )
+    assert ph.perm_text({"p": 0.25, "n_shuffles": 2000}) == "p = 0.25 over 2000 shuffles"
