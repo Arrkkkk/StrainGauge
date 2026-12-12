@@ -1562,11 +1562,13 @@ Everything except E1 to E4 is descriptive.
 | R2-scatter | 0 | 7.075 | 7.667 | 1.332 | 1.077 | 1.115 | 1.122 | 1.064 | 1.033 |
 | R2-scatter | 1 | 1.327 | 1.279 | 1.251 | 1.093 | 1.041 | 1.061 | 1.017 | 1.120 |
 
+**Note (2026-12-12, written after the results were seen).** `scripts/summarise_phase5.py` gained a `--from-summary` render path after the results were seen. It renders `summary.json` and changes no analysis.
+
 ### 14.11.1 Reading
 
-Every number is rendered from `docs/results/phase5/summary.json` (key in brackets). Bias is the median |median − truth| / std of M_c.
+Every number is rendered from `docs/results/phase5/summary.json` (key in brackets). Bias is the median over rows of |posterior median − truth| / posterior std of M_c, where the std is that of the same posterior's 1,000 samples: ungated, gated or oracle, as labelled. It is computed by `posterior_metrics` in `scripts/summarise_phase5.py` as `z = np.abs(med - truth) / std`, with `std` from `_posterior` in `scripts/phase5_run.py` as `samples.std(axis=0)`. E4's u is scaled by the ungated posterior std (`e4_u`). There is no clean partner in Phase 5, so this is not the clean-posterior std used in Phase 4.
 
-- **(a) Tests.** E1 is not rejected (`tests.E1.reject_h0`; rate 0.496, p = 1). E2, E3 and E4 are rejected (`tests.E2/E3/E4.reject_h0`; p = 3.33e-111, 6.59e-262, 1.25e-12).
+- **(a) Tests.** E1 is not rejected (`tests.E1.reject_h0`; rate 0.496, p = 1). E2, E3 and E4 are rejected (`tests.E2/E3/E4.reject_h0`; p = 3.33e-111, 6.59e-262, 1.25e-12). STOP 3 and the A10 cost check fired in earlier selection runs and led to amendment A20, made before any score existed; no STOP condition fired in the final run.
 - **(b) Flag rates.**
   - The M1 retained fraction is 0.989 on R0 and 0.504 on R1 (`arms.R0/R1.m1_retained_fraction`).
   - On R1, S_A flags 0.466, S_B 0.448 and S_C 0.008 of the rows (`arms.R1.tpr_S_A/S_B/S_C`).
@@ -1581,9 +1583,9 @@ Every number is rendered from `docs/results/phase5/summary.json` (key in bracket
   - On the gated rows, the gated M_c bias is 0.861, between ungated 2.37 and oracle 0.603.
   - The M_c max P-P deviation is 0.0956, between 0.272 and 0.0253 (`arms.R2-blip.m2`, `arms.R2-blip.oracle`).
   - E4's u is scaled by the ungated posterior std (14.10 item 7).
-- **(g) M2 on R2-scatter.** On the 865 gated rows the M_c bias changes from 1.43 to 1.23, a smaller improvement than on R2-blip (`arms.R2-scatter.m2`).
+- **(g) M2 on R2-scatter.** On the 865 gated rows the M_c bias changes from 1.43 to 1.23, a smaller improvement than on R2-blip (`arms.R2-scatter.m2`). On the 466 gated R1 rows the M_c bias goes from 0.696 to 0.680 (no uncertainty was computed) (`arms.R1.m2`).
 - **(h) Limitations.**
-  - The R2-blip arm has n = 367, below the pre-registered 1,000, under amendment A20, which was made after the eligibility counts were seen and before any score existed (`arms.R2-blip.n`).
+  - R2-blip n is below the pre-registered 1,000 because of amendment A20 (a 150-block Blip set; the catalogue upper bound is 367), made after eligibility counts were seen and before any score existed (`arms.R2-blip.n`).
   - The injections use the detector response at the reference time (amendment 1).
   - The top R2-blip stratum is small (n = 9).
   - The R0 variances above 1 at the band edges are window leakage (06a completion note).
