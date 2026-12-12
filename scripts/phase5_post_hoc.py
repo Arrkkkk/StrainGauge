@@ -209,8 +209,53 @@ def render(ph: Mapping[str, Any]) -> str:
         lines.append(
             f"- {a}: H1 {d['all']['0']}, L1 {d['all']['1']} / H1 {d['S_A_flagged']['0']}, L1 {d['S_A_flagged']['1']}"
         )
-    lines += ["", END]
+    lines += ["", *reading(ph), "", END]
     return "\n".join(lines)
+
+
+def reading(ph: Mapping[str, Any]) -> list[str]:
+    """The 14.11.2 reading, every number rendered from ``post_hoc.json``."""
+    A, b, p, d = ph["arms"], ph["bins_by_status"], ph["permutation"], ph["s_a_detector"]
+
+    def g(a: str, s: str, k: str) -> str:
+        return fmt(A[a].get(s, {}).get(k))
+
+    pv = (
+        f"none of {p['n_shuffles']} shuffles reached the observed value"
+        if p["p"] == 0
+        else f"p = {fmt(p['p'])} over {p['n_shuffles']} shuffles"
+    )
+    fl = lambda a: f"H1 {d[a]['S_A_flagged']['0']}, L1 {d[a]['S_A_flagged']['1']}"  # noqa: E731
+
+    def cb(a):
+        return (
+            f"{a} clean {g(a, 'clean', 'mc_bias_median_ungated')} ungated / {g(a, 'clean', 'mc_bias_median_gated')} gated (n_gated {g(a, 'clean', 'n_gated')}), "
+            f"bad {g(a, 'bad', 'mc_bias_median_ungated')} / {g(a, 'bad', 'mc_bias_median_gated')} (n_gated {g(a, 'bad', 'n_gated')})"
+        )  # noqa: E731
+
+    sc = [s for s in A["R2-scatter"] if s not in ("all", "no_R1")]
+    return [
+        "**Reading** (generated from `post_hoc.json`; keys in brackets; status labels as defined above).", "",
+        f"- **(f) Stretch structure.** The R1 bins are clean {b['clean']}, mixed {b['mixed']} and bad {b['bad']}, with {b['R1_n<4']} bins having fewer than 4 R1 windows (`bins_by_status`). "
+        f"Across {p['n_bins']} bins, the per-bin R1 S_A flag rates have variance {fmt(p['observed_variance'])}; {pv} (`permutation.n_bins`, `observed_variance`, `n_shuffles`, `p`). "
+        "The variance is `np.var` with its default ddof 0 (`permutation` in `scripts/phase5_post_hoc.py`).",
+        f"- **(g) Detector on clean stretches.** On clean stretches the S_A and S_B flag rates are {g('R2-blip', 'clean', 'flag_rate_S_A')} and {g('R2-blip', 'clean', 'flag_rate_S_B')} on R2-blip (n = {g('R2-blip', 'clean', 'n')}), "
+        f"and {g('R2-scatter', 'clean', 'flag_rate_S_A')} and {g('R2-scatter', 'clean', 'flag_rate_S_B')} on R2-scatter (n = {g('R2-scatter', 'clean', 'n')}) (`arms.R2-blip.clean`, `arms.R2-scatter.clean`). "
+        f"On R1 clean they are {g('R1', 'clean', 'flag_rate_S_A')} and {g('R1', 'clean', 'flag_rate_S_B')} (n = {g('R1', 'clean', 'n')}; `arms.R1.clean`). The R1 S_A rate is circular, because status is defined by R1 S_A, and the R1 S_B rate is only partly independent of it.",
+        f"- **(h) Start-of-window peak.** The share of windows with the S_A peak in the first 0.3 s is, bad against clean, {g('R1', 'bad', 'edge_share_all')} against {g('R1', 'clean', 'edge_share_all')} on R1, "
+        f"{g('R2-blip', 'bad', 'edge_share_all')} against {g('R2-blip', 'clean', 'edge_share_all')} on R2-blip and {g('R2-scatter', 'bad', 'edge_share_all')} against {g('R2-scatter', 'clean', 'edge_share_all')} on R2-scatter. "
+        f"The simulated baseline is {g('R0', 'all', 'edge_share_all')} on R0 (`arms.*.{{bad,clean}}.edge_share_all`, `arms.R0.all.edge_share_all`).",
+        f"- **(i) Detector index.** The S_A-flagged rows peak in R1 at {fl('R1')}, in R2-blip at {fl('R2-blip')} and in R2-scatter at {fl('R2-scatter')} (`s_a_detector.*.S_A_flagged`).",
+        f"- **(j) Estimator by stretch.** The M_c bias medians are: {cb('R1')}; {cb('R2-blip')}; {cb('R2-scatter')} (`arms.*.{{clean,bad}}.mc_bias_median_ungated`, `mc_bias_median_gated`, `n_gated`). "
+        "A gated value of — means the group has no S_A-flagged row (n_gated = 0).",
+        "- **(k) Not concluded.**",
+        "  - The cause of the bad stretches is not identified.",
+        "  - It is not determined whether those stretches are noisy or are mishandled by the pipeline.",
+        f"  - The status groups are not matched on glitch strength or SNR. R2-scatter no_R1 has ungated M_c bias {g('R2-scatter', 'no_R1', 'mc_bias_median_ungated')} (n = {g('R2-scatter', 'no_R1', 'n')}), "
+        "against " + ", ".join(f"{g('R2-scatter', s, 'mc_bias_median_ungated')} ({s})" for s in sc) + " in the other scatter groups. This is a composition effect that this table cannot separate.",
+        f"  - The clean-stretch R2 groups have n = {g('R2-blip', 'clean', 'n')} (R2-blip) and {g('R2-scatter', 'clean', 'n')} (R2-scatter).",
+        "  - The pre-registered verdicts are unchanged, and E1 stays failed.",
+    ]  # fmt: skip
 
 
 def write_render(block: str, path: Path) -> None:
