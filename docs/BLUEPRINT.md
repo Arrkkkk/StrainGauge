@@ -1515,6 +1515,12 @@ Changes: (1) Block selection (replaces the ranking rule of item 4 and A10): each
 
 **Clarifications to A20 (2026-12-12; they do not change A20).** (i) The ranking counts exclude A8 and the NaN scan, which are applied afterwards, so an arm can end slightly below its ranked count; STOP 3 still guards 300. (ii) A8 is checked against a block of the glitch's own class set. (iii) If fewer than 150 blocks hold any surviving Blip, the Blip set is all of them. (iv) The scatter set takes blocks in ranked order until the cumulative post-exclusion count is at least 1,100; STOP if that is not reached within 60 blocks; the 220-block union cap is checked after both sets are built.
 
+**06a completion note (2026-12-12, recorded after notebook 06a completed and before any score exists).**
+1. **06a completed.** The NaN scan removed no rows from any arm. All datums are finite and have the expected shape. The arm sizes are in the selection record.
+2. **STOP condition 4 has no numeric criterion.** Item 8 says "the data convention cannot be reproduced for real strain", and neither the frozen text nor `scripts/phase5_check_convention.py` gives a numeric criterion for it; the script is a shape and finiteness gate. The per-band whitened variances it prints are descriptive and are reported in 14.11, not tested. No tolerance is introduced after seeing them.
+3. **Reading, recorded before any score.** Real strain passes through the simulator's whitening route unchanged (item 5), so the convention was reproduced and STOP 4 is not triggered.
+4. **For information.** The R0 variances above 1 in the lowest and highest bands come from Tukey-window leakage in the simulator's own route: the steep low-frequency PSD wall, and narrow lines at high frequency. This is the same route that produced the 4c and 4d data.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |
