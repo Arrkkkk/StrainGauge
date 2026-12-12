@@ -129,6 +129,6 @@ Data references:
 
 ## Licence and citation
 
-TODO: no licence has been chosen yet (the repository has no LICENSE file).
+The code is released under the [MIT License](LICENSE). The licence covers the code only; the data keep their own terms (GWOSC strain data: CC BY 4.0; Kaggle waveform bank: CC BY 4.0).
 
 If you use this work, please cite the repository and the tagged commit you used.

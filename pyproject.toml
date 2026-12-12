@@ -7,6 +7,7 @@ name = "straingauge"
 version = "0.1.0"
 description = "Robustness of amortized gravitational-wave parameter estimation to non-Gaussian detector noise"
 readme = "README.md"
+license = "MIT"
 authors = [{ name = "Rajit Agrawal" }]
 requires-python = ">=3.11,<3.14"
 dependencies = [
