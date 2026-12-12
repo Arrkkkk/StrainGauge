@@ -1,5 +1,7 @@
 # StrainGauge
 
+[![DOI](https://zenodo.org/badge/github/1488378781.svg)](https://doi.org/10.5281/zenodo.25134072)
+
 How well does an amortized neural posterior estimator for binary black hole gravitational-wave inference hold up when the data contain glitches and drifting noise? Can the failure be detected, and can it be mitigated? StrainGauge is a pre-registered study of those questions. It runs from simulations through to real LIGO O3a data, for aligned-spin binary black holes in the two LIGO detectors.
 
 The full protocol, every amendment and every result are in [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md). Result files are in [`docs/results/`](docs/results/).
@@ -131,4 +133,4 @@ Data references:
 
 The code is released under the [MIT License](LICENSE). The licence covers the code only; the data keep their own terms (GWOSC strain data: CC BY 4.0; Kaggle waveform bank: CC BY 4.0).
 
-If you use this work, please cite the repository and the tagged commit you used.
+To cite this work, use the DOI above (it resolves to the latest release) and name the version or tag you used.

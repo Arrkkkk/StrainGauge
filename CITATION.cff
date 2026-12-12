@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "StrainGauge"
+type: software
+authors:
+  - family-names: Agrawal
+    given-names: Rajit
+repository-code: "https://github.com/Arrkkkk/StrainGauge"
+license: MIT
+version: v1.0.0
+date-released: "2026-12-12"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25134072
+    description: "All versions"
+  - type: doi
+    value: 10.5281/zenodo.25134073
+    description: "v1.0.0"
+abstract: >-
+  How well does an amortized neural posterior estimator for binary black hole
+  gravitational-wave inference hold up when the data contain glitches and drifting
+  noise? Can the failure be detected, and can it be mitigated? StrainGauge is a
+  pre-registered study of those questions. It runs from simulations through to real
+  LIGO O3a data, for aligned-spin binary black holes in the two LIGO detectors.
+keywords:
+  - gravitational waves
+  - simulation-based inference
+  - glitches
+  - robustness
+  - pre-registration
