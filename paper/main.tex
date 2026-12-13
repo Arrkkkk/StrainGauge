@@ -1,0 +1,63 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+% Camera-ready: \usepackage[accepted]{tmlr}; preprint: \usepackage[preprint]{tmlr}.
+
+\input{math_commands.tex}
+\input{numbers}
+
+\usepackage{hyperref}
+\usepackage{url}
+
+\title{TITLE TBD}
+
+% Anonymous submission: the tmlr package hides the author block unless
+% [accepted] or [preprint] is given.
+\author{\name Anonymous authors \\
+      \addr Paper under double-blind review}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+% TODO: one-paragraph abstract.
+\end{abstract}
+
+\section{Introduction}
+% TODO: motivation and contributions C1 to C5.
+
+\section{Related work}
+% TODO: amortized GW inference, glitches, misspecification and OOD detection, pre-registration.
+
+\section{Setup}
+% TODO: estimator, simulator, S_A, S_B, S_C, M1, M2.
+
+\section{Protocol}
+% TODO: pre-registration, frozen thresholds, amendment process, A20.
+
+\section{Simulation results}
+% TODO: Phase 4d results, briefly.
+
+\section{Real-data results}
+% TODO: E1 to E4, the arm table, M2.
+
+\section{Post hoc and replication}
+% TODO: stretch analysis, cutoff sensitivity, O3b if done.
+
+\section{Discussion and limitations}
+% TODO: scope, R2-blip n, detector response, unknown cause, practical advice.
+
+% TODO: remove \nocite{*} once the text cites; it keeps BibTeX happy while refs.bib is empty.
+\nocite{*}
+\bibliography{refs}
+\bibliographystyle{tmlr}
+
+\appendix
+\section{Appendix}
+% TODO: amendment log, per-parameter tables, ROC curves, funnel counts, data selection.
+
+\end{document}

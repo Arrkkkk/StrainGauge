@@ -1,0 +1,25 @@
+name: paper
+
+on:
+  push:
+    paths:
+      - "paper/**"
+      - "scripts/render_paper_numbers.py"
+      - ".github/workflows/paper.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build PDF
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # v4
+        with:
+          root_file: main.tex
+          working_directory: paper
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          if-no-files-found: error
