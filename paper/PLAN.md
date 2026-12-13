@@ -40,6 +40,7 @@ Seven weeks part-time, submission in the week of 25 January 2027. Skipping the O
 - [ ] Write the outline and figure plan
 - [ ] Commit `analysis_plan.md` for Phase 6 (the added analyses and the O3b replication) before running anything
 - [ ] Decide: O3b replication in or out, recorded with a date
+- Phase 6 pre-registration (O3b replication and post hoc O3a analyses) frozen 2026-12-14: BLUEPRINT 14.12
 
 ### Week 3 (28 Dec to 3 Jan): added analyses
 

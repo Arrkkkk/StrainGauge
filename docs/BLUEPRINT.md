@@ -1656,6 +1656,81 @@ S_A argmax detector (index 0 = H1, 1 = L1), all rows / S_A-flagged rows:
 
 <!-- END GENERATED: phase5 post hoc -->
 
+### 14.12 Phase 6 pre-registration (FROZEN 2026-12-14)
+
+**Status: FROZEN on 2026-12-14.** The text of items (a) to (i) must not be edited. Later changes go in dated amendments after this section, each recorded before the scores it concerns exist. The Phase 5 frozen items (14.10 items 0 to 9, amendments A1 to A20) and all Phase 5 results are unchanged.
+
+**Source availability (2026-12-14, metadata only; no data file opened).**
+- **Gravity Spy:** the file list of Zenodo record 5649212 (v1.0.0, DOI 10.5281/zenodo.5649212) includes `H1_O3b.csv` (111,575,139 bytes) and `L1_O3b.csv` (216,062,292 bytes).
+- **GWOSC:** the public run list has run O3b (GPS 1256655618 to 1269363618; H1, L1, V1) with dataset `O3b_4KHZ_R1` (4 kHz sampling, 4,096 s files).
+
+**(a) Purpose.**
+1. Confirmatory replication on O3b of the Phase 5 findings, by the tests F1 to F5 in (e).
+2. Post hoc analyses of the existing O3a outputs, declared in (h) before any of them is computed.
+
+**(b) Frozen inputs.** Identified by sha256:
+- Stage A weights, `e002802c0417605a73df081ad2ccc4f42b6f5d03ce06d24cef76c8cbfee0b7d9`.
+- `docs/results/phase4d/thresholds.json`, `7ab1818eb611c6f303a5260ff852dc82400bf636c28114d9339be1dc0d81e2cd`.
+- `docs/results/phase4c/selection.json`, `fc4a6801a8fbdbc6468b64dbc9d4201cd9bc90c59a9d9f366c64447529bbed33`. Phase 6 uses the same 1,000 injection parameter sets as Phase 5.
+- Flag rule: a score flags a row when score > threshold.
+- The other inputs of 14.10 item 1 are also unchanged: `constants.json`, the A2 profile residual, the code at tag `phase4d-complete`, the GW190521 reference PSD, and every threshold, window, score and mitigation definition. The base seed is the only exception (see (c)).
+
+**(c) Data and arms.**
+- **Strain:** GWOSC O3b open strain at 4,096 Hz, H1 and L1 (CC BY 4.0, cited as GWOSC and the LVK).
+- **Glitch catalogue:** the Gravity Spy O3b classifications, Zenodo record 5649212, files `H1_O3b.csv` and `L1_O3b.csv`.
+- **Arms:**
+  - R1 (glitch-free);
+  - R2-blip and R2-scatter, with glitches in H1.
+- **Construction:** the arms are built with the Phase 5 selection code and rules, unchanged. This includes:
+  - A20: a Blip set of 150 blocks; a scatter set built until it holds at least 1,100 post-exclusion rows, capped at 60 blocks; a union cost cap of 220 blocks;
+  - A7 isolation;
+  - the data-quality and event exclusions.
+- **Seed:** the new base seed is 20261801. It replaces 20261701 wherever 14.10 and its amendments use the base seed.
+- **Size:** the target is n = 1,000 per arm. R2-blip may hold fewer rows under A20, assigned by A12.
+
+**(d) Stretch status.** Frozen from 14.11.2:
+- **Bin:** floor(target_gps / 4096).
+- **Status:** a bin's status comes from its R1 S_A flag rate, over bins with at least 4 R1 windows: clean if the rate is below 0.1, bad if above 0.9, otherwise mixed.
+- **R2 rows:** an R2 row takes the status of its bin. An R2 row whose bin has fewer than 4 R1 windows, or no R1 window, is not in a clean bin.
+
+**(e) Confirmatory tests.** α = 0.05/5 = 0.01 for each test.
+- **F1:** the M1 flag rate (S_A or S_B) on O3b R1 is above 0.05. One-sided exact binomial test, with n = all R1 rows.
+- **F2:** the variance of the per-bin R1 S_A flag rates exceeds a permutation null.
+  - Bins: those with at least 4 R1 windows. Variance: `np.var` with ddof 0.
+  - Null: 2,000 shuffles of the flags across those rows, with `numpy.random.default_rng(20261802)`.
+  - p = (1 + number of shuffles ≥ observed) / 2001.
+- **F3:** the S_A flag rate on R2-blip windows in clean bins is above 0.5. One-sided exact binomial test.
+- **F4:** the S_B flag rate on R2-scatter windows in clean bins is above 0.5. One-sided exact binomial test.
+- **F5:** M2 gating reduces bias on blips, as in Phase 5 E4.
+  - Rows: the S_A-flagged R2-blip rows. For each row, u_i = (|gated median − truth| − |ungated median − truth|) / ungated std, for M_c.
+  - Test: one-sided Wilcoxon signed-rank test that the median of u is below 0 (`zero_method="wilcox"`, as in E4).
+  - At least 100 flagged rows are required; with fewer, F5 is reported as not tested.
+
+**(f) STOP and minimum rules.**
+- STOP if any arm has fewer than 300 eligible rows.
+- STOP if the union exceeds 220 blocks, or the scatter set does not reach 1,100 rows within 60 blocks. No further amendment to the selection is allowed in Phase 6.
+- F3 and F4 each need at least 50 rows in clean bins. With fewer, the test is reported as "underpowered, not tested".
+- STOP if any score is looked at before the Phase 6 analysis code is committed.
+- Phase 5 STOP 4 (data convention) applies as read in the 06a completion note.
+
+**(g) Reporting.**
+- All five results are reported, whatever their outcome.
+- A failed F-test is a finding, not a reason to change any rule.
+- Descriptive extras are labelled descriptive: per-bin tables, edge share, the detector-index split and bias by status.
+
+**(h) Post hoc analyses of the existing O3a outputs.** These are labelled post hoc and written to `docs/results/phase6/posthoc_o3a.json`.
+1. Wilson 95% intervals for every flag rate.
+2. Bootstrap 95% intervals (10,000 resamples, `numpy.random.default_rng(20261803)`) for every median bias and for the M2 changes.
+3. The paired M2 effect: gated against ungated bias on the same gated rows.
+4. The median bias for all five parameters, ungated and gated.
+5. ROC curves of clean R1 against each glitch arm, overall and in clean bins.
+6. The sensitivity of C4 to the status cutoffs 0.05/0.95 and 0.2/0.8, and to bin sizes of 2,048 and 8,192 s.
+
+**(i) Disclosure.**
+- This section was written after the Phase 5 results were seen.
+- The O3b data have not been looked at: the check above read the record and run metadata only, and no O3b strain or catalogue file was opened.
+- Any later change goes in a dated amendment, recorded before the relevant scores exist.
+
 
 ## 15. Risks and Mitigations
 
