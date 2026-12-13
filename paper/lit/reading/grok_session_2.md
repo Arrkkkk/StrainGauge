@@ -12,7 +12,7 @@ CLAIM 1: flow-based models assign higher likelihood to SVHN than CIFAR-10 traini
 
 CLAIM 2: difference in likelihoods explained by location and variances of data and model curvature | LOCATION: Abstract | QUOTE: "explained by the location and variances of the data and the model curvature"
 
-PDF CHECK: pending
+PDF CHECK: yes
 KEY: kirichenko2020why
 
 ARXIV: 2006.08545
@@ -27,7 +27,7 @@ CLAIM 1: flows learn latent representations based on local pixel correlations ra
 
 CLAIM 2: properties enabling high-fidelity generation can detrimentally affect OOD detection | LOCATION: Abstract | QUOTE: "properties that enable flows to generate high-fidelity images can have a detrimental effect on OOD detection"
 
-PDF CHECK: pending
+PDF CHECK: yes
 KEY: nalisnick2019detecting
 
 ARXIV: 1906.02994
@@ -42,7 +42,7 @@ CLAIM 1: thresholds set via bootstrap on empirical distribution of model likelih
 
 CLAIM 2: in-distribution inputs should reside in the typical set but not necessarily high-density regions | LOCATION: Abstract | QUOTE: "In-distribution inputs should reside in the former but not necessarily in the latter"
 
-PDF CHECK: pending
+PDF CHECK: yes
 KEY: mendiratta2026localized
 
 ARXIV: 2611.00234
@@ -57,4 +57,4 @@ CLAIM 1: global likelihood selects less than 5% of the 5 GeV front-face signal a
 
 CLAIM 2: regional score selects more than 95% of the same signal at identical background efficiency | LOCATION: Abstract | QUOTE: "this regional anomaly score selects more than 95% of the signal"
 
-PDF CHECK: pending
+PDF CHECK: yes

@@ -5,7 +5,7 @@ ANSWER: The paper trains a normalizing flow on Gravity Spy glitches and uses it 
 NOTE: Does: Jointly models signal and glitch parameters and uses Bayesian model selection to identify the preferred model. Data: simulated signal-plus-glitch injections and real glitches. Differs from us: It uses joint glitch modelling rather than a frozen simulation-calibrated alarm followed by abstention or gating. Cite in: Related work.
 CLAIM 1: Median sampling wall time was 30 hours for the joint signal-plus-glitch model versus 0.5 hours for the signal-only model over 25 test cases. | LOCATION: Section IV.E | QUOTE: "median sampling wall times (over our 25 test cases) of 6, 0.5, and 30 hours respectively."
 CLAIM 2: A positive log Bayes factor indicates that the glitch model is preferred. | LOCATION: Section IV.A.1 | QUOTE: "A log Bayes factor greater than 0 implies that the glitch model is favoured."
-PDF CHECK: pending
+PDF CHECK: yes
 KEY: dooney2025deepextractor
 ARXIV: 2501.18423
 ACCESS: full text
@@ -13,7 +13,7 @@ ANSWER: DeepExtractor predicts the stationary noise component in the data and su
 NOTE: Does: Reconstructs and subtracts predicted detector noise rather than gating a detected time window. Data: simulated glitches in simulated noise, real glitches, and real events. Differs from us: It does not directly evaluate abstention or gating as competing mitigations. Cite in: Related work.
 CLAIM 1: DeepExtractor subtracts its predicted noise output from the input strain to obtain the reconstructed component. | LOCATION: Section III.A.2 | QUOTE: "subtract the model output \hat{n}(t) from h(t)"
 CLAIM 2: The paper identifies gated-signal reconstruction as the role of the cited NNETFIX method, not as a direct DeepExtractor comparison. | LOCATION: Section II.B | QUOTE: "NNETFIX addresses signal reconstruction when portions are gated due to glitches."
-PDF CHECK: pending
+PDF CHECK: yes
 KEY: sun2024efficient
 ARXIV: 2312.08122
 ACCESS: full text
@@ -21,7 +21,7 @@ ANSWER: Training the normalizing flow with glitches does not establish that a gl
 NOTE: Does: Uses a temporal and time-spectral fusion normalizing flow trained separately for glitch types. Data: simulated. Differs from us: It does not freeze a simulation-calibrated detector and test its alarm calibration on real O3a noise and glitches. Cite in: Setup.
 CLAIM 1: The authors train separate models for different glitch types. | LOCATION: Section II.A | QUOTE: "we conducted separate training for each glitch type."
 CLAIM 2: Practical deployment still requires calibration, strain-data distribution, and signal identification. | LOCATION: Section III.B | QUOTE: "additional time for calibration, strain data distribution, and signal identification must be considered."
-PDF CHECK: pending
+PDF CHECK: yes
 KEY: ward2022robust
 ARXIV: 2210.06564
 ACCESS: full text
@@ -29,4 +29,4 @@ ANSWER: RNPE handles simulator–data mismatch by explicitly modelling an error 
 NOTE: Does: Adds an explicit discrepancy model and denoising step to make neural posterior estimation robust to simulator misspecification. Data: simulated. Differs from us: It studies artificial misspecification with summary statistics rather than real LIGO O3a noise and Gravity Spy glitches. Cite in: Discussion.
 CLAIM 1: RNPE explicitly models discrepancies between observed data and simulations. | LOCATION: Section 2.1 | QUOTE: "we can explicitly model discrepancies between the observed data and simulations"
 CLAIM 2: RNPE has greater computational cost than NPE because it requires an additional MCMC step. | LOCATION: Section 6 | QUOTE: "RNPE is more computationally costly than NPE, requiring an additional MCMC step"
-PDF CHECK: pending
+PDF CHECK: yes

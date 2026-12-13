@@ -12,7 +12,7 @@ CLAIM 1: Analyzed eight GWTC-1 events with close agreement to standard codes. | 
 
 CLAIM 2: Inference times reduced from O(day) to 20 seconds per event. | LOCATION: Abstract | QUOTE: "inference times reduced from O(day) to 20 seconds per event"
 
-PDF CHECK: pendingKEY: dax2023neural
+PDF CHECK: yesKEY: dax2023neural
 
 ARXIV: 2210.05686
 
@@ -26,7 +26,7 @@ CLAIM 1: Median sample efficiency ≈10% (two orders better than standard sample
 
 CLAIM 2: Ten-fold reduction in statistical uncertainty in the log evidence. | LOCATION: Abstract | QUOTE: "ten-fold reduction in the statistical uncertainty in the log evidence"
 
-PDF CHECK: pendingKEY: kofler2026flexible
+PDF CHECK: yesKEY: kofler2026flexible
 
 ARXIV: 2512.02968
 
@@ -40,7 +40,7 @@ CLAIM 1: Improves median sample efficiency on real events from 1.4% to 4.2%. | L
 
 CLAIM 2: Analyzes 48 O3 BBHs under a wide range of analysis configurations. | LOCATION: Abstract | QUOTE: "analyze 48 gravitational-wave events from the third LIGO-Virgo-KAGRA"
 
-PDF CHECK: pendingKEY: zevin2017gravity
+PDF CHECK: yesKEY: zevin2017gravity
 
 ARXIV: 1611.04596
 
@@ -54,7 +54,7 @@ CLAIM 1: Volunteers categorize images into pre-identified morphological classes 
 
 CLAIM 2: Machine learning algorithms are trained on human-classified examples. | LOCATION: Abstract | QUOTE: "machine learning algorithms are used to categorize images after being trained"
 
-PDF CHECK: pendingKEY: edy2021issues
+PDF CHECK: yesKEY: edy2021issues
 
 ARXIV: 2101.07743
 
@@ -68,7 +68,7 @@ CLAIM 1: Posterior remains unbiased but errors are under- or overestimated. | LO
 
 CLAIM 2: Errors several times worse for signals lasting tens of seconds or longer. | LOCATION: Abstract | QUOTE: "errors from non-stationary data containing signals lasting tens of seconds or longer will be several times worse"
 
-PDF CHECK: pendingKEY: payne2022curious
+PDF CHECK: yesKEY: payne2022curious
 
 ARXIV: 2206.11932
 
@@ -82,7 +82,7 @@ CLAIM 1: Evidence for spin-precession localizes to LIGO Livingston 20–50 Hz da
 
 CLAIM 2: Support for spin-precession depends sensitively on the glitch modeling. | LOCATION: Abstract | QUOTE: "the support for spin-precession depends sensitively on the glitch modeling"
 
-PDF CHECK: pendingKEY: kapoor2022leakage
+PDF CHECK: yesKEY: kapoor2022leakage
 
 ARXIV: 2207.07048
 
@@ -96,4 +96,4 @@ CLAIM 1: Survey finds 17 fields with leakage errors affecting 329 papers. | LOCA
 
 CLAIM 2: Propose model info sheets that address all types of leakage identified. | LOCATION: Abstract | QUOTE: "propose model info sheets for reporting scientific claims based on ML models"
 
-PDF CHECK: pending
+PDF CHECK: yes

@@ -9,7 +9,7 @@ ANSWER: <2-3 sentences answering the paper's question>
 NOTE: Does: <one sentence>. Data: <simulated / real noise / real glitches / real events>. Differs from us: <one sentence>. Cite in: <Intro / Related work / Setup / Discussion>.
 CLAIM 1: <fact> | LOCATION: <section/figure/table> | QUOTE: "<at most 15 words>"
 CLAIM 2: <fact> | LOCATION: <section/figure/table> | QUOTE: "<at most 15 words>"
-PDF CHECK: pending
+PDF CHECK: yes
 
 Papers:
 xiong2025robust | 2405.09475 | Question: when a flow trained on Gaussian noise meets glitches, how much does it degrade, and do the authors detect the glitches or only measure the damage?
@@ -28,7 +28,7 @@ CLAIM 1: Normalizing flow yields posteriors closer to injection than bilby when 
 
 CLAIM 2: Only the nature of the glitch itself affects the rationality of the inferred results. | LOCATION: Abstract | QUOTE: "the nature of the glitch itself is the only factor that can affect the rationality"
 
-PDF CHECK: pendingKEY: wildberger2023adapting
+PDF CHECK: yesKEY: wildberger2023adapting
 
 ARXIV: 2211.08801
 
@@ -42,7 +42,7 @@ CLAIM 1: Synthetic-PSD DINGO matches Oracle performance on all 37 real O3 events
 
 CLAIM 2: A single early-O3 PSD plus O2 data suffices to forecast the full-run PSD distribution. | LOCATION: Abstract | QUOTE: "plus just a single PSD from the beginning of the third (O3)"
 
-PDF CHECK: pendingKEY: cirfeta2026stresstesting
+PDF CHECK: yesKEY: cirfeta2026stresstesting
 
 ARXIV: 2608.15166
 
@@ -56,4 +56,4 @@ CLAIM 1: Representation-coherent rescoring changes 4,676 of 10,372 paired dispos
 
 CLAIM 2: Two-null PEM endpoint shows no Robust–Background enrichment (p=1.000). | LOCATION: Abstract | QUOTE: "no resolved ROBUST-BACKGROUND enrichment (p=1.000)"
 
-PDF CHECK: pending
+PDF CHECK: yes

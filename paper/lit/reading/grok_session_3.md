@@ -12,7 +12,7 @@ CLAIM 1: median sampling wall times 6, 0.5 and 30 hours for glitch-only, signal-
 
 CLAIM 2: joint model preferred for majority of test cases with both signal and glitch | LOCATION: Discussion and Conclusions | QUOTE: "joint signal+glitch model was favoured for the majority of our test glitches"
 
-PDF CHECK: pendingKEY: dooney2025deepextractor
+PDF CHECK: yesKEY: dooney2025deepextractor
 
 ARXIV: 2501.18423
 
@@ -26,7 +26,7 @@ CLAIM 1: median mismatch 0.3 % for DeepExtractor versus 1.9 % for BayesWave | LO
 
 CLAIM 2: reconstructs one glitch sample in approximately 0.1 seconds on a CPU | LOCATION: Abstract | QUOTE: "reconstructing one glitch sample in approximately 0.1 seconds on a CPU"
 
-PDF CHECK: pendingKEY: sun2024efficient
+PDF CHECK: yesKEY: sun2024efficient
 
 ARXIV: 2312.08122
 
@@ -40,7 +40,7 @@ CLAIM 1: TTSF-NF accuracy comparable to traditional non-glitch sampling | LOCATI
 
 CLAIM 2: processing times on the order of milliseconds | LOCATION: Abstract | QUOTE: "boasting processing times on the order of milliseconds"
 
-PDF CHECK: pendingKEY: ward2022robust
+PDF CHECK: yesKEY: ward2022robust
 
 ARXIV: 2210.06564
 
@@ -54,4 +54,4 @@ CLAIM 1: naïve NPE leads to unreliable inference under misspecification | LOCAT
 
 CLAIM 2: RNPE simultaneously achieves model criticism and robust inference | LOCATION: Abstract | QUOTE: "extension of NPE to simultaneously achieve both these aims"
 
-PDF CHECK: pending
+PDF CHECK: yes
