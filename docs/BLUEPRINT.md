@@ -1771,6 +1771,12 @@ These notes follow the frozen items (a) to (i) and do not edit them.
 - **Tests.** `tests/test_phase6.py` and `tests/test_real_config.py` use synthetic fixtures only.
 - **Notebooks.** `notebooks/08a_phase6_prepare.ipynb`, `08b_phase6_score.ipynb` and `09_phase6_posthoc_o3a.ipynb`. 08b refuses a pinned commit that lacks `scripts/phase6_analyse.py` or does not descend from tag `phase6-prereg`.
 
+**Verify-stage fix and notebook exit codes (2026-12-14).** These changes were made after commit a62330b (tag `phase6-code`) and before any O3b data was opened. The analysis code is unchanged.
+- **The failure.** Notebook 08a stopped in the metadata check. `phase5_fetch.py verify` had passed the dataset name `O3b_4KHZ_R1` to `gwosc.datasets.run_segment`, and GWOSC answered 404 "Run 'O3b_4KHZ_R1' not found": the name is a dataset of run O3b, not a run.
+- **The fix.** `verify` now reads the run's metadata with `gwosc.api.v2.fetch_run` under the run name (the config's existing `run` key: O3a or O3b). It checks the run's GPS span against the config, then reads the run's dataset list from its `datasets_url`. It stops (STOP 7) unless the configured dataset is listed with the same span. It reads metadata only, never a strain or catalogue file. Run against live GWOSC on 2026-12-14, both configurations passed: O3a and `O3a_4KHZ_R1` span 1238166018 to 1253977218, and O3b and `O3b_4KHZ_R1` span 1256655618 to 1269363618.
+- **Notebooks.** In 08a, 08b and 09, every shell step now runs through `subprocess.run(..., check=True)`, so a non-zero exit code stops the notebook. The one exception is the first `select` in 08a: its diagnostics are printed first, and the cell then fails on its exit code. Notebook 09 had already run; only this change was made to it, and it was not rerun.
+- **Unchanged.** `scripts/phase6_analyse.py`, `scripts/phase6_posthoc_o3a.py`, and the selection, datum, score and STOP code.
+
 
 ## 15. Risks and Mitigations
 

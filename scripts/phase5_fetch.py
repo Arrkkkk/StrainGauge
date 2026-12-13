@@ -12,8 +12,9 @@ Stages:
   dq        CBC_CAT1 passing segments per detector over O3a
   nan       NaN intervals per detector for a list of 4,096 s blocks (strain is fetched
             in memory, scanned and discarded)
-  verify    (Phase 6) metadata only: the GWOSC dataset's GPS span matches the run
-            configuration; no data file is opened
+  verify    (Phase 6) metadata only: the GWOSC run's GPS span matches the run
+            configuration and the run lists the configured strain dataset with the same
+            span; no data file is opened
 
 ``--config`` (Phase 6, BLUEPRINT 14.12) takes the catalogue files and the GPS span from
 a run configuration; without it they are the Phase 5 (O3a) values.
@@ -109,16 +110,39 @@ def fetch_block(block: float, detectors=DETECTORS) -> tuple[np.ndarray, float]:
     return np.stack(out), float(block)
 
 
-def verify_dataset(dataset: str, span) -> None:
-    """Metadata only: the GWOSC run segment of ``dataset`` equals ``span`` (STOP 7)."""
-    from gwosc.datasets import run_segment
+def verify_dataset(run: str, dataset: str, span, api=None) -> dict:
+    """Metadata only (no strain or catalogue file): STOP 7 unless the GWOSC run ``run``
+    spans ``span`` and lists the strain dataset ``dataset``, whose span also equals ``span``.
 
-    got = tuple(int(x) for x in run_segment(dataset))
-    if got != tuple(int(x) for x in span):
+    Uses ``gwosc.api.v2.fetch_run`` (the run's metadata) and ``fetch_json`` on the run's
+    ``datasets_url``; ``api`` replaces that module in tests. Returns what was checked.
+    """
+    if api is None:
+        from gwosc.api import v2 as api
+
+    want = tuple(int(x) for x in span)
+    meta = api.fetch_run(run)
+    got_run = (int(meta["gps_start"]), int(meta["gps_end"]))
+    if got_run != want:
         raise StopCondition(
-            f"STOP condition 7: {dataset} spans {got}, the configuration {tuple(span)}"
+            f"STOP condition 7: run {run} spans {got_run}, the configuration {want}"
         )
-    logging.info("%s spans %s", dataset, got)
+    listed = api.fetch_json(meta["datasets_url"])
+    names = {d["name"]: d for d in listed.get("results", [])}
+    if dataset not in names:
+        raise StopCondition(
+            f"STOP condition 7: run {run} has no dataset {dataset} (found {sorted(names)})"
+        )
+    d = names[dataset]
+    got_ds = (int(d["gps_start"]), int(d["gps_end"]))
+    if got_ds != want:
+        raise StopCondition(
+            f"STOP condition 7: dataset {dataset} spans {got_ds}, the configuration {want}"
+        )
+    res = {"run": run, "run_gps": list(got_run), "dataset": dataset, "dataset_gps": list(got_ds),
+           "datasets_in_run": sorted(names), "duration_s": d.get("duration")}  # fmt: skip
+    print(json.dumps(res))
+    return res
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -141,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.stage == "dq":
         fetch_dq(a.out, cfg.gps)
     elif a.stage == "verify":
-        verify_dataset(cfg.gwosc_dataset, cfg.gps)
+        verify_dataset(cfg.run, cfg.gwosc_dataset, cfg.gps)
     else:
         fetch_nan(a.out, [float(b) for b in json.loads(a.blocks.read_text())])
     return 0
