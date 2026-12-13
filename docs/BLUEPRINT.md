@@ -1660,6 +1660,8 @@ S_A argmax detector (index 0 = H1, 1 = L1), all rows / S_A-flagged rows:
 
 **Status: FROZEN on 2026-12-14.** The text of items (a) to (i) must not be edited. Later changes go in dated amendments after this section, each recorded before the scores it concerns exist. The Phase 5 frozen items (14.10 items 0 to 9, amendments A1 to A20) and all Phase 5 results are unchanged.
 
+Correction (2026-12-14, before the section was tagged and before any O3b data was opened or any (h) analysis computed): (h) item 6 now defines C4, which was undefined in the first commit (5126f5a). No other text changed.
+
 **Source availability (2026-12-14, metadata only; no data file opened).**
 - **Gravity Spy:** the file list of Zenodo record 5649212 (v1.0.0, DOI 10.5281/zenodo.5649212) includes `H1_O3b.csv` (111,575,139 bytes) and `L1_O3b.csv` (216,062,292 bytes).
 - **GWOSC:** the public run list has run O3b (GPS 1256655618 to 1269363618; H1, L1, V1) with dataset `O3b_4KHZ_R1` (4 kHz sampling, 4,096 s files).
@@ -1724,7 +1726,7 @@ S_A argmax detector (index 0 = H1, 1 = L1), all rows / S_A-flagged rows:
 3. The paired M2 effect: gated against ungated bias on the same gated rows.
 4. The median bias for all five parameters, ungated and gated.
 5. ROC curves of clean R1 against each glitch arm, overall and in clean bins.
-6. The sensitivity of C4 to the status cutoffs 0.05/0.95 and 0.2/0.8, and to bin sizes of 2,048 and 8,192 s.
+6. The sensitivity of the stretch-status finding of 14.11.2 (claim C4 in paper/claims.md: false alarms cluster in particular stretches of data, and on clean stretches the detector separates glitches from clean noise) to the status cutoffs 0.05/0.95 and 0.2/0.8, and to bin sizes of 2,048 and 8,192 s.
 
 **(i) Disclosure.**
 - This section was written after the Phase 5 results were seen.
