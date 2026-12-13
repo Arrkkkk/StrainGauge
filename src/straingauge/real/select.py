@@ -205,13 +205,14 @@ def isolated(i: int, peak: np.ndarray, snr: np.ndarray) -> bool:
     return not near.any()
 
 
-def permute(peaks: np.ndarray, class_id: int) -> np.ndarray:
+def permute(peaks: np.ndarray, class_id: int, base_seed: int = BASE_SEED) -> np.ndarray:
     """Indices of ``peaks`` sorted by GPS time, then permuted.
 
-    The permutation uses ``SeedSequence([20261701, 9003, class_id])``.
+    The permutation uses ``SeedSequence([base_seed, 9003, class_id])``; ``base_seed`` is
+    20261701 in Phase 5 and 20261801 in Phase 6 (14.12 (c)).
     """
     order = np.argsort(peaks, kind="stable")
-    rng = np.random.default_rng(np.random.SeedSequence([BASE_SEED, SEED_PERMUTATION, class_id]))
+    rng = np.random.default_rng(np.random.SeedSequence([base_seed, SEED_PERMUTATION, class_id]))
     return order[rng.permutation(len(order))]
 
 
@@ -222,9 +223,11 @@ def draw_r1(
     nan: Mapping[str, Sequence[Sequence[float]]],
     events: np.ndarray,
     n: int = N_TARGET,
+    base_seed: int = BASE_SEED,
 ) -> tuple[np.ndarray, dict[str, int]]:
-    """R1 window centres [<= n] in draw order and the rejection counts per rule."""
-    rng = np.random.default_rng(np.random.SeedSequence([BASE_SEED, SEED_R1]))
+    """R1 window centres [<= n] in draw order and the rejection counts per rule
+    (``SeedSequence([base_seed, 9002])``)."""
+    rng = np.random.default_rng(np.random.SeedSequence([base_seed, SEED_R1]))
     blocks = np.asarray(sorted(blocks), float)
     peaks = np.sort(np.asarray(all_peaks, float))
     acc: list[float] = []
@@ -336,6 +339,7 @@ def select_rows(
     scatter_min_rows: int = A20_SCATTER_MIN_ROWS,
     scatter_max_blocks: int = A20_SCATTER_MAX_BLOCKS,
     union_cap: int = A20_UNION_CAP,
+    base_seed: int = BASE_SEED,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Selection table (one dict per arm row) and the JSON record.
 
@@ -348,6 +352,8 @@ def select_rows(
     dq : detector -> CBC_CAT1 passing segments [(start, end), ...] (GPS s).
     nan : detector -> NaN intervals [(start, end), ...] (GPS s).
     headline_rows : the 4c headline rows in selection order.
+    base_seed : base seed of the glitch permutation and the R1 draw (Phase 5:
+        20261701; Phase 6: 20261801). Nothing else depends on the run.
 
     Raises
     ------
@@ -408,7 +414,7 @@ def select_rows(
                 continue
             keep.append(i)
         keep = np.array(keep, int)
-        chosen = keep[permute(peak[keep], CLASS_ID[c])][:n_target] if len(keep) else keep
+        chosen = keep[permute(peak[keep], CLASS_ID[c], base_seed)][:n_target] if len(keep) else keep
         counts["eligible"] = int(len(keep))
         arm = f"R2-{c}"
         left = int(len(idx))
@@ -425,7 +431,7 @@ def select_rows(
                 "gravityspy_id": str(cat["gravityspy_id"][i]), "omicron_snr": float(snr[i]),
                 "start_time": float(start_t[i]), "duration": float(cat["duration"][i]),
             })  # fmt: skip
-    centres, rej = draw_r1(blocks, peak, dq, nan, events, n_target)
+    centres, rej = draw_r1(blocks, peak, dq, nan, events, n_target, base_seed)
     record["arms"]["R1"] = {
         "n": int(min(len(centres), len(rows))),
         "counts": {"accepted": int(len(centres)), **{f"rejected_{k}": v for k, v in rej.items()}},

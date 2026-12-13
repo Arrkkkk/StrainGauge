@@ -89,12 +89,14 @@ def r0_noise(
     detectors: Sequence[str],
     seg: Mapping[str, Any],
     row: int,
+    base_seed: int = BASE_SEED,
 ) -> np.ndarray:
-    """R0 coloured noise [D, n_t] from the reference PSD, SeedSequence([20261701, 9000, row])."""
+    """R0 coloured noise [D, n_t] from the reference PSD, SeedSequence([base_seed, 9000, row])
+    (base_seed 20261701 in Phase 5, 20261801 in Phase 6)."""
     from ..sim.noise import coloured_noise
 
     fs, n_t = seg["sample_rate"], int(seg["duration"] * seg["sample_rate"])
-    rng = np.random.default_rng(np.random.SeedSequence([BASE_SEED, SEED_R0, int(row)]))
+    rng = np.random.default_rng(np.random.SeedSequence([base_seed, SEED_R0, int(row)]))
     return np.stack([coloured_noise(psd_freqs, psd[d], n_t, fs, rng) for d in detectors])
 
 
@@ -107,6 +109,8 @@ def r0_datum(
     psd: Mapping[str, np.ndarray],
     detectors: Sequence[str],
     row: int,
+    base_seed: int = BASE_SEED,
 ) -> np.ndarray:
     """R0 datum [D, F]: the simulator's full route with :func:`r0_noise`."""
-    return row_datum(hw_row, sigma, band, seg, r0_noise(psd_freqs, psd, detectors, seg, row))
+    noise = r0_noise(psd_freqs, psd, detectors, seg, row, base_seed)
+    return row_datum(hw_row, sigma, band, seg, noise)

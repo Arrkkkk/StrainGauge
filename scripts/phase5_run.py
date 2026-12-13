@@ -21,11 +21,17 @@ score   refuses unless the guards pass (weights and thresholds hashes, threshold
         ``scores/<arm>_<shard>.npz``. Prints counts and timings only, never scores.
 
 Every stage is resumable per arm and shard: finished shard files are skipped.
+
+``--config`` (Phase 6, BLUEPRINT 14.12) reads a run configuration
+(``straingauge.real.config``): the Gravity Spy files, the base seed and the default
+folders. Without it every value is the Phase 5 one (``configs/phase5_o3a.yaml``); the
+selection rules, caps and STOP thresholds are never configurable.
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import importlib.util
 import json
 import logging
@@ -44,6 +50,7 @@ N_SAMPLES = 1000
 BASE_SEED = 20261701
 FLOW_CODE = 9001
 N_MIN = 300
+CATALOG_FILES = ("H1_O3a.csv", "L1_O3a.csv")
 PARAMETERS = ("chirp_mass", "mass_ratio", "chi_eff", "luminosity_distance", "cos_inclination")
 
 
@@ -55,14 +62,24 @@ def _script(name: str):
 
 
 ev4d = _script("evaluate_4d")
+
+
+def run_config(path: str | Path | None):
+    """The run configuration at ``path``; without one, the Phase 5 values."""
+    from straingauge.real.config import PHASE5_O3A, load_run_config
+
+    return PHASE5_O3A if path is None else load_run_config(path)
+
+
 GuardError = ev4d.GuardError
 save_npz = ev4d.save_npz
 
 
-def flow_seed(row: int) -> int:
-    """64-bit torch seed from ``SeedSequence([20261701, 9001, row])`` (14.10 item 1)."""
+def flow_seed(row: int, base_seed: int = BASE_SEED) -> int:
+    """64-bit torch seed from ``SeedSequence([base_seed, 9001, row])`` (14.10 item 1;
+    base_seed 20261801 in Phase 6, 14.12 (c))."""
     return int(
-        np.random.SeedSequence([BASE_SEED, FLOW_CODE, int(row)]).generate_state(1, np.uint64)[0]
+        np.random.SeedSequence([base_seed, FLOW_CODE, int(row)]).generate_state(1, np.uint64)[0]
     )
 
 
@@ -82,14 +99,22 @@ def load_selection(out: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
 # ---------------------------------------------------------------- select
 
 
-def stage_select(inputs: Path, out: Path, headline_rows: Sequence[int]) -> dict[str, Any]:
-    """Selection from the fetch-layer files in ``inputs`` (catalogues as CSV)."""
+def stage_select(
+    inputs: Path,
+    out: Path,
+    headline_rows: Sequence[int],
+    files: Sequence[str] = CATALOG_FILES,
+    base_seed: int = BASE_SEED,
+    extra: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Selection from the fetch-layer files in ``inputs`` (catalogues as CSV). ``extra``
+    is added to the record (the run configuration, when one is given)."""
     import csv
 
     from straingauge.real.select import check_time_columns, select_rows
 
     cats = []
-    for name in ("H1_O3a.csv", "L1_O3a.csv"):
+    for name in files:
         with (inputs / name).open() as f:
             rows = list(csv.DictReader(f))
         cats.append({k: np.array([r[k] for r in rows]) for k in rows[0]})
@@ -118,24 +143,26 @@ def stage_select(inputs: Path, out: Path, headline_rows: Sequence[int]) -> dict[
     d.mkdir(parents=True, exist_ok=True)
     times = {f"catalog_{i}": check_time_columns(c) for i, c in enumerate(cats)}
     try:
-        table, record = select_rows(cats, events, dq, nan, headline_rows)
+        table, record = select_rows(cats, events, dq, nan, headline_rows, base_seed=base_seed)
     except StopCondition as e:
         if e.record is not None:  # a stop still leaves its counts on disk
+            e.record.update(extra or {})
             e.record["time_columns"] = times
             e.record["stopped"] = str(e)
             (d / "record.json").write_text(json.dumps(e.record, indent=2) + "\n")
         raise
+    record.update(extra or {})
     record["time_columns"] = times
     (d / "table.json").write_text(json.dumps(table) + "\n")
     (d / "record.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
 
 
-def _load_inputs(inputs: Path):
+def _load_inputs(inputs: Path, files: Sequence[str] = CATALOG_FILES):
     import csv
 
     cats = []
-    for name in ("H1_O3a.csv", "L1_O3a.csv"):
+    for name in files:
         with (inputs / name).open() as f:
             rows = list(csv.DictReader(f))
         cats.append({k: np.array([r[k] for r in rows]) for k in rows[0]})
@@ -158,19 +185,25 @@ def _load_inputs(inputs: Path):
     )
 
 
-def stage_diagnose(inputs: Path, out: Path, headline_rows: Sequence[int]) -> dict[str, Any]:
+def stage_diagnose(
+    inputs: Path,
+    out: Path,
+    headline_rows: Sequence[int],
+    files: Sequence[str] = CATALOG_FILES,
+    base_seed: int = BASE_SEED,
+) -> dict[str, Any]:
     """Diagnostics only (no strain): ``selection/diagnose.json``. Re-runs the selection
     to get the assigned rows (a STOP still yields them) and writes nothing else."""
     from straingauge.real.select import StopCondition, diagnose, select_rows
 
-    cats, events, dq = _load_inputs(inputs)
+    cats, events, dq = _load_inputs(inputs, files)
     nan = (
         json.loads((inputs / "nan.json").read_text())["nan"]
         if (inputs / "nan.json").exists()
         else {}
     )
     try:
-        table, _ = select_rows(cats, events, dq, nan, headline_rows)
+        table, _ = select_rows(cats, events, dq, nan, headline_rows, base_seed=base_seed)
     except StopCondition as e:
         table = e.table
     res = diagnose(cats, events, dq, table)
@@ -424,6 +457,7 @@ class Env:
             "reference_distance": w["reference_distance"],
         }  # fmt: skip
         self._inj: dict[int, dict] = {}
+        self.base_seed = int(getattr(a, "base_seed", BASE_SEED))
         self._fetch = _script("phase5_fetch")
 
     # injections (Phase 4a replay, as in 4c)
@@ -458,7 +492,8 @@ class Env:
         from straingauge.real.datum import r0_datum
 
         c = self.ctx
-        return r0_datum(inj["hw"], self.sigma, self.band, c.seg, c.psd_freqs, c.psd, c.dets, row)
+        return r0_datum(inj["hw"], self.sigma, self.band, c.seg, c.psd_freqs, c.psd, c.dets, row,
+                        self.base_seed)  # fmt: skip
 
     def real(
         self, inj: Mapping[str, Any], strain: np.ndarray, t0: float, target: float
@@ -481,7 +516,8 @@ class Env:
     def sample(self, d: np.ndarray, sky: np.ndarray, row: int) -> tuple[np.ndarray, np.ndarray]:
         from straingauge.robustness.profile import flow_samples_log_q
 
-        return flow_samples_log_q(self.ctx.model, d, sky, N_SAMPLES, flow_seed(row), self.ctx.dev)
+        seed = flow_seed(row, self.base_seed)
+        return flow_samples_log_q(self.ctx.model, d, sky, N_SAMPLES, seed, self.ctx.dev)
 
     def score(self, d, theta_hat, ra, dec):
         return ev4d.Env.score(self, d, theta_hat, ra, dec)
@@ -493,8 +529,11 @@ class Env:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("stage", choices=("select", "diagnose", "build", "check", "score"))
-    ap.add_argument("--out", type=Path, default=Path("phase5"))
-    ap.add_argument("--inputs", type=Path, default=Path("phase5_inputs"))
+    ap.add_argument(
+        "--config", type=Path, help="run configuration YAML (Phase 6: configs/phase6_o3b.yaml)"
+    )
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--inputs", type=Path, default=None)
     ap.add_argument("--weights", default="data/models/stage_a_weights.pt")
     ap.add_argument("--bank", default="data/kaggle_bank")
     ap.add_argument("--simulator-config", default="configs/phase2.yaml")
@@ -504,17 +543,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--arms", nargs="*", default=list(ARMS))
     a = ap.parse_args(argv)
+    cfg = run_config(a.config)
+    a.out = a.out or Path(cfg.out)
+    a.inputs = a.inputs or Path(cfg.inputs)
+    a.base_seed = cfg.base_seed
+    extra = {} if a.config is None else {"run_config": dataclasses.asdict(cfg)}
     logging.basicConfig(level=logging.INFO)
     a.out.mkdir(parents=True, exist_ok=True)
     if a.stage == "select":
         head = json.loads(Path(a.selection).read_text())["headline"]["rows"]
-        rec = stage_select(a.inputs, a.out, head)
+        rec = stage_select(a.inputs, a.out, head, cfg.catalog_files, cfg.base_seed, extra)
         print(json.dumps({"blocks": len(rec["blocks"]), "arms": {k: v["n"] for k, v in rec["arms"].items()},
                           "download": download_estimate(len(rec["blocks"]))}))  # fmt: skip
         return 0
     if a.stage == "diagnose":
         head = json.loads(Path(a.selection).read_text())["headline"]["rows"]
-        print(json.dumps(stage_diagnose(a.inputs, a.out, head), indent=2))
+        res = stage_diagnose(a.inputs, a.out, head, cfg.catalog_files, cfg.base_seed)
+        print(json.dumps(res, indent=2))
         return 0
     if a.stage == "score":
         th = score_guards(a.out, a.weights)

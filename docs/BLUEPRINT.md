@@ -1733,6 +1733,44 @@ Correction (2026-12-14, before the section was tagged and before any O3b data wa
 - The O3b data have not been looked at: the check above read the record and run metadata only, and no O3b strain or catalogue file was opened.
 - Any later change goes in a dated amendment, recorded before the relevant scores exist.
 
+### 14.12 Phase 6 implementation notes
+
+These notes follow the frozen items (a) to (i) and do not edit them.
+
+**Clarifications (2026-12-14, decided by the author before any code was committed, before any O3b data was opened, and before any (h) analysis was computed).** These four points of 14.12 could be read more than one way. The author decided them on request:
+1. **R0.** R0 is built and scored as in Phase 5 (simulated noise, seeded from base seed 20261801). It is a descriptive pipeline check only and is not used by F1 to F5. The score guard still requires 300 rows in every arm, R0 included.
+2. **ROC curves, (h) item 5.** There is one curve per score (S_A, S_B, S_C) per glitch arm, in two settings:
+   - overall: the negatives are all R1 rows and the positives are all of the arm's rows;
+   - in clean bins: the negatives are the R1 rows in clean bins and the positives are the arm's rows in clean bins.
+
+   The clean-bin S_A curves are labelled circular, because status is defined by the R1 S_A flags. The AUC is reported for every curve.
+3. **Sensitivity, (h) item 6.** The full grid: the status cutoffs 0.1/0.9, 0.05/0.95 and 0.2/0.8 crossed with bin sizes of 4,096, 2,048 and 8,192 s, giving 9 cells.
+   - Every cell uses the 14.11.2 permutation settings: 2,000 shuffles, `numpy.random.default_rng(0)`.
+   - Guard: the baseline cell (0.1/0.9, 4,096 s) must reproduce `docs/results/phase5/post_hoc.json` exactly, otherwise the script raises.
+4. **Scope of "every", (h) items 1 and 2.**
+   - Groups: each arm overall, and each status group of 14.11.2.
+   - Flag rates: S_A, S_B, S_C and M1.
+   - Median biases: all five parameters, ungated, gated and, for R2-blip, oracle.
+   - Bootstrap: rows are resampled within each group. Groups with fewer than 10 rows are skipped and listed in the output.
+
+**Implementation (2026-12-14; code, tests and notebooks only; no data downloaded, no Kaggle run, no score computed).** No O3b data had been opened when this code was committed: no O3b strain file and no O3b catalogue file.
+- **Run configuration.** `src/straingauge/real/config.py` defines the run configuration.
+  - `configs/phase6_o3b.yaml` sets the GWOSC dataset `O3b_4KHZ_R1`, GPS 1256655618 to 1269363618, the Gravity Spy files `H1_O3b.csv` and `L1_O3b.csv` (Zenodo 5649212), base seed 20261801 and output `phase6/`.
+  - `configs/phase5_o3a.yaml` loads to exactly the Phase 5 values.
+  - Selection rules, caps and STOP thresholds are not configurable and stay in `straingauge.real.select`.
+- **Seed and files as arguments.** The base seed and the catalogue files are optional arguments whose defaults are the Phase 5 values:
+  - `select.permute`, `select.draw_r1` and `select.select_rows`;
+  - `datum.r0_noise` and `datum.r0_datum`;
+  - `scripts/phase5_run.py`: `flow_seed`, the select and diagnose stages, and `Env`;
+  - `scripts/phase5_fetch.py`: the catalogue, event and DQ stages.
+
+  `scripts/phase5_run.py` and `scripts/phase5_fetch.py` take `--config`. Without it, they behave exactly as in Phase 5, and `tests/test_real_config.py` checks this. With it, the selection record also stores the run configuration. `phase5_fetch.py verify` checks the dataset's GPS span from GWOSC metadata only.
+- **STOP rules.** The STOP rules of 14.12 (f) are the existing Phase 5 ones: N_MIN 300 per arm, the 220-block union cap, and the scatter set reaching 1,100 rows within 60 blocks. As in Phase 5, `selection/record.json`, with its funnel, is written before a STOP is raised.
+- **`scripts/phase6_analyse.py`.** Computes F1 to F5 and the (g) extras. It reuses the Phase 5 status, permutation and descriptive functions and E4's `e4_u`. It writes `docs/results/phase6/summary_o3b.json` with the input hashes and the code commit. `--render` writes `blueprint_block_o3b.md` for a future 14.13.
+- **`scripts/phase6_posthoc_o3a.py`.** Computes the (h) analyses and writes `docs/results/phase6/posthoc_o3a.json`.
+- **Tests.** `tests/test_phase6.py` and `tests/test_real_config.py` use synthetic fixtures only.
+- **Notebooks.** `notebooks/08a_phase6_prepare.ipynb`, `08b_phase6_score.ipynb` and `09_phase6_posthoc_o3a.ipynb`. 08b refuses a pinned commit that lacks `scripts/phase6_analyse.py` or does not descend from tag `phase6-prereg`.
+
 
 ## 15. Risks and Mitigations
 

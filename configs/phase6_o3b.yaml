@@ -1,0 +1,12 @@
+# Phase 6 O3b replication (BLUEPRINT.md 14.12, frozen 2026-12-14, tag phase6-prereg).
+# Only the data and the base seed differ from Phase 5. Selection rules, caps and STOP
+# thresholds are not configurable; they stay in straingauge.real.select.
+name: phase6_o3b
+run: O3b
+gwosc_dataset: O3b_4KHZ_R1
+gps: [1256655618, 1269363618]
+zenodo_record: 5649212
+catalog_files: [H1_O3b.csv, L1_O3b.csv]
+base_seed: 20261801
+out: phase6
+inputs: phase6_inputs

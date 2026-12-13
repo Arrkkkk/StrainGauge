@@ -12,6 +12,11 @@ Stages:
   dq        CBC_CAT1 passing segments per detector over O3a
   nan       NaN intervals per detector for a list of 4,096 s blocks (strain is fetched
             in memory, scanned and discarded)
+  verify    (Phase 6) metadata only: the GWOSC dataset's GPS span matches the run
+            configuration; no data file is opened
+
+``--config`` (Phase 6, BLUEPRINT 14.12) takes the catalogue files and the GPS span from
+a run configuration; without it they are the Phase 5 (O3a) values.
 """
 
 from __future__ import annotations
@@ -38,10 +43,10 @@ class StopCondition(RuntimeError):
     """BLUEPRINT 14.10 item 8, STOP condition 7."""
 
 
-def fetch_catalog(out: Path) -> None:
+def fetch_catalog(out: Path, files=FILES) -> None:
     import urllib.request
 
-    for name in FILES:
+    for name in files:
         path = out / name
         urllib.request.urlretrieve(ZENODO.format(name=name), path)
         header = path.open().readline().strip().split(",")
@@ -51,18 +56,21 @@ def fetch_catalog(out: Path) -> None:
     logging.info("catalogues in %s", out)
 
 
-def fetch_events(out: Path) -> None:
+def fetch_events(out: Path, span=O3A) -> None:
     from gwosc.datasets import event_gps, find_datasets
 
-    names = find_datasets(type="events", segment=O3A)
+    span = tuple(span)
+    names = find_datasets(type="events", segment=span)
     gps = sorted({float(event_gps(n)) for n in names})
-    (out / "events.json").write_text(json.dumps({"segment": O3A, "gps": gps}) + "\n")
+    (out / "events.json").write_text(json.dumps({"segment": span, "gps": gps}) + "\n")
 
 
-def fetch_dq(out: Path) -> None:
+def fetch_dq(out: Path, span=O3A) -> None:
     from gwosc.timeline import get_segments
 
-    seg = {d: [list(map(float, s)) for s in get_segments(f"{d}_CBC_CAT1", *O3A)] for d in DETECTORS}
+    seg = {
+        d: [list(map(float, s)) for s in get_segments(f"{d}_CBC_CAT1", *span)] for d in DETECTORS
+    }
     (out / "dq.json").write_text(json.dumps(seg) + "\n")
 
 
@@ -101,20 +109,39 @@ def fetch_block(block: float, detectors=DETECTORS) -> tuple[np.ndarray, float]:
     return np.stack(out), float(block)
 
 
+def verify_dataset(dataset: str, span) -> None:
+    """Metadata only: the GWOSC run segment of ``dataset`` equals ``span`` (STOP 7)."""
+    from gwosc.datasets import run_segment
+
+    got = tuple(int(x) for x in run_segment(dataset))
+    if got != tuple(int(x) for x in span):
+        raise StopCondition(
+            f"STOP condition 7: {dataset} spans {got}, the configuration {tuple(span)}"
+        )
+    logging.info("%s spans %s", dataset, got)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("stage", choices=("catalog", "events", "dq", "nan"))
-    ap.add_argument("--out", type=Path, default=Path("phase5_inputs"))
+    ap.add_argument("stage", choices=("catalog", "events", "dq", "nan", "verify"))
+    ap.add_argument("--config", type=Path, help="run configuration YAML (Phase 6)")
+    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--blocks", type=Path, help="JSON list of block start GPS (stage nan)")
     a = ap.parse_args(argv)
+    from straingauge.real.config import PHASE5_O3A, load_run_config
+
+    cfg = PHASE5_O3A if a.config is None else load_run_config(a.config)
+    a.out = a.out or Path(cfg.inputs)
     logging.basicConfig(level=logging.INFO)
     a.out.mkdir(parents=True, exist_ok=True)
     if a.stage == "catalog":
-        fetch_catalog(a.out)
+        fetch_catalog(a.out, cfg.catalog_files)
     elif a.stage == "events":
-        fetch_events(a.out)
+        fetch_events(a.out, cfg.gps)
     elif a.stage == "dq":
-        fetch_dq(a.out)
+        fetch_dq(a.out, cfg.gps)
+    elif a.stage == "verify":
+        verify_dataset(cfg.gwosc_dataset, cfg.gps)
     else:
         fetch_nan(a.out, [float(b) for b in json.loads(a.blocks.read_text())])
     return 0

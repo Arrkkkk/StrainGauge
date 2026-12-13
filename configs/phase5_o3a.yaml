@@ -1,0 +1,12 @@
+# Phase 5 real-data run (BLUEPRINT.md 14.10, frozen 2026-12-11). Must load to exactly
+# straingauge.real.config.PHASE5_O3A. Selection rules, caps and STOP thresholds are not
+# configurable; they stay in straingauge.real.select.
+name: phase5_o3a
+run: O3a
+gwosc_dataset: O3a_4KHZ_R1
+gps: [1238166018, 1253977218]
+zenodo_record: 5649212
+catalog_files: [H1_O3a.csv, L1_O3a.csv]
+base_seed: 20261701
+out: phase5
+inputs: phase5_inputs
