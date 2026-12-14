@@ -1777,6 +1777,17 @@ These notes follow the frozen items (a) to (i) and do not edit them.
 - **Notebooks.** In 08a, 08b and 09, every shell step now runs through `subprocess.run(..., check=True)`, so a non-zero exit code stops the notebook. The one exception is the first `select` in 08a: its diagnostics are printed first, and the cell then fails on its exit code. Notebook 09 had already run; only this change was made to it, and it was not rerun.
 - **Unchanged.** `scripts/phase6_analyse.py`, `scripts/phase6_posthoc_o3a.py`, and the selection, datum, score and STOP code.
 
+**Notebook path fix and pre-flight check (2026-12-14).** These changes were made after the second run of 08a (REF 74b8c69) failed at the build stage. No score had been computed. The analysis code is unchanged; only the notebooks changed.
+- **The run.** The run had completed the verify, catalogue, event, DQ, select and NaN-scan stages with no STOP. It selected 156 blocks (150 Blip, 6 scatter), with arm sizes R2-blip 460, R2-scatter 1,000, R1 1,000 and R0 1,000.
+- **The failure.** The build then raised `FileNotFoundError` for `phase2.yaml` in the attached bank dataset. 06a had passed the identical path, `{BANK}/phase2.yaml`, so the attached dataset did not hold the file where 06a had found it.
+- **The fix.** 08a and 08b now pass the frozen `configs/phase2.yaml` of the cloned repository as the simulator config. Its sha256 is `25ca3290…7cc0`, the value in `thresholds.json` `inputs_sha256`, and it is identical to the bank copy 06a used. The other sources are as in 06a:
+  - the bank dataset for `--bank` and the reference PSD (sha256 `b7db9add…5255`);
+  - the weights dataset for `--weights`;
+  - the repository for `--selection` and `--constants`, now passed explicitly.
+- **Pre-flight cell.** Each notebook runs a new pre-flight cell before any download, copy, build or score:
+  - it prints `/kaggle/input` to depth 3;
+  - it fails, naming each problem, if any input path is missing or if the weights, simulator config, reference PSD, `constants.json`, `selection.json` or `thresholds.json` does not match its frozen sha256.
+
 
 ## 15. Risks and Mitigations
 
