@@ -382,3 +382,24 @@ def test_b1_wilson():
     w = an.wilson(5, 10)
     assert w["ci95"] == pytest.approx([0.2366, 0.7634], abs=1e-4)
     assert an.wilson(0, 0)["rate"] is None
+
+
+# ---------------------------------------------------------------- rendering rules
+
+
+def test_render_p_underflow_and_f2_floor(tmp_path):
+    s = an.analyse(make_run(tmp_path))
+    s["code"] = {"commit": "037f707"}
+    s["tests"]["F1"]["p"] = 0.0
+    s["tests"]["F2"].update(n_shuffles=2000, n_shuffles_ge_observed=0, p=1 / 2001)
+    out = an.render(s)
+    f1 = next(x for x in out.splitlines() if x.startswith("- F1"))
+    assert "p = below 1e-300 (floating-point underflow)" in f1 and "p = 0;" not in f1
+    f2 = next(x for x in out.splitlines() if x.startswith("- F2"))
+    assert "none of 2000 shuffles reached the observed value; p = 1/2001" in f2
+
+
+def test_render_rules_leave_other_values_alone():
+    assert an.fmt_p(2.8e-45) == "2.8e-45" and an.fmt_p(None) == "—"
+    f2 = {"n_shuffles": 2000, "n_shuffles_ge_observed": 7, "p": 8 / 2001}
+    assert an.f2_text(f2) == "7 of 2000 shuffles >= observed, p = 0.004"
