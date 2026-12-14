@@ -1870,6 +1870,20 @@ R0 is a descriptive pipeline check only; it is not used by F1 to F5.
 
 <!-- END GENERATED: phase6 o3b results -->
 
+**Reading (2026-12-15, written after the results)**
+
+F1, F2, F3 and F5 reject H0 at alpha = 0.01. F4 is not tested under the frozen rule (fewer than 50 rows).
+
+C1 replicates on O3b, with a higher M1 false-alarm rate than on O3a. Descriptively, in clean bins S_A rarely flags R1 while S_B flags a large share, so on O3b the false alarms in clean stretches come from S_B. This split is post hoc.
+
+C2 replicates (F5).
+
+For C4, the S_A half is now confirmatory: flags cluster by stretch (F2), and on clean stretches S_A flags the blips (F3). The S_B half rests on post hoc O3a analyses only. F4 is empty because the R2-scatter rows fall in 6 bins; three have no R1 window and three have one or two, below the 4 a status needs. This comes from the selection (rare scatter blocks, R1 windows spread over the run) and is not evidence about S_B. A future pre-registration should draw R1 windows inside the scatter blocks or classify at a coarser level. No amendment is made here.
+
+Amendment B1: the L1 top-band line fills the three consecutive bins that have no R1 window, about half of the scatter arm, and S_B flags every row that has it. The line also appears in R1 and R2-blip rows, never in a clean R1 bin. Non-line scatter rows are flagged by S_B almost as often, but they are not in clean bins, so they have no clean baseline. Descriptive only.
+
+docs/results/phase6/blueprint_block_o3b.md is the downloaded copy in a converted markdown style; the block in 14.13, rendered from summary_o3b.json, is the reference.
+
 ## 15. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Response |

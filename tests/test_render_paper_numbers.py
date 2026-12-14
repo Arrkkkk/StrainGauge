@@ -42,7 +42,21 @@ SOURCES = {
         "bins_by_status": {"clean": 5, "mixed": 2, "bad": 4, "R1_n<4": 3},
         "arms": {"R2-blip": {"clean": {"n": 3}}, "R2-scatter": {"clean": {"n": 4}}},
     },
-}
+    "o3b": {
+        "tests": {
+            "F1": {"k": 695, "n": 1000, "rate": 0.695, "p": 0.0},
+            "F2": {"n_bins": 125, "n_rows": 932, "n_shuffles": 2000,
+                   "n_shuffles_ge_observed": 0, "p": 1 / 2001},
+            "F3": {"k": 148, "n": 148},
+            "F4": {"n": 0},
+            "F5": {"n_flagged": 458, "median_u": -0.07837, "p": 2.6889e-07},
+        },
+        "descriptive": {
+            "arms": {"R1": {"clean": {"flag_rate_S_A": 0.00554, "flag_rate_S_B": 0.38504}}}
+        },
+        "amendment_B1": {"S_B_flag_rate": {"R2-scatter": {"all": {"L1_line": {"n": 507}}}}},
+    },
+}  # fmt: skip
 
 
 def test_render_values_and_rounding():
@@ -88,3 +102,31 @@ def test_main_reads_given_files(tmp_path):
     p.write_text(json.dumps(SOURCES["post_hoc"]))
     rpn.main(["--summary", str(s), "--post-hoc", str(p), "--out", str(out)])
     assert out.read_text() == rpn.render(SOURCES)
+
+
+def test_o3b_macros():
+    lines = {ln.split("}{")[0][13:]: ln for ln in rpn.render(SOURCES).splitlines()[1:]}
+    want = {"OthreeFoneK": "695", "OthreeFoneN": "1000", "OthreeFoneRate": "0.695",
+            "OthreeFtwoBins": "125", "OthreeFtwoRows": "932", "OthreeFtwoShuffles": "2000",
+            "OthreeFthreeK": "148", "OthreeFthreeN": "148", "OthreeFfourN": "0",
+            "OthreeFfiveN": "458", "OthreeFfiveMedianU": "-0.078",
+            "OthreeFfiveP": r"\ensuremath{2.7\times 10^{-7}}",
+            "OthreeRoneCleanSA": "0.006", "OthreeRoneCleanSB": "0.385",
+            "OthreeScatterLineRows": "507"}  # fmt: skip
+    for k, v in want.items():
+        assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
+
+
+def test_p_underflow_renders_as_bound():
+    assert rpn.fmt(0.0, "p") == "$<10^{-300}$"
+    assert rpn.fmt(1.2494e-12, "p") == rpn.fmt(1.2494e-12, "sci2")
+    lines = rpn.render(SOURCES)
+    assert r"\newcommand{\OthreeFoneP}{$<10^{-300}$}" in lines
+
+
+def test_permutation_p_floor_and_otherwise():
+    f2 = {"n_shuffles": 2000, "n_shuffles_ge_observed": 0, "p": 1 / 2001}
+    assert rpn.fmt(f2, "perm") == "1/2001"
+    assert r"\newcommand{\OthreeFtwoP}{1/2001}" in rpn.render(SOURCES)
+    f2 = {"n_shuffles": 2000, "n_shuffles_ge_observed": 7, "p": 8 / 2001}
+    assert rpn.fmt(f2, "perm") == rpn.fmt(8 / 2001, "sci2")
