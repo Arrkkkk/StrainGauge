@@ -56,6 +56,9 @@ SOURCES = {
         },
         "amendment_B1": {"S_B_flag_rate": {"R2-scatter": {"all": {"L1_line": {"n": 507}}}}},
     },
+    "posthoc_o3a": json.loads(
+        (ROOT / "docs" / "results" / "phase6" / "posthoc_o3a.json").read_text()
+    ),
 }  # fmt: skip
 
 
@@ -111,17 +114,17 @@ def test_o3b_macros():
             "OthreeFthreeK": "148", "OthreeFthreeN": "148", "OthreeFfourN": "0",
             "OthreeFfiveN": "458", "OthreeFfiveMedianU": "-0.078",
             "OthreeFfiveP": r"\ensuremath{2.7\times 10^{-7}}",
-            "OthreeRoneCleanSA": "0.006", "OthreeRoneCleanSB": "0.385",
+            "OthreeRoneCleanSA": "0.0055", "OthreeRoneCleanSB": "0.385",
             "OthreeScatterLineRows": "507"}  # fmt: skip
     for k, v in want.items():
         assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
 
 
 def test_p_underflow_renders_as_bound():
-    assert rpn.fmt(0.0, "p") == "$<10^{-300}$"
+    assert rpn.fmt(0.0, "p") == r"\ensuremath{<10^{-300}}"
     assert rpn.fmt(1.2494e-12, "p") == rpn.fmt(1.2494e-12, "sci2")
     lines = rpn.render(SOURCES)
-    assert r"\newcommand{\OthreeFoneP}{$<10^{-300}$}" in lines
+    assert r"\newcommand{\OthreeFoneP}{\ensuremath{<10^{-300}}}" in lines
 
 
 def test_permutation_p_floor_and_otherwise():
@@ -130,3 +133,29 @@ def test_permutation_p_floor_and_otherwise():
     assert r"\newcommand{\OthreeFtwoP}{1/2001}" in rpn.render(SOURCES)
     f2 = {"n_shuffles": 2000, "n_shuffles_ge_observed": 7, "p": 8 / 2001}
     assert rpn.fmt(f2, "perm") == rpn.fmt(8 / 2001, "sci2")
+
+
+def test_posthoc_o3a_macros():
+    lines = {ln.split("}{")[0][13:]: ln for ln in rpn.render(SOURCES).splitlines()[1:]}
+    want = {"EoneLo": "0.465", "EoneHi": "0.527", "EthreeLo": "0.971", "EthreeHi": "0.988",
+            "BlipCleanSALo": "0.971", "BlipCleanSAHi": "1.000",
+            "ScatterCleanSBLo": "0.934", "ScatterCleanSBHi": "0.981",
+            "RoneBiasLo": "0.615", "RoneBiasHi": "0.727",
+            "BlipBiasUngatedLo": "2", "BlipBiasUngatedHi": "2.84",
+            "BlipBiasGatedLo": "0.778", "BlipBiasGatedHi": "1",
+            "ScatterBiasUngatedLo": "1.2", "ScatterBiasUngatedHi": "1.38",
+            "ScatterBiasGatedLo": "1.14", "ScatterBiasGatedHi": "1.34",
+            "GridBlipCleanSAMin": "1.000", "GridBlipCleanSAMax": "1.000",
+            "GridScatterCleanSBMin": "0.964", "GridScatterCleanSBMax": "0.983"}  # fmt: skip
+    for k, v in want.items():
+        assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
+
+
+def test_g2_and_list_aggregates():
+    assert rpn.fmt(0.005540166, "g2") == "0.0055"
+    assert rpn.fmt([0.3, 0.1, 0.2], "min:f3") == "0.100"
+    assert rpn.fmt([0.3, 0.1, 0.2], "max:f3") == "0.300"
+    grid = {"g": [{"a": {"x": 0.5}}, {"a": {"x": 0.7}}]}
+    assert rpn.lookup(grid, ("g", "*", "a", "x"), "s") == [0.5, 0.7]
+    with pytest.raises(KeyError):
+        rpn.lookup(grid, ("g", "*", "a", "y"), "s")

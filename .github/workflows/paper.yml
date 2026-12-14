@@ -5,6 +5,8 @@ on:
     paths:
       - "paper/**"
       - "scripts/render_paper_numbers.py"
+      - "scripts/make_paper_figures.py"
+      - "docs/results/phase6/**"
       - ".github/workflows/paper.yml"
   workflow_dispatch:
 
@@ -13,6 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Make figures from the committed JSON
+        run: |
+          pip install numpy==2.5.5 matplotlib==3.11.2
+          python scripts/make_paper_figures.py
       - name: Build PDF
         uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # v4
         with:
