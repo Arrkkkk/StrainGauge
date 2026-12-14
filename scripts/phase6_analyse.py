@@ -72,6 +72,12 @@ def _script(name: str):
     return mod
 
 
+SIM_CONFIG = ROOT / "configs" / "phase2.yaml"
+SHA_SIM_CONFIG = "25ca3290d44851f843ac0856d8a45e14a2b6e65fd201cb2c22664ed998817cc0"
+B1_DETECTOR = 1  # L1 (detector order H1, L1)
+B1_LINE_VARIANCE = 10.0  # Amendment B1 (b): L1-line row threshold, fixed before any score
+WILSON_Z = 1.959963984540054  # 95%
+
 ph5 = _script("phase5_post_hoc")  # bins, status, permutation, descriptive groups (14.11.2)
 sm5 = _script("summarise_phase5")  # manifest check, e4_u
 
@@ -233,6 +239,7 @@ def analyse(run: Path, results: Path = RESULTS_4D) -> dict[str, Any]:
     sc, dm = load(run)
     check_flags(sc, th)
     out = analyse_scores(sc, dm)
+    out["amendment_B1"] = amendment_b1(sc, dm, band_grid())
     record = json.loads((run / "selection" / "record.json").read_text())
     out["selection"] = {"blocks": record["blocks"], "arms": record["arms"],
                         "run_config": record.get("run_config")}  # fmt: skip
@@ -247,6 +254,93 @@ def analyse(run: Path, results: Path = RESULTS_4D) -> dict[str, Any]:
         raise GuardError("thresholds.json differs from the 14.12 (b) hash")
     if out["inputs"]["selection_4c_sha256"] != SHA_SELECTION_4C:
         raise GuardError("phase4c/selection.json differs from the 14.12 (b) hash")
+    return out
+
+
+# ---------------------------------------------------------------- Amendment B1 (descriptive)
+
+
+def band_grid(sim_config: Path = SIM_CONFIG) -> np.ndarray:
+    """The datum frequency grid [F] (Hz): the frozen simulator config, as the build and
+    check stages construct it (``band_frequencies(f_min, f_max, delta_f)``)."""
+    import yaml
+
+    from straingauge.sim.waveforms import band_frequencies
+
+    if sha256(sim_config) != SHA_SIM_CONFIG:
+        raise GuardError("configs/phase2.yaml differs from its frozen hash")
+    c = yaml.safe_load(Path(sim_config).read_text())
+    return band_frequencies(c["segment"]["f_min"], c["segment"]["f_max"], c["waveform"]["delta_f"])
+
+
+def l1_top_band_variance(data: np.ndarray, band: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Per-row whitened variance [N] of the L1 top band, from the check stage's own
+    ``check_datum`` (``scripts/phase5_check_convention.py``); ``data`` is [N, D, F]."""
+    cc = _script("phase5_check_convention")
+    if len(data) == 0:
+        return np.zeros(0), {}
+    per = [cc.check_datum(d, band) for d in data]
+    k = cc.N_BANDS - 1
+    edges = per[0]["band_edges_hz"]
+    v = np.array([p["variance_per_component"][B1_DETECTOR][k] for p in per], float)
+    return v, {"detector": "L1", "detector_index": B1_DETECTOR, "band_index": k,
+               "band_hz": [edges[k], edges[k + 1]]}  # fmt: skip
+
+
+def wilson(k: int, n: int) -> dict[str, Any]:
+    """k, n, rate and the Wilson 95% interval (None when n = 0)."""
+    if n == 0:
+        return {"k": 0, "n": 0, "rate": None, "ci95": None}
+    p, z2 = k / n, WILSON_Z**2
+    c = (p + z2 / (2 * n)) / (1 + z2 / n)
+    h = WILSON_Z * np.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / (1 + z2 / n)
+    return {"k": int(k), "n": int(n), "rate": p, "ci95": [float(c - h), float(c + h)]}
+
+
+def _var_summary(v: np.ndarray) -> dict[str, Any]:
+    return {"n": int(len(v)), "median": float(np.median(v)) if len(v) else None,
+            "fraction_above_10": float(np.mean(v > B1_LINE_VARIANCE)) if len(v) else None}  # fmt: skip
+
+
+def amendment_b1(
+    sc: Mapping[str, Mapping[str, np.ndarray]],
+    dm: Mapping[str, Mapping[str, np.ndarray]],
+    band: np.ndarray,
+) -> dict[str, Any]:
+    """Amendment B1 (BLUEPRINT 14.12): descriptive only, not a test; F4 is as frozen."""
+    r1_gps = np.asarray(dm["R1"]["target_gps"], float)
+    r1_fa = np.asarray(sc["R1"]["flag_a"], bool)
+    var, info = {}, {}
+    for a in ARMS:
+        var[a], i = l1_top_band_variance(np.asarray(dm[a]["data"]), band)
+        info = info or i
+    out: dict[str, Any] = {
+        "note": "Amendment B1: descriptive, not a test; F4 is reported exactly as frozen",
+        "band": info,
+        "line_threshold": B1_LINE_VARIANCE,
+        "variance": {a: _var_summary(var[a]) for a in ARMS},
+    }
+    gps = np.asarray(dm["R2-scatter"]["target_gps"], float)
+    blk = ph5.bins_of(gps) * ph5.BLOCK
+    out["variance_by_block_R2-scatter"] = {
+        str(int(b)): _var_summary(var["R2-scatter"][blk == b]) for b in np.unique(blk)
+    }
+    rates = {}
+    for a in ("R2-scatter", "R1"):
+        fb = np.asarray(sc[a]["flag_b"], bool)
+        line = var[a] > B1_LINE_VARIANCE
+        st, _ = status_of_rows(r1_gps, r1_fa, np.asarray(dm[a]["target_gps"], float))
+        clean = st == "clean"
+        rates[a] = {
+            scope: {grp: wilson(int(np.sum(fb & m & sel)), int(np.sum(m & sel)))
+                    for grp, m in (("L1_line", line), ("other", ~line))}
+            for scope, sel in (("all", np.ones(len(fb), bool)), ("clean", clean))
+        }  # fmt: skip
+    out["S_B_flag_rate"] = rates
+    out["S_B_dominant_detector_band"] = (
+        "not recorded: the score stage drops S_B's per-band ratios (band_ratios), so which "
+        "detector or band dominates S_B is not in the score outputs"
+    )
     return out
 
 
@@ -286,6 +380,22 @@ def render(s: Mapping[str, Any]) -> str:
         )
     else:
         lines.append(f"- F5 (M2 on S_A-flagged R2-blip): {f5['note']} ({f5['n_flagged']} rows).")
+    b1 = s.get("amendment_B1")
+    if b1:
+        bd = b1["band"]
+        lines += ["", f"**Amendment B1** (descriptive, not a test; F4 above is as frozen). L1 top band {fmt(bd['band_hz'][0])} to {fmt(bd['band_hz'][1])} Hz (band {bd['band_index']}); L1-line rows have variance > {fmt(b1['line_threshold'])}.", ""]  # fmt: skip
+        for a, v in b1["variance"].items():
+            lines.append(
+                f"- {a}: median L1 top-band variance {fmt(v['median'])}, fraction > 10 {fmt(v['fraction_above_10'])} (n = {v['n']})."
+            )
+        for a, sc_ in b1["S_B_flag_rate"].items():
+            for scope, g in sc_.items():
+                parts = [
+                    f"{grp} {x['k']}/{x['n']} = {fmt(x['rate'])} [{fmt(x['ci95'][0]) if x['ci95'] else '—'}, {fmt(x['ci95'][1]) if x['ci95'] else '—'}]"
+                    for grp, x in g.items()
+                ]
+                lines.append(f"- S_B flag rate, {a}, {scope}: " + "; ".join(parts) + ".")
+        lines.append(f"- S_B dominant detector or band: {b1['S_B_dominant_detector_band']}.")
     d = s["descriptive"]
     lines += ["", "**Descriptive** (14.12 (g); not tests). Bins by status (R1 bins): " + ", ".join(f"{k} {v}" for k, v in d["bins_by_status"].items()) + ".", "",
               "| Arm | Status | n | S_A flag rate | S_B flag rate | edge share (all) | M_c bias ungated | M_c bias gated (n gated) |",

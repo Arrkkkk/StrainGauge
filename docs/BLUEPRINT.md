@@ -1797,6 +1797,22 @@ These notes follow the frozen items (a) to (i) and do not edit them.
 - **Same data.** A retry repeats the identical request (same detector, GPS span and 4096 Hz sample rate). The request timeout is 120 s, passed to gwpy through its documented `timeout` argument. A catalogue file is written only once it has downloaded completely.
 - **Unchanged.** The selection, datum, score, STOP and analysis code.
 
+### Amendment B1 (2026-12-14, recorded after 08a and before any Phase 6 score exists)
+
+**Observation.** Notebook 08a (REF 8246d12) completed with no STOP:
+- 156 blocks; arms R2-blip 460, R2-scatter 1,000, R1 1,000, R0 1,000; all datums finite.
+- The check stage reports a descriptive median whitened variance per band. On the R2-scatter arm, the L1 top band (detector index 1, band 7 of 8, 341.38 to 512 Hz) has median 1113.76; Phase 5 had 1.120.
+- Every other band of every arm lies between about 0.77 and 2.2. The exception is the expected H1 low-band scatter excess (19.8 and 11.4).
+- No score existed when this amendment was recorded.
+
+**Descriptive analyses added.** These are not tests. They are reported next to F4 in `summary_o3b.json` under `amendment_B1`, computed by `scripts/phase6_analyse.py`. The band variance comes from the check stage's own `check_datum` (`scripts/phase5_check_convention.py`), reused unchanged, on the frequency grid of the frozen `configs/phase2.yaml`.
+- (a) **Variance.** For every row of every arm: the whitened variance of the L1 top band. Reported as its median and the fraction of rows above 10, per arm, and per 4,096 s block for R2-scatter.
+- (b) **S_B flag rate.** L1-line rows are rows whose L1 top-band variance exceeds 10; this threshold is fixed now, before any score. The S_B flag rate is reported on R2-scatter and on R1 separately for L1-line rows and for other rows, over all rows and in clean bins, with n and Wilson 95% intervals.
+- (c) **Dominant detector or band.** The score outputs do not record which detector or band dominates S_B: the score stage drops S_B's per-band ratios. That split is therefore reported as not recorded.
+- (d) **Scope.** F4 is reported exactly as frozen. B1 only describes whether an S_B flag on the scatter arm coincides with the L1 line.
+
+F1 to F5, the status rule, the thresholds, the selection and every frozen item are unchanged.
+
 
 ## 15. Risks and Mitigations
 

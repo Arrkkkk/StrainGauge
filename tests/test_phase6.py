@@ -30,7 +30,23 @@ HI = {k: v + 5.0 for k, v in TH.items()}  # flagged score
 LO = {k: v - 0.5 for k, v in TH.items()}  # unflagged score
 
 
-def _arm(run, arm, gps, fa, fb, rng, oracle=False, row0=55000):
+NF = 1969  # 20-512 Hz at 0.25 Hz (configs/phase2.yaml)
+TOP = an.band_grid() >= np.geomspace(20, 512, 9)[7]  # L1 top band bins, by its own edges
+
+
+def _data(n, rng, line=None, noise=True):
+    """Whitened datums [n, 2, NF], unit variance per component; ``line`` rows get an
+    L1 top-band variance of 1000 (a synthetic line). ``noise=False``: zeros, for arms
+    whose B1 values are not checked (keeps the fixture small)."""
+    if not noise:
+        return np.zeros((n, 2, NF), np.complex64)
+    d = (rng.normal(size=(n, 2, NF)) + 1j * rng.normal(size=(n, 2, NF))).astype(np.complex64)
+    if line is not None:
+        d[np.ix_(np.flatnonzero(line), [1], np.flatnonzero(TOP))] *= np.sqrt(1000.0)
+    return d
+
+
+def _arm(run, arm, gps, fa, fb, rng, oracle=False, row0=55000, line=None):
     n = len(gps)
     fa, fb = np.asarray(fa, bool), np.asarray(fb, bool)
     theta = rng.normal(size=(n, 5))
@@ -48,9 +64,19 @@ def _arm(run, arm, gps, fa, fb, rng, oracle=False, row0=55000):
     sc["s_b"] = sc["s_b"] + rng.random(n) * 0.1
     for s, k in (("S_A", "a"), ("S_B", "b"), ("S_C", "c")):
         sc[f"flag_{k}"] = sc[f"s_{k}"] > TH[s]
-    for sub, z in (("scores", sc), ("datums", {"row": rows, "target_gps": np.asarray(gps, float)})):
+    for sub, z in (
+        ("scores", sc),
+        (
+            "datums",
+            {
+                "row": rows,
+                "target_gps": np.asarray(gps, float),
+                "data": _data(n, rng, line, arm in ("R1", "R2-scatter")),
+            },
+        ),
+    ):
         (run / sub).mkdir(parents=True, exist_ok=True)
-        np.savez(run / sub / f"{arm}_{row0}.npz", **z)
+        np.savez_compressed(run / sub / f"{arm}_{row0}.npz", **z)
     return [
         {"arm": arm, "row": int(r), "target_gps": None if not np.isfinite(g) else float(g)}
         for r, g in zip(rows, gps, strict=True)
@@ -82,7 +108,9 @@ def make_run(tmp_path, n_blip_clean=60, n_scat_clean=60, blip_flag_clean=0.9, se
     sg = [clean[k % 10] * B + 2 + k for k in range(n_scat_clean)] + [
         bad[k % 10] * B + 2 + k for k in range(30)
     ]
-    table += _arm(run, "R2-scatter", sg, rng.random(len(sg)) < 0.8, rng.random(len(sg)) < 0.95, rng)
+    line = np.arange(len(sg)) % 3 == 0  # every third scatter row carries the L1 line
+    sfb = np.where(line, True, rng.random(len(sg)) < 0.5)  # line rows always S_B-flagged
+    table += _arm(run, "R2-scatter", sg, rng.random(len(sg)) < 0.8, sfb, rng, line=line)
     table += _arm(run, "R0", [np.nan] * 30, rng.random(30) < 0.02, rng.random(30) < 0.02, rng)
     sel = run / "selection"
     sel.mkdir(parents=True, exist_ok=True)
@@ -309,3 +337,48 @@ def test_baseline_cell_guard(tmp_path):
         mutate(c)
         with pytest.raises(ph.GuardError, match="baseline cell"):
             ph.check_baseline(c, post_hoc)
+
+
+# ---------------------------------------------------------------- Amendment B1
+
+
+def test_b1_band_is_the_check_stage_top_band():
+    _, info = an.l1_top_band_variance(_data(1, np.random.default_rng(0)), an.band_grid())
+    assert info["band_index"] == 7 and info["detector"] == "L1"
+    assert info["band_hz"] == pytest.approx([341.3815, 512.0], abs=1e-3)
+
+
+def test_b1_matches_check_datum_and_separates_line_rows(tmp_path):
+    run = make_run(tmp_path)
+    s = an.analyse(run)
+    b1 = s["amendment_B1"]
+    dm = ph5.load_arm(run, "datums", "R2-scatter")
+    cc = _script("phase5_check_convention")
+    want = [cc.check_datum(d, an.band_grid())["variance_per_component"][1][7] for d in dm["data"]]
+    got, _ = an.l1_top_band_variance(dm["data"], an.band_grid())
+    assert np.array_equal(got, want)  # the check stage's computation, reused
+    n = len(dm["row"])
+    n_line = int(np.sum(np.arange(n) % 3 == 0))
+    v = b1["variance"]
+    assert v["R2-scatter"]["fraction_above_10"] == pytest.approx(n_line / n)
+    assert v["R1"]["fraction_above_10"] == 0.0 and 0.8 < v["R1"]["median"] < 1.2
+    assert sum(x["n"] for x in b1["variance_by_block_R2-scatter"].values()) == n
+    r = b1["S_B_flag_rate"]["R2-scatter"]
+    assert r["all"]["L1_line"]["n"] == n_line and r["all"]["L1_line"]["rate"] == 1.0
+    assert r["all"]["L1_line"]["n"] + r["all"]["other"]["n"] == n
+    assert r["clean"]["L1_line"]["n"] + r["clean"]["other"]["n"] == s["tests"]["F4"]["n"]
+    assert b1["S_B_flag_rate"]["R1"]["all"]["L1_line"]["n"] == 0
+    assert "not recorded" in b1["S_B_dominant_detector_band"]
+
+
+def test_b1_leaves_the_frozen_tests_unchanged(tmp_path, monkeypatch):
+    run = make_run(tmp_path)
+    with_b1 = an.analyse(run)
+    monkeypatch.setattr(an, "amendment_b1", lambda *a, **k: {})
+    assert an.analyse(run)["tests"] == with_b1["tests"]
+
+
+def test_b1_wilson():
+    w = an.wilson(5, 10)
+    assert w["ci95"] == pytest.approx([0.2366, 0.7634], abs=1e-4)
+    assert an.wilson(0, 0)["rate"] is None
