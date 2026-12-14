@@ -1788,6 +1788,15 @@ These notes follow the frozen items (a) to (i) and do not edit them.
   - it prints `/kaggle/input` to depth 3;
   - it fails, naming each problem, if any input path is missing or if the weights, simulator config, reference PSD, `constants.json`, `selection.json` or `thresholds.json` does not match its frozen sha256.
 
+**Network retries (2026-12-14).** Added after run 4 of 08a (REF 4147f16) failed in the NaN scan on a GWOSC read timeout. On the 9th block, the H1 read for [1256828928, 1256833024) failed with "The read operation timed out". Run 2 had completed the same scan. No score had been computed. There is no change to data selection or analysis.
+- **What is retried.** Every single network request in `scripts/phase5_fetch.py`:
+  - each strain read (one block and one detector), in the NaN scan and in the build stage's `fetch_block`;
+  - each catalogue file;
+  - the event, DQ and metadata queries.
+- **How.** Up to 6 attempts, waiting 30, 60, 120, 240 and 300 s between them. Only timeouts, connection errors, HTTP 429 or 5xx, and gwpy's "failed to get data from any source" are retried; any other error is raised at once. Each retry is logged with the request, the attempt number and the error. After the last attempt the error is raised as before.
+- **Same data.** A retry repeats the identical request (same detector, GPS span and 4096 Hz sample rate). The request timeout is 120 s, passed to gwpy through its documented `timeout` argument. A catalogue file is written only once it has downloaded completely.
+- **Unchanged.** The selection, datum, score, STOP and analysis code.
+
 
 ## 15. Risks and Mitigations
 

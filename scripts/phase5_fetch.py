@@ -25,7 +25,11 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
+import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -44,12 +48,113 @@ class StopCondition(RuntimeError):
     """BLUEPRINT 14.10 item 8, STOP condition 7."""
 
 
-def fetch_catalog(out: Path, files=FILES) -> None:
+# Retries (added 2026-12-14 after a GWOSC read timeout in notebook 08a run 4). A retry
+# repeats the identical request; it never changes what is read.
+RETRY_WAITS = (30, 60, 120, 240, 300)  # s between attempts: 6 attempts in all
+REQUEST_TIMEOUT = 120  # s, per request (gwpy fetch_open_data and the catalogue download)
+_TRANSIENT_TEXT = (
+    "timed out",
+    "connection",
+    "temporarily unavailable",
+    "remote end closed",
+    "reset by peer",
+    "failed to get data from any source",
+)
+_TRANSIENT_HTTP = re.compile(r"(http|status)\D{0,12}(429|5\d\d)\b", re.IGNORECASE)
+
+
+def is_transient(exc: BaseException) -> bool:
+    """Whether ``exc`` is a network failure worth repeating: a timeout, a connection
+    error, HTTP 429 or 5xx, or gwpy's "failed to get data from any source" (gwpy wraps
+    the underlying error in its message, e.g. "No data found ..., last error: The read
+    operation timed out")."""
+    import urllib.error
+
+    if isinstance(exc, (TypeError, AttributeError, KeyError, NameError, StopCondition)):
+        return False  # programming errors and STOP conditions are never retried
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 429 or 500 <= exc.code < 600
+    if isinstance(exc, (TimeoutError, ConnectionError, urllib.error.URLError)):
+        return True
+    try:
+        import requests
+
+        if isinstance(exc, (requests.exceptions.Timeout, requests.exceptions.ConnectionError)):
+            return True
+        if isinstance(exc, requests.exceptions.HTTPError) and exc.response is not None:
+            code = exc.response.status_code
+            return code == 429 or 500 <= code < 600
+    except ImportError:
+        pass
+    msg = str(exc).lower()
+    return any(s in msg for s in _TRANSIENT_TEXT) or bool(_TRANSIENT_HTTP.search(str(exc)))
+
+
+def with_retry(
+    fn: Callable[[], Any],
+    what: str,
+    waits: tuple[float, ...] = RETRY_WAITS,
+    sleep: Callable[[float], None] = time.sleep,
+) -> Any:
+    """Call ``fn()`` (one network request) up to ``len(waits) + 1`` times, waiting
+    ``waits[k]`` s after failure k, for transient errors only (:func:`is_transient`).
+    Every retry is logged with ``what`` (e.g. block and detector), the attempt and the
+    error. Other errors, and the last transient one, are raised unchanged."""
+    for attempt in range(1, len(waits) + 2):
+        try:
+            return fn()
+        except Exception as exc:
+            if attempt > len(waits) or not is_transient(exc):
+                raise
+            wait = waits[attempt - 1]
+            n = len(waits) + 1
+            name = type(exc).__name__
+            logging.warning(
+                "retry %s: attempt %d/%d failed (%s: %s); waiting %g s",
+                what,
+                attempt,
+                n,
+                name,
+                exc,
+                wait,
+            )
+            sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def open_data(detector: str, start: float, end: float):
+    """One GWOSC strain read, retried on network failures: the identical call each time
+    (same detector, GPS span and sample rate; request timeout 120 s)."""
+    from gwpy.timeseries import TimeSeries
+
+    return with_retry(
+        lambda: TimeSeries.fetch_open_data(
+            detector, start, end, sample_rate=FS, timeout=REQUEST_TIMEOUT
+        ),
+        f"{detector} [{start}, {end})",
+    )
+
+
+def download(url: str, path: Path) -> None:
+    """One file download, retried on network failures; written to ``path`` only when
+    complete (a failed attempt leaves no partial file)."""
+    import shutil
     import urllib.request
 
+    tmp = path.with_name(path.name + ".part")
+
+    def get() -> None:
+        with urllib.request.urlopen(url, timeout=REQUEST_TIMEOUT) as r, tmp.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        tmp.replace(path)
+
+    with_retry(get, url)
+
+
+def fetch_catalog(out: Path, files=FILES) -> None:
     for name in files:
         path = out / name
-        urllib.request.urlretrieve(ZENODO.format(name=name), path)
+        download(ZENODO.format(name=name), path)
         header = path.open().readline().strip().split(",")
         missing = [c for c in REQUIRED if c not in header]
         if missing:
@@ -61,27 +166,26 @@ def fetch_events(out: Path, span=O3A) -> None:
     from gwosc.datasets import event_gps, find_datasets
 
     span = tuple(span)
-    names = find_datasets(type="events", segment=span)
-    gps = sorted({float(event_gps(n)) for n in names})
+    names = with_retry(lambda: find_datasets(type="events", segment=span), "GWOSC event list")
+    gps = sorted({float(with_retry(lambda n=n: event_gps(n), f"event {n}")) for n in names})
     (out / "events.json").write_text(json.dumps({"segment": span, "gps": gps}) + "\n")
 
 
 def fetch_dq(out: Path, span=O3A) -> None:
     from gwosc.timeline import get_segments
 
-    seg = {
-        d: [list(map(float, s)) for s in get_segments(f"{d}_CBC_CAT1", *span)] for d in DETECTORS
-    }
+    seg = {}
+    for d in DETECTORS:
+        segs = with_retry(lambda d=d: get_segments(f"{d}_CBC_CAT1", *span), f"{d} CBC_CAT1")
+        seg[d] = [list(map(float, s)) for s in segs]
     (out / "dq.json").write_text(json.dumps(seg) + "\n")
 
 
 def fetch_nan(out: Path, blocks: list[float]) -> None:
-    from gwpy.timeseries import TimeSeries
-
     res: dict[str, list[list[float]]] = {d: [] for d in DETECTORS}
     for b in blocks:
         for d in DETECTORS:
-            ts = TimeSeries.fetch_open_data(d, b, b + BLOCK, sample_rate=FS)
+            ts = open_data(d, b, b + BLOCK)
             if float(ts.sample_rate.value) != FS:
                 raise StopCondition(f"STOP condition 7: {d} strain at {ts.sample_rate}")
             bad = ~np.isfinite(ts.value)
@@ -95,11 +199,9 @@ def fetch_nan(out: Path, blocks: list[float]) -> None:
 
 def fetch_block(block: float, detectors=DETECTORS) -> tuple[np.ndarray, float]:
     """Strain [D, 4096 * 4096] of one 4,096 s block, in memory only (never written)."""
-    from gwpy.timeseries import TimeSeries
-
     out = []
     for d in detectors:
-        ts = TimeSeries.fetch_open_data(d, block, block + BLOCK, sample_rate=FS)
+        ts = open_data(d, block, block + BLOCK)
         if float(ts.sample_rate.value) != FS or float(ts.t0.value) != float(block):
             raise StopCondition(
                 f"STOP condition 7: {d} block {block}: rate {ts.sample_rate}, t0 {ts.t0}"
@@ -121,13 +223,13 @@ def verify_dataset(run: str, dataset: str, span, api=None) -> dict:
         from gwosc.api import v2 as api
 
     want = tuple(int(x) for x in span)
-    meta = api.fetch_run(run)
+    meta = with_retry(lambda: api.fetch_run(run), f"GWOSC run {run}")
     got_run = (int(meta["gps_start"]), int(meta["gps_end"]))
     if got_run != want:
         raise StopCondition(
             f"STOP condition 7: run {run} spans {got_run}, the configuration {want}"
         )
-    listed = api.fetch_json(meta["datasets_url"])
+    listed = with_retry(lambda: api.fetch_json(meta["datasets_url"]), f"GWOSC {run} datasets")
     names = {d["name"]: d for d in listed.get("results", [])}
     if dataset not in names:
         raise StopCondition(
