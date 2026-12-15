@@ -2,7 +2,7 @@
 
 Dec 13, 2026 · @Rajit Agrawal
 
-Submit the StrainGauge study to Transactions on Machine Learning Research (TMLR) by about 31 January 2027, framed as a pre-registered test of how a learned estimator and its trust check behave under real distribution shift.
+Submit the StrainGauge study to Transactions on Machine Learning Research (TMLR) by about 7 February 2027, framed as a pre-registered test of how a learned estimator and its trust check behave under real distribution shift.
 
 TMLR has no publication fee and judges technical correctness over subjective significance. The same rules as StrainGauge apply: write any new analysis plan before running it, generate every number in the paper from committed JSON, and disclose every deviation.
 
@@ -25,7 +25,7 @@ Working titles:
 
 ## Week-by-week checklist
 
-Seven weeks part-time, submission in the week of 25 January 2027. Skipping the O3b replication moves submission to about 24 January.
+Seven weeks part-time, submission about 7 February 2027.
 
 ### Week 1 (14 to 20 Dec): setup
 

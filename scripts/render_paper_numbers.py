@@ -151,6 +151,11 @@ MACROS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("OthreeBlipBiasGated", "o3b", ("descriptive", "arms", "R2-blip", "all", "mc_bias_median_gated"), "s3"),
     ("OthreeScatterBiasUngated", "o3b", ("descriptive", "arms", "R2-scatter", "all", "mc_bias_median_ungated"), "s3"),
     ("OthreeScatterBiasGated", "o3b", ("descriptive", "arms", "R2-scatter", "all", "mc_bias_median_gated"), "s3"),
+    # Added before draft 2 (descriptive)
+    ("OthreeRoneCleanBiasUngated", "o3b", ("descriptive", "arms", "R1", "clean", "mc_bias_median_ungated"), "s3"),
+    ("RoneBiasGated", "summary", ("arms", "R1", "m2", "gated", "median_abs_bias", "chirp_mass"), "s3"),
+    ("RoneGatedRows", "summary", ("arms", "R1", "m2", "gated_rows"), "int"),
+    ("OthreeRoneGatedRows", "o3b", ("descriptive", "arms", "R1", "all", "n_gated"), "int"),
 ]  # fmt: skip
 
 

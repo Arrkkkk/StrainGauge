@@ -44,7 +44,10 @@ def test_table_contents(tmp_path):
     assert "R2--blip & all & 367 & 1000 & 0.731 & 0.579 & 0.125" in auc
     bias = (tmp_path / "tab_bias_o3a.tex").read_text()
     assert "2.37 [2.00, 2.84]" in bias  # R2-blip ungated M_c, s3 rounding
-    assert "1.25$^\\ast$" in bias  # R0 gated M_c: 6 rows, bootstrap skipped
+    # R0 gated: 6 rows, bootstrap skipped; the row is dropped and named in a note.
+    assert "R0 & gated" not in bias and "R0 & ungated" in bias
+    assert "R0: 6 gated rows, too few for an interval; not shown." in bias
+    assert bias.count(" & gated & ") == 3
 
 
 def test_missing_key_skips_only_that_table(tmp_path):

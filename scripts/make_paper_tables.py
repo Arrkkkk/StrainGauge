@@ -8,7 +8,8 @@ skipped, its file is not written, and the missing key is named; main.tex inputs 
 table only if its file exists. Each file holds a bare ``tabular``; captions are in main.tex.
 
 - tab_bias_o3a: median bias of the five parameters per arm, ungated and gated, with
-  bootstrap 95% intervals (O3a; O3b records no intervals and only M_c).
+  bootstrap 95% intervals (O3a; O3b records no intervals and only M_c). A row whose
+  bootstrap was skipped (fewer than 10 rows; R0 gated) is dropped and named in a table note.
 - tab_auc_o3a: AUC of S_A, S_B, S_C per glitch arm against R1, overall and in clean bins.
 - tab_pp: P-P maximum deviation per arm, if either file records it.
 - tab_grid_o3a: the 9-cell sensitivity grid.
@@ -67,21 +68,27 @@ def _write(out: Path, name: str, body: str) -> Path:
 
 def tab_bias(o3a: Mapping[str, Any], out: Path) -> Path:
     """(a) Median bias, five parameters, per arm, ungated and gated, bootstrap 95%."""
-    rows = []
+    rows, notes = [], []
     for arm in ARMS:
         g = get(o3a, "median_bias", arm, "all")
         for mode in ("ungated", "gated"):
-            cells = []
-            for key, _ in PARAMS:
-                c = get(g, mode, key)
-                med = fmt(c["median"], "s3")
-                ci = c.get("ci95")
-                cells.append(
-                    f"{med} [{fmt(ci[0], 's3')}, {fmt(ci[1], 's3')}]" if ci else f"{med}$^\\ast$"
+            n = g["n"] if mode == "ungated" else g["n_gated"]
+            cs = [get(g, mode, key) for key, _ in PARAMS]
+            if any("ci95" not in c for c in cs):  # bootstrap skipped (n < 10): row not shown
+                notes.append(
+                    f"{arm}: {fmt(n, 'int')} {mode} rows, too few for an interval; not shown"
                 )
-            n = fmt(g["n"] if mode == "ungated" else g["n_gated"], "int")
-            rows.append(f"{_tex_arm(arm)} & {mode} & {n} & " + " & ".join(cells) + r" \\")
+                continue
+            cells = [
+                f"{fmt(c['median'], 's3')} [{fmt(c['ci95'][0], 's3')}, {fmt(c['ci95'][1], 's3')}]"
+                for c in cs
+            ]
+            rows.append(
+                f"{_tex_arm(arm)} & {mode} & {fmt(n, 'int')} & " + " & ".join(cells) + r" \\"
+            )
     head = "Arm & Rows & $n$ & " + " & ".join(t for _, t in PARAMS) + r" \\"
+    ncol = 3 + len(PARAMS)
+    foot = "".join(f"\\multicolumn{{{ncol}}}{{l}}{{\\footnotesize {t}.}} \\\\\n" for t in notes)
     body = (
         "\\begin{tabular}{llr"
         + "c" * len(PARAMS)
@@ -89,7 +96,9 @@ def tab_bias(o3a: Mapping[str, Any], out: Path) -> Path:
         + head
         + "\n\\hline\n"
         + "\n".join(rows)
-        + "\n\\hline\n\\end{tabular}\n"
+        + "\n\\hline\n"
+        + foot
+        + "\\end{tabular}\n"
     )
     return _write(out, "tab_bias_o3a", body)
 

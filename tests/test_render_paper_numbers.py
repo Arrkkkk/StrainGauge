@@ -179,3 +179,12 @@ def test_alpha_constants_match_blueprint():
     text = (ROOT / "docs" / "BLUEPRINT.md").read_text()
     assert "α = 0.05/4 = 0.0125" in text and "α = 0.05/5 = 0.01 " in text
     assert rpn.CONSTANTS == {"alpha_o3a": 0.05 / 4, "alpha_o3b": 0.05 / 5}
+
+
+def test_draft2_macros():
+    lines = {ln.split("}{")[0][13:]: ln for ln in rpn.render(SOURCES).splitlines()[1:]}
+    # O3b values are the committed file; the O3a R1 gated values come from the fixture.
+    want = {"OthreeRoneCleanBiasUngated": "0.595", "OthreeRoneGatedRows": "420",
+            "RoneBiasGated": "1.00", "RoneGatedRows": "1"}  # fmt: skip
+    for k, v in want.items():
+        assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
