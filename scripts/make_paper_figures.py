@@ -36,6 +36,36 @@ plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.righ
                      "pdf.fonttype": 42, "savefig.bbox": "tight"})  # fmt: skip
 
 
+FIG3_NO_INTERVAL: list[str] = []  # O3b bars of the last fig3 drawn without an interval
+
+
+def o3b_interval(g: Mapping[str, Any], score: str) -> list[list[float]] | None:
+    """Wilson 95% error bar [[below], [above]] for an O3b group's flag rate, from k and
+    n with ``wilson`` of scripts/phase6_analyse.py. k is the recorded count, else
+    rate * n when that is within 1e-9 of an integer; otherwise None (no interval)."""
+    n = int(g["n"])
+    k = g.get(f"k_{score}")
+    if k is None:
+        kr = g[f"flag_rate_{score}"] * n
+        if abs(kr - round(kr)) > 1e-9:
+            return None
+        k = round(kr)
+    w = _analyse().wilson(int(k), n)
+    lo, hi = w["ci95"]
+    return [[max(0.0, w["rate"] - lo)], [max(0.0, hi - w["rate"])]]  # float round-off at 0 or 1
+
+
+def _analyse():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "phase6_analyse", ROOT / "scripts" / "phase6_analyse.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 class Missing(LookupError):
     """The committed JSON lacks the data a figure needs."""
 
@@ -47,22 +77,26 @@ def _save(fig: Any, path: Path) -> Path:
     return path
 
 
-def fig1(o3a: Mapping, o3b: Mapping, out: Path) -> Path:
-    """Per-bin R1 S_A flag rate, sorted, O3a and O3b, with the status cutoffs."""
-    if "bins" not in o3a:
-        raise Missing(
-            "the O3a per-bin R1 S_A flag rates: neither docs/results/phase5/post_hoc.json "
-            "nor docs/results/phase6/posthoc_o3a.json records them (only the bin counts "
-            "by status and the permutation summary)"
+def fig1(o3b: Mapping, out: Path) -> Path:
+    """O3b per-bin R1 S_A flag rate (bins with a status: clean, mixed or bad; R1_n<4
+    excluded, as in F2), sorted, coloured by status, with the status cutoffs."""
+    bins = o3b["descriptive"]["bins"]
+    colours = {"clean": GREEN, "mixed": ORANGE, "bad": BLUE}
+    rows = sorted((b["r1_flag_rate"], b["status"]) for b in bins.values() if b["status"] in colours)
+    if not rows:
+        raise Missing("O3b bins with status clean, mixed or bad")
+    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    x = np.arange(len(rows))
+    for st, c in colours.items():
+        m = np.array([s == st for _, s in rows])
+        ax.plot(
+            x[m], np.array([r for r, _ in rows])[m], "o", ms=2.5, color=c, label=f"{st} ({m.sum()})"
         )
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.4), sharey=True)
-    for ax, (label, bins) in zip(axes, (("O3a", o3a["bins"]), ("O3b", o3b["bins"])), strict=True):
-        r = np.sort([b["r1_flag_rate"] for b in bins.values() if b["n_R1"] >= 4])
-        ax.plot(np.arange(len(r)), r, "o", ms=2, color=BLUE)
-        for y in (CLEAN_BELOW, BAD_ABOVE):
-            ax.axhline(y, color=GREY, lw=0.8, ls="--")
-        ax.set_xlabel(f"{label} bins with >= 4 R1 windows, sorted")
-    axes[0].set_ylabel("R1 S_A flag rate")
+    for y in (CLEAN_BELOW, BAD_ABOVE):
+        ax.axhline(y, color=GREY, lw=0.8, ls="--")
+    ax.set_xlabel("O3b 4,096 s bins with >= 4 R1 windows, sorted")
+    ax.set_ylabel("R1 S_A flag rate")
+    ax.legend(frameon=False, fontsize=6)
     return _save(fig, out / "fig1_bin_flag_rates.pdf")
 
 
@@ -96,6 +130,7 @@ def fig3(o3a: Mapping, o3b: Mapping, out: Path) -> Path:
         ("S_B", "clean", ORANGE),
     )
     w = 0.2
+    no_interval: list[str] = []
     for ax, label in zip(axes, ("O3a", "O3b"), strict=True):
         for j, (sc, st, colour) in enumerate(bars):
             for i, a in enumerate(ARMS):
@@ -105,13 +140,17 @@ def fig3(o3a: Mapping, o3b: Mapping, out: Path) -> Path:
                     if not g or not g.get("n"):
                         ax.text(xi, 0.01, "n=0", rotation=90, fontsize=5, ha="center")
                         continue
-                    r, err = g["rate"], [[g["rate"] - g["lo"]], [g["hi"] - g["rate"]]]
+                    r = g["rate"]
+                    err = [[max(0.0, r - g["lo"])], [max(0.0, g["hi"] - r)]]
                 else:
                     g = o3b["descriptive"]["arms"].get(a, {}).get(st)
                     if not g or not g.get("n"):
                         ax.text(xi, 0.01, "n=0", rotation=90, fontsize=5, ha="center")
                         continue
-                    r, err = g[f"flag_rate_{sc}"], None
+                    r = g[f"flag_rate_{sc}"]
+                    err = o3b_interval(g, sc)
+                    if err is None:
+                        no_interval.append(f"O3b {a} {st} {sc}")
                 ax.bar(xi, r, w, color=colour, yerr=err, capsize=1.5, error_kw={"lw": 0.6})
         ax.set_xticks(np.arange(len(ARMS)), ARMS)
         ax.set_xlabel(label)
@@ -121,6 +160,9 @@ def fig3(o3a: Mapping, o3b: Mapping, out: Path) -> Path:
 
     handles = [Patch(color=c, label=f"{sc}, {st}") for sc, st, c in bars]
     axes[1].legend(handles=handles, frameon=False, fontsize=6, loc="upper left")
+    if no_interval:
+        logging.warning("fig3 bars without an interval: %s", ", ".join(no_interval))
+    FIG3_NO_INTERVAL[:] = no_interval
     return _save(fig, out / "fig3_flag_rates.pdf")
 
 
@@ -153,7 +195,7 @@ def make_all(out: Path = OUT, results: Path = RESULTS) -> dict[str, str]:
     """Write every figure whose data is committed; returns name -> path or skip reason."""
     o3a = json.loads((results / "phase6" / "posthoc_o3a.json").read_text())
     o3b = json.loads((results / "phase6" / "summary_o3b.json").read_text())
-    jobs = {"fig1": lambda: fig1(o3a, o3b["descriptive"], out), "fig2": lambda: fig2(o3a, out),
+    jobs = {"fig1": lambda: fig1(o3b, out), "fig2": lambda: fig2(o3a, out),
             "fig3": lambda: fig3(o3a, o3b, out), "fig4": lambda: fig4(o3b, out)}  # fmt: skip
     res = {}
     for name, job in jobs.items():

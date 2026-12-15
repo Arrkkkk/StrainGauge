@@ -141,9 +141,9 @@ def test_posthoc_o3a_macros():
             "BlipCleanSALo": "0.971", "BlipCleanSAHi": "1.000",
             "ScatterCleanSBLo": "0.934", "ScatterCleanSBHi": "0.981",
             "RoneBiasLo": "0.615", "RoneBiasHi": "0.727",
-            "BlipBiasUngatedLo": "2", "BlipBiasUngatedHi": "2.84",
-            "BlipBiasGatedLo": "0.778", "BlipBiasGatedHi": "1",
-            "ScatterBiasUngatedLo": "1.2", "ScatterBiasUngatedHi": "1.38",
+            "BlipBiasUngatedLo": "2.00", "BlipBiasUngatedHi": "2.84",
+            "BlipBiasGatedLo": "0.778", "BlipBiasGatedHi": "1.00",
+            "ScatterBiasUngatedLo": "1.20", "ScatterBiasUngatedHi": "1.38",
             "ScatterBiasGatedLo": "1.14", "ScatterBiasGatedHi": "1.34",
             "GridBlipCleanSAMin": "1.000", "GridBlipCleanSAMax": "1.000",
             "GridScatterCleanSBMin": "0.964", "GridScatterCleanSBMax": "0.983"}  # fmt: skip
@@ -159,3 +159,10 @@ def test_g2_and_list_aggregates():
     assert rpn.lookup(grid, ("g", "*", "a", "x"), "s") == [0.5, 0.7]
     with pytest.raises(KeyError):
         rpn.lookup(grid, ("g", "*", "a", "y"), "s")
+
+
+def test_bias_macros_keep_three_significant_figures():
+    assert rpn.fmt(2.0029, "s3") == "2.00" and rpn.fmt(1.0006, "s3") == "1.00"
+    assert rpn.fmt(0.86128, "s3") == "0.861" and rpn.fmt(123.4, "s3") == "123"
+    assert all(m[3] == "s3" for m in rpn.MACROS if "Bias" in m[0])
+    assert all(m[3] != "s3" for m in rpn.MACROS if "Bias" not in m[0])

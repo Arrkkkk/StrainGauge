@@ -12,6 +12,8 @@ pre-registered) and has a fixed rounding:
 - ``f3``   : three decimal places.
 - ``g2``   : two significant figures, plain notation (e.g. 0.0055).
 - ``g3``   : three significant figures (matches the README table).
+- ``s3``   : three significant figures keeping trailing zeros (2.00, 1.00); used by
+  every bias macro.
 - ``min:R`` / ``max:R`` : the minimum or maximum over a list, then rounding R; a ``*``
   in the key path maps over a list (e.g. the cells of the sensitivity grid).
 - ``sci2`` : two significant figures in LaTeX scientific notation,
@@ -49,13 +51,13 @@ MACROS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("EfourMedianU", "summary", ("tests", "E4", "median_u"), "f3"),
     ("EfourW", "summary", ("tests", "E4", "W"), "int"),
     ("EfourP", "summary", ("tests", "E4", "p"), "sci2"),
-    ("RzeroBiasUngated", "summary", ("arms", "R0", "ungated", "median_abs_bias", "chirp_mass"), "g3"),
-    ("RoneBiasUngated", "summary", ("arms", "R1", "ungated", "median_abs_bias", "chirp_mass"), "g3"),
-    ("BlipBiasUngated", "summary", ("arms", "R2-blip", "ungated", "median_abs_bias", "chirp_mass"), "g3"),
-    ("BlipBiasGated", "summary", ("arms", "R2-blip", "m2", "gated", "median_abs_bias", "chirp_mass"), "g3"),
+    ("RzeroBiasUngated", "summary", ("arms", "R0", "ungated", "median_abs_bias", "chirp_mass"), "s3"),
+    ("RoneBiasUngated", "summary", ("arms", "R1", "ungated", "median_abs_bias", "chirp_mass"), "s3"),
+    ("BlipBiasUngated", "summary", ("arms", "R2-blip", "ungated", "median_abs_bias", "chirp_mass"), "s3"),
+    ("BlipBiasGated", "summary", ("arms", "R2-blip", "m2", "gated", "median_abs_bias", "chirp_mass"), "s3"),
     ("BlipGatedRows", "summary", ("arms", "R2-blip", "m2", "gated_rows"), "int"),
-    ("ScatterBiasUngated", "summary", ("arms", "R2-scatter", "ungated", "median_abs_bias", "chirp_mass"), "g3"),
-    ("ScatterBiasGated", "summary", ("arms", "R2-scatter", "m2", "gated", "median_abs_bias", "chirp_mass"), "g3"),
+    ("ScatterBiasUngated", "summary", ("arms", "R2-scatter", "ungated", "median_abs_bias", "chirp_mass"), "s3"),
+    ("ScatterBiasGated", "summary", ("arms", "R2-scatter", "m2", "gated", "median_abs_bias", "chirp_mass"), "s3"),
     ("ScatterGatedRows", "summary", ("arms", "R2-scatter", "m2", "gated_rows"), "int"),
     ("BinsClean", "post_hoc", ("bins_by_status", "clean"), "int"),
     ("BinsMixed", "post_hoc", ("bins_by_status", "mixed"), "int"),
@@ -91,16 +93,16 @@ MACROS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("ScatterCleanSBLo", "posthoc_o3a", ("flag_rates_wilson", "R2-scatter", "clean", "S_B", "lo"), "f3"),
     ("ScatterCleanSBHi", "posthoc_o3a", ("flag_rates_wilson", "R2-scatter", "clean", "S_B", "hi"), "f3"),
     # O3a post hoc: bootstrap 95% intervals of the median M_c bias (all rows of each arm)
-    ("RoneBiasLo", "posthoc_o3a", ("median_bias", "R1", "all", "ungated", "chirp_mass", "ci95", "0"), "g3"),
-    ("RoneBiasHi", "posthoc_o3a", ("median_bias", "R1", "all", "ungated", "chirp_mass", "ci95", "1"), "g3"),
-    ("BlipBiasUngatedLo", "posthoc_o3a", ("median_bias", "R2-blip", "all", "ungated", "chirp_mass", "ci95", "0"), "g3"),
-    ("BlipBiasUngatedHi", "posthoc_o3a", ("median_bias", "R2-blip", "all", "ungated", "chirp_mass", "ci95", "1"), "g3"),
-    ("BlipBiasGatedLo", "posthoc_o3a", ("median_bias", "R2-blip", "all", "gated", "chirp_mass", "ci95", "0"), "g3"),
-    ("BlipBiasGatedHi", "posthoc_o3a", ("median_bias", "R2-blip", "all", "gated", "chirp_mass", "ci95", "1"), "g3"),
-    ("ScatterBiasUngatedLo", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "ungated", "chirp_mass", "ci95", "0"), "g3"),
-    ("ScatterBiasUngatedHi", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "ungated", "chirp_mass", "ci95", "1"), "g3"),
-    ("ScatterBiasGatedLo", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "gated", "chirp_mass", "ci95", "0"), "g3"),
-    ("ScatterBiasGatedHi", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "gated", "chirp_mass", "ci95", "1"), "g3"),
+    ("RoneBiasLo", "posthoc_o3a", ("median_bias", "R1", "all", "ungated", "chirp_mass", "ci95", "0"), "s3"),
+    ("RoneBiasHi", "posthoc_o3a", ("median_bias", "R1", "all", "ungated", "chirp_mass", "ci95", "1"), "s3"),
+    ("BlipBiasUngatedLo", "posthoc_o3a", ("median_bias", "R2-blip", "all", "ungated", "chirp_mass", "ci95", "0"), "s3"),
+    ("BlipBiasUngatedHi", "posthoc_o3a", ("median_bias", "R2-blip", "all", "ungated", "chirp_mass", "ci95", "1"), "s3"),
+    ("BlipBiasGatedLo", "posthoc_o3a", ("median_bias", "R2-blip", "all", "gated", "chirp_mass", "ci95", "0"), "s3"),
+    ("BlipBiasGatedHi", "posthoc_o3a", ("median_bias", "R2-blip", "all", "gated", "chirp_mass", "ci95", "1"), "s3"),
+    ("ScatterBiasUngatedLo", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "ungated", "chirp_mass", "ci95", "0"), "s3"),
+    ("ScatterBiasUngatedHi", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "ungated", "chirp_mass", "ci95", "1"), "s3"),
+    ("ScatterBiasGatedLo", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "gated", "chirp_mass", "ci95", "0"), "s3"),
+    ("ScatterBiasGatedHi", "posthoc_o3a", ("median_bias", "R2-scatter", "all", "gated", "chirp_mass", "ci95", "1"), "s3"),
     # O3a post hoc: C4 sensitivity grid (9 cells), clean-bin rates
     ("GridBlipCleanSAMin", "posthoc_o3a", ("sensitivity_grid", "*", "arms", "R2-blip", "clean", "flag_rate_S_A"), "min:f3"),
     ("GridBlipCleanSAMax", "posthoc_o3a", ("sensitivity_grid", "*", "arms", "R2-blip", "clean", "flag_rate_S_A"), "max:f3"),
@@ -148,6 +150,10 @@ def fmt(value: Any, rounding: str) -> str:
         return f"{x:.3f}"
     if rounding == "g2":
         return f"{x:.2g}"
+    if rounding == "s3":
+        if not 1e-3 <= abs(x) < 1e3:
+            raise ValueError(f"s3 expects 1e-3 <= |x| < 1e3, got {value!r}")
+        return f"{x:#.3g}".rstrip(".")
     if rounding == "g3":
         return f"{x:.3g}"
     if rounding == "p":

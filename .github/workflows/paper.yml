@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - name: Make figures from the committed JSON
         run: |
-          pip install numpy==2.5.5 matplotlib==3.11.2
+          pip install numpy==2.5.5 scipy==1.18.1 matplotlib==3.11.2
           python scripts/make_paper_figures.py
       - name: Build PDF
         uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # v4
@@ -30,5 +30,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: paper-pdf
-          path: paper/main.pdf
+          path: |
+            paper/main.pdf
+            paper/figures/*.pdf
           if-no-files-found: error

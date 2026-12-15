@@ -5,6 +5,8 @@
 \input{math_commands.tex}
 \input{numbers}
 
+\usepackage{graphicx}
+\graphicspath{{figures/}}
 \usepackage{hyperref}
 \usepackage{url}
 
@@ -50,6 +52,35 @@
 
 \section{Discussion and limitations}
 % TODO: scope, R2-blip n, detector response, unknown cause, practical advice.
+
+% Figures stub: made by scripts/make_paper_figures.py from the committed JSON.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_bin_flag_rates.pdf}
+  \caption{Caption to be written.}
+  \label{fig:bins}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_mc_bias_o3a.pdf}
+  \caption{Caption to be written.}
+  \label{fig:bias}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_flag_rates.pdf}
+  \caption{Caption to be written.}
+  \label{fig:flags}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig4_l1_top_band_o3b.pdf}
+  \caption{Caption to be written.}
+  \label{fig:l1}
+\end{figure}
 
 % TODO: remove \nocite{*} once the text cites; it keeps BibTeX happy while refs.bib is empty.
 \nocite{*}
