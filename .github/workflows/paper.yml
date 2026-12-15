@@ -30,6 +30,12 @@ jobs:
         with:
           root_file: main.tex
           working_directory: paper
+      - name: Fail on undefined references or citations
+        run: |
+          if grep -nE "undefined|There were undefined" paper/main.log; then exit 1; fi
+          if grep -n "Warning--I didn't find a database entry" paper/main.blg; then exit 1; fi
+      - name: Page count
+        run: grep -oE "Output written on main.pdf \([0-9]+ pages" paper/main.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: paper-pdf

@@ -17,7 +17,7 @@ O3A = json.loads((ROOT / "docs" / "results" / "phase6" / "posthoc_o3a.json").rea
 
 def test_tables_from_committed_json(tmp_path):
     res = mpt.make_all(tmp_path)
-    made = {"tab_bias_o3a", "tab_auc_o3a", "tab_grid_o3a"}
+    made = {"tab_bias_o3a", "tab_auc_o3a", "tab_grid_o3a", "tab_funnel"}
     for k in made:
         assert res[k] == str(tmp_path / f"{k}.tex")
         assert "\\begin{tabular}" in (tmp_path / f"{k}.tex").read_text()
@@ -60,3 +60,21 @@ def test_missing_key_skips_only_that_table(tmp_path):
     res = mpt.make_all(tmp_path / "out", tmp_path / "res")
     assert res["tab_auc_o3a"] == "skipped: missing roc"
     assert res["tab_bias_o3a"].endswith("tab_bias_o3a.tex")
+
+
+def test_funnel_table(tmp_path):
+    mpt.make_all(tmp_path)
+    f = (tmp_path / "tab_funnel.tex").read_text()
+    assert "O3a & R2--blip & 2598 & 2223 & 7 & 1 & 0 & 0 & 367 \\\\" in f
+    assert "O3b & R2--scatter & 37298 & 36008 & 86 & 0 & 0 & 0 & 1204 \\\\" in f
+    assert "O3a & R1 & 1000 & 2 & 127 & 0 & 0 & 397 & 29 \\\\" in f
+    assert "O3b & R1 & 1000 & 4 & 63 & 0 & 0 & 683 & 31 \\\\" in f
+
+
+def test_funnel_skipped_without_phase5_summary(tmp_path):
+    d = tmp_path / "res" / "phase6"
+    d.mkdir(parents=True)
+    for f in ("posthoc_o3a.json", "summary_o3b.json"):
+        (d / f).write_text((ROOT / "docs" / "results" / "phase6" / f).read_text())
+    res = mpt.make_all(tmp_path / "out", tmp_path / "res")
+    assert res["tab_funnel"] == "skipped: missing selection.arms.R2-blip.counts"

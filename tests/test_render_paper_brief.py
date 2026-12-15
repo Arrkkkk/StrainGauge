@@ -79,6 +79,7 @@ def test_labels():
     assert rpb.label("o3b", ("tests", "F4", "n")).startswith("confirmatory")
     assert rpb.label("post_hoc", ("bins_by_status",)) == "post hoc"
     assert rpb.label("posthoc_o3a", ("median_bias",)) == "post hoc"
+    assert rpb.label("sim", ("confirmatory",)) == "simulation"
 
 
 def test_every_test_is_rendered():

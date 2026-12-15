@@ -5,7 +5,9 @@ Every number in the paper comes from a macro defined here; none is typed by hand
 Each macro reads one key of docs/results/phase5/summary.json ("summary"),
 docs/results/phase5/post_hoc.json ("post_hoc"), docs/results/phase6/summary_o3b.json
 ("o3b") or docs/results/phase6/posthoc_o3a.json ("posthoc_o3a"; post hoc, not
-pre-registered), docs/results/phase4d/thresholds.json ("thresholds") or the ``CONSTANTS``
+pre-registered), docs/results/phase4d/thresholds.json ("thresholds"), the Phase 4d
+simulation results docs/results/phase4d/summary.json ("sim"), calibration_summary.json
+("calib") and constants.json ("constants"), or the ``CONSTANTS``
 dict below ("const"; pre-registered values copied from BLUEPRINT.md) and has a fixed
 rounding:
 
@@ -156,6 +158,26 @@ MACROS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("RoneBiasGated", "summary", ("arms", "R1", "m2", "gated", "median_abs_bias", "chirp_mass"), "s3"),
     ("RoneGatedRows", "summary", ("arms", "R1", "m2", "gated_rows"), "int"),
     ("OthreeRoneGatedRows", "o3b", ("descriptive", "arms", "R1", "all", "n_gated"), "int"),
+    # Simulation stage (Phase 4d; simulated data only): Appendix E
+    ("SimDoneK", "sim", ("confirmatory", "D1", "k"), "int"),
+    ("SimDoneN", "sim", ("confirmatory", "D1", "n"), "int"),
+    ("SimDoneP", "sim", ("confirmatory", "D1", "p"), "p"),
+    ("SimDtwoMedianU", "sim", ("confirmatory", "D2", "median_u"), "f3"),
+    ("SimDtwoW", "sim", ("confirmatory", "D2", "W"), "int"),
+    ("SimDtwoP", "sim", ("confirmatory", "D2", "p"), "p"),
+    ("SimDthreeK", "sim", ("confirmatory", "D3", "k"), "int"),
+    ("SimDthreeN", "sim", ("confirmatory", "D3", "n"), "int"),
+    ("SimDthreeRate", "sim", ("confirmatory", "D3", "fpr"), "f3"),
+    ("SimDthreeP", "sim", ("confirmatory", "D3", "p"), "g3"),
+    ("SimAlpha", "sim", ("confirmatory", "alpha"), "g3"),
+    ("SimCalibUnionFPR", "calib", ("union_fpr_s_a_or_s_b",), "g3"),
+    ("SimIdentitySA", "sim", ("identity", "max_abs_difference", "identity_glitch_snr18-25", "s_a"), "sci2"),
+    ("SimIdentitySB", "sim", ("identity", "max_abs_difference", "identity_glitch_snr18-25", "s_b"), "sci2"),
+    ("SimIdentitySC", "sim", ("identity", "max_abs_difference", "identity_glitch_snr18-25", "s_c"), "sci2"),
+    # Fixed constants of the scores (Phase 4d constants.json)
+    ("FilterLengthS", "constants", ("filter_length_s",), "g3"),
+    ("WindowFactor", "constants", ("window_factor_c",), "g3"),
+    ("TimeScale", "constants", ("time_scale",), "g3"),
 ]  # fmt: skip
 
 
@@ -234,6 +256,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--thresholds", type=Path, default=ROOT / "docs/results/phase4d/thresholds.json"
     )
+    for k, f in (("sim", "summary"), ("calib", "calibration_summary"), ("constants", "constants")):
+        ap.add_argument(f"--{k}", type=Path, default=ROOT / f"docs/results/phase4d/{f}.json")
     ap.add_argument("--out", type=Path, default=ROOT / "paper/numbers.tex")
     a = ap.parse_args(argv)
     sources = {
@@ -242,6 +266,9 @@ def main(argv: list[str] | None = None) -> int:
         "o3b": json.loads(a.o3b.read_text()),
         "posthoc_o3a": json.loads(a.posthoc_o3a.read_text()),
         "thresholds": json.loads(a.thresholds.read_text()),
+        "sim": json.loads(a.sim.read_text()),
+        "calib": json.loads(a.calib.read_text()),
+        "constants": json.loads(a.constants.read_text()),
     }
     a.out.write_text(render(sources))
     return 0

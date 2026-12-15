@@ -40,6 +40,9 @@ SOURCE_FILES = {
     "o3b": "docs/results/phase6/summary_o3b.json",
     "posthoc_o3a": "docs/results/phase6/posthoc_o3a.json",
     "thresholds": "docs/results/phase4d/thresholds.json",
+    "sim": "docs/results/phase4d/summary.json",
+    "calib": "docs/results/phase4d/calibration_summary.json",
+    "constants": "docs/results/phase4d/constants.json",
 }
 THRESHOLDS = SOURCE_FILES["thresholds"]
 # Where render_paper_numbers.CONSTANTS come from (no JSON file holds them).
@@ -71,6 +74,10 @@ def label(src: str, path: tuple[str, ...]) -> str:
         return "post hoc"
     if src in ("thresholds", "const"):
         return "frozen input"
+    if src in ("sim", "calib"):
+        return "simulation"
+    if src == "constants":
+        return "frozen input (simulation constants)"
     if src in ("summary", "o3b") and path[0] == "tests":
         if src == "o3b" and path[1] == "F4":
             return "confirmatory (F4 not tested)"

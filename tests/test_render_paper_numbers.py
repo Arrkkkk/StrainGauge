@@ -46,6 +46,9 @@ SOURCES = {
     # below were written from their values.
     "o3b": json.loads((ROOT / "docs" / "results" / "phase6" / "summary_o3b.json").read_text()),
     "thresholds": json.loads((ROOT / "docs/results/phase4d/thresholds.json").read_text()),
+    "sim": json.loads((ROOT / "docs/results/phase4d/summary.json").read_text()),
+    "calib": json.loads((ROOT / "docs/results/phase4d/calibration_summary.json").read_text()),
+    "constants": json.loads((ROOT / "docs/results/phase4d/constants.json").read_text()),
     "posthoc_o3a": json.loads(
         (ROOT / "docs" / "results" / "phase6" / "posthoc_o3a.json").read_text()
     ),
@@ -186,5 +189,16 @@ def test_draft2_macros():
     # O3b values are the committed file; the O3a R1 gated values come from the fixture.
     want = {"OthreeRoneCleanBiasUngated": "0.595", "OthreeRoneGatedRows": "420",
             "RoneBiasGated": "1.00", "RoneGatedRows": "1"}  # fmt: skip
+    for k, v in want.items():
+        assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
+
+
+def test_simulation_and_constant_macros():
+    lines = {ln.split("}{")[0][13:]: ln for ln in rpn.render(SOURCES).splitlines()[1:]}
+    want = {"SimDoneK": "998", "SimDoneN": "1000", "SimDtwoMedianU": "-0.177", "SimDtwoW": "169735",
+            "SimDthreeK": "24", "SimDthreeN": "1291", "SimDthreeRate": "0.019",
+            "SimDthreeP": "0.00697", "SimAlpha": "0.0167", "SimCalibUnionFPR": "0.00971",
+            "SimIdentitySA": r"\ensuremath{1.9\times 10^{-5}}",
+            "FilterLengthS": "0.0542", "WindowFactor": "0.937", "TimeScale": "179"}  # fmt: skip
     for k, v in want.items():
         assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
