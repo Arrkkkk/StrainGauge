@@ -30,3 +30,4 @@ dist/
 /paper/*.toc
 /paper/main.pdf
 /paper/figures/
+/paper/tables/

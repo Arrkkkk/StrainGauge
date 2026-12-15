@@ -40,8 +40,9 @@ def test_numbers_block_equals_numbers_tex():
 
 # Macros whose value is a pre-registered design constant, not a result: EoneLimit is the
 # frozen E1 limit 0.05 (BLUEPRINT 14.10 item 7), which also equals the frozen 0.05 s gate
-# extension, so it legitimately appears in the fact sheet.
-DESIGN_CONSTANTS = {"EoneLimit"}
+# extension, so it legitimately appears in the fact sheet. AlphaOthreeA and AlphaOthreeB are
+# the pre-registered significance levels (BLUEPRINT 14.10 item 7, 14.12 (e)).
+DESIGN_CONSTANTS = {"EoneLimit", "AlphaOthreeA", "AlphaOthreeB"}
 
 
 def test_no_macro_value_typed_outside_generated_blocks():

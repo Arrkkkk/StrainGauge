@@ -26,14 +26,14 @@ def _arm(ung, gat, rows):
 SOURCES = {
     "summary": {
         "tests": {
-            "E1": {"rate": 0.4964, "p0": 0.05},
-            "E2": {"k": 7, "n": 7},
-            "E3": {"k": 9, "n": 10},
+            "E1": {"rate": 0.4964, "p0": 0.05, "p": 1.0},
+            "E2": {"k": 7, "n": 7, "p": 3.3265e-111},
+            "E3": {"k": 9, "n": 10, "rate": 0.9814, "p": 6.5866e-262},
             "E4": {"median_u": -0.11749, "W": 19521.0, "p": 1.2494e-12},
         },
         "arms": {
             "R0": _arm(0.65606, 1.0, 1),
-            "R1": _arm(0.66114, 1.0, 1),
+            "R1": {**_arm(0.66114, 1.0, 1), "n": 1000},
             "R2-blip": _arm(2.36605, 0.86149, 7),
             "R2-scatter": _arm(1.29349, 1.23399, 9),
         },
@@ -42,20 +42,10 @@ SOURCES = {
         "bins_by_status": {"clean": 5, "mixed": 2, "bad": 4, "R1_n<4": 3},
         "arms": {"R2-blip": {"clean": {"n": 3}}, "R2-scatter": {"clean": {"n": 4}}},
     },
-    "o3b": {
-        "tests": {
-            "F1": {"k": 695, "n": 1000, "rate": 0.695, "p": 0.0},
-            "F2": {"n_bins": 125, "n_rows": 932, "n_shuffles": 2000,
-                   "n_shuffles_ge_observed": 0, "p": 1 / 2001},
-            "F3": {"k": 148, "n": 148},
-            "F4": {"n": 0},
-            "F5": {"n_flagged": 458, "median_u": -0.07837, "p": 2.6889e-07},
-        },
-        "descriptive": {
-            "arms": {"R1": {"clean": {"flag_rate_S_A": 0.00554, "flag_rate_S_B": 0.38504}}}
-        },
-        "amendment_B1": {"S_B_flag_rate": {"R2-scatter": {"all": {"L1_line": {"n": 507}}}}},
-    },
+    # The O3b and thresholds sources are the committed files; the pre-existing assertions
+    # below were written from their values.
+    "o3b": json.loads((ROOT / "docs" / "results" / "phase6" / "summary_o3b.json").read_text()),
+    "thresholds": json.loads((ROOT / "docs/results/phase4d/thresholds.json").read_text()),
     "posthoc_o3a": json.loads(
         (ROOT / "docs" / "results" / "phase6" / "posthoc_o3a.json").read_text()
     ),
@@ -166,3 +156,26 @@ def test_bias_macros_keep_three_significant_figures():
     assert rpn.fmt(0.86128, "s3") == "0.861" and rpn.fmt(123.4, "s3") == "123"
     assert all(m[3] == "s3" for m in rpn.MACROS if "Bias" in m[0])
     assert all(m[3] != "s3" for m in rpn.MACROS if "Bias" not in m[0])
+
+
+def test_draft1_macros():
+    lines = {ln.split("}{")[0][13:]: ln for ln in rpn.render(SOURCES).splitlines()[1:]}
+    want = {"EoneP": "1", "EtwoP": r"\ensuremath{3.3\times 10^{-111}}",
+            "EthreeP": r"\ensuremath{6.6\times 10^{-262}}", "EthreeRate": "0.981", "RoneN": "1000",
+            "ThreshSA": "6.62", "ThreshSB": "0.879", "ThreshSC": "6.54", "CalibRows": "3709",
+            "AlphaOthreeA": "0.0125", "AlphaOthreeB": "0.01",
+            "OthreeFtwoVar": "0.199", "OthreeFthreeP": r"\ensuremath{2.8\times 10^{-45}}",
+            "OthreeFfiveW": "38350", "OthreeRzeroN": "1000", "OthreeRoneN": "1000",
+            "OthreeBlipN": "460", "OthreeScatterN": "1000", "OthreeBinsClean": "49",
+            "OthreeBinsMixed": "33", "OthreeBinsBad": "43", "OthreeBinsFewRone": "28",
+            "OthreeRoneLineFrac": "0.225", "OthreeBlipLineFrac": "0.222",
+            "OthreeBlipBiasUngated": "2.10", "OthreeBlipBiasGated": "0.789",
+            "OthreeRzeroBiasGated": "0.450"}  # fmt: skip
+    for k, v in want.items():
+        assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
+
+
+def test_alpha_constants_match_blueprint():
+    text = (ROOT / "docs" / "BLUEPRINT.md").read_text()
+    assert "α = 0.05/4 = 0.0125" in text and "α = 0.05/5 = 0.01 " in text
+    assert rpn.CONSTANTS == {"alpha_o3a": 0.05 / 4, "alpha_o3b": 0.05 / 5}

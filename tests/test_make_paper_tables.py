@@ -1,0 +1,59 @@
+"""Paper tables (scripts/make_paper_tables.py) from the committed JSON."""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("mpt", ROOT / "scripts" / "make_paper_tables.py")
+mpt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mpt)
+
+O3A = json.loads((ROOT / "docs" / "results" / "phase6" / "posthoc_o3a.json").read_text())
+
+
+def test_tables_from_committed_json(tmp_path):
+    res = mpt.make_all(tmp_path)
+    made = {"tab_bias_o3a", "tab_auc_o3a", "tab_grid_o3a"}
+    for k in made:
+        assert res[k] == str(tmp_path / f"{k}.tex")
+        assert "\\begin{tabular}" in (tmp_path / f"{k}.tex").read_text()
+    # P-P deviation is recorded in neither source file: skipped, file not written.
+    assert res["tab_pp"].startswith("skipped: missing mc_max_pp_deviation")
+    assert not (tmp_path / "tab_pp.tex").exists()
+
+
+def test_tables_are_byte_stable(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    mpt.make_all(a)
+    mpt.make_all(b)
+    for f in a.glob("*.tex"):
+        assert f.read_bytes() == (b / f.name).read_bytes()
+
+
+def test_table_contents(tmp_path):
+    mpt.make_all(tmp_path)
+    grid = (tmp_path / "tab_grid_o3a.tex").read_text()
+    assert grid.count("/2000 \\\\") == 9
+    auc = (tmp_path / "tab_auc_o3a.tex").read_text()
+    # Clean-bin S_A curves are circular (status comes from R1 S_A flags) and are marked.
+    assert auc.count("$^\\dagger$") == 2
+    assert "R2--blip & all & 367 & 1000 & 0.731 & 0.579 & 0.125" in auc
+    bias = (tmp_path / "tab_bias_o3a.tex").read_text()
+    assert "2.37 [2.00, 2.84]" in bias  # R2-blip ungated M_c, s3 rounding
+    assert "1.25$^\\ast$" in bias  # R0 gated M_c: 6 rows, bootstrap skipped
+
+
+def test_missing_key_skips_only_that_table(tmp_path):
+    o3a = copy.deepcopy(O3A)
+    del o3a["roc"]
+    d = tmp_path / "res" / "phase6"
+    d.mkdir(parents=True)
+    (d / "posthoc_o3a.json").write_text(json.dumps(o3a))
+    (d / "summary_o3b.json").write_text("{}")
+    res = mpt.make_all(tmp_path / "out", tmp_path / "res")
+    assert res["tab_auc_o3a"] == "skipped: missing roc"
+    assert res["tab_bias_o3a"].endswith("tab_bias_o3a.tex")

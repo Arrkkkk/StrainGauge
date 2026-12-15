@@ -6,6 +6,7 @@ on:
       - "paper/**"
       - "scripts/render_paper_numbers.py"
       - "scripts/make_paper_figures.py"
+      - "scripts/make_paper_tables.py"
       - "docs/results/phase6/**"
       - ".github/workflows/paper.yml"
   workflow_dispatch:
@@ -22,6 +23,8 @@ jobs:
         run: |
           pip install numpy==2.5.5 scipy==1.18.1 matplotlib==3.11.2
           python scripts/make_paper_figures.py
+      - name: Make tables from the committed JSON
+        run: python scripts/make_paper_tables.py
       - name: Build PDF
         uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # v4
         with:
@@ -33,4 +36,5 @@ jobs:
           path: |
             paper/main.pdf
             paper/figures/*.pdf
+            paper/tables/*.tex
           if-no-files-found: error

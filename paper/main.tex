@@ -82,6 +82,40 @@
   \label{fig:l1}
 \end{figure}
 
+% Tables stub: made by scripts/make_paper_tables.py from the committed JSON; a table
+% whose data is not committed is not written, so each is input only if it exists.
+\IfFileExists{tables/tab_bias_o3a.tex}{%
+\begin{table}[t]
+  \centering
+  \caption{Caption to be written.}
+  \label{tab:bias}
+  \resizebox{\linewidth}{!}{\input{tables/tab_bias_o3a.tex}}
+\end{table}}{}
+
+\IfFileExists{tables/tab_auc_o3a.tex}{%
+\begin{table}[t]
+  \centering
+  \caption{Caption to be written.}
+  \label{tab:auc}
+  \resizebox{\linewidth}{!}{\input{tables/tab_auc_o3a.tex}}
+\end{table}}{}
+
+\IfFileExists{tables/tab_pp.tex}{%
+\begin{table}[t]
+  \centering
+  \caption{Caption to be written.}
+  \label{tab:pp}
+  \resizebox{\linewidth}{!}{\input{tables/tab_pp.tex}}
+\end{table}}{}
+
+\IfFileExists{tables/tab_grid_o3a.tex}{%
+\begin{table}[t]
+  \centering
+  \caption{Caption to be written.}
+  \label{tab:grid}
+  \resizebox{\linewidth}{!}{\input{tables/tab_grid_o3a.tex}}
+\end{table}}{}
+
 % TODO: remove \nocite{*} once the text cites; it keeps BibTeX happy while refs.bib is empty.
 \nocite{*}
 \bibliography{refs}
