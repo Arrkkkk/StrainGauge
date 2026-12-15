@@ -12,7 +12,7 @@ table only if its file exists. Each file holds a bare ``tabular``; captions are 
   bootstrap 95% intervals (O3a; O3b records no intervals and only M_c). A row whose
   bootstrap was skipped (fewer than 10 rows; R0 gated) is dropped and named in a table note.
 - tab_auc_o3a: AUC of S_A, S_B, S_C per glitch arm against R1, overall and in clean bins.
-- tab_pp: P-P maximum deviation per arm, if either file records it.
+- tab_pp: P-P maximum deviation of M_c per O3a arm (docs/results/phase5/summary.json).
 - tab_grid_o3a: the 9-cell sensitivity grid.
 - tab_funnel: the selection funnel of each arm in both periods (``selection.arms.*.counts``).
 """
@@ -133,29 +133,24 @@ def tab_auc(o3a: Mapping[str, Any], out: Path) -> Path:
     return _write(out, "tab_auc_o3a", body)
 
 
-def _find_pp(d: Any, path: tuple[str, ...] = ()) -> list[tuple[tuple[str, ...], float]]:
-    if isinstance(d, Mapping):
-        return [
-            h
-            for k, v in d.items()
-            for h in (
-                [(path + (k,), v)] if k == "mc_max_pp_deviation" else _find_pp(v, path + (k,))
-            )
-        ]
-    return []
-
-
-def tab_pp(o3a: Mapping[str, Any], o3b: Mapping[str, Any], out: Path) -> Path:
-    """(c) P-P maximum deviation of M_c per arm, wherever either file records it."""
-    hits = [(run, p, v) for run, d in (("O3a", o3a), ("O3b", o3b)) for p, v in _find_pp(d)]
-    if not hits:
-        raise Missing("mc_max_pp_deviation (in neither posthoc_o3a.json nor summary_o3b.json)")
-    rows = [
-        f"{run} & {' / '.join(p[:-1]).replace('_', ' ')} & {fmt(v, 'f3')} \\\\"
-        for run, p, v in hits
-    ]
+def tab_pp(o3a_summary: Mapping[str, Any], out: Path) -> Path:
+    """(c) P-P maximum deviation of the M_c posterior per O3a arm, as recorded in
+    docs/results/phase5/summary.json: ungated, gated (M2, on gated rows) and blip oracle."""
+    rows = []
+    for arm in ARMS:
+        a = get(o3a_summary, "arms", arm)
+        ung = fmt(get(a, "ungated", "mc_max_pp_deviation"), "f3")
+        n_g = get(a, "m2", "gated_rows")
+        gat = fmt(get(a, "m2", "gated", "mc_max_pp_deviation"), "f3") if n_g else "--"
+        orc = fmt(a["oracle"]["mc_max_pp_deviation"], "f3") if "oracle" in a else "--"
+        rows.append(
+            f"{_tex_arm(arm)} & {fmt(get(a, 'n'), 'int')} & {ung} & {fmt(n_g, 'int')} & {gat} & {orc} \\\\"
+        )
+    head = r"Arm & $n$ & Ungated & Gated rows & Gated & Oracle \\"
     body = (
-        "\\begin{tabular}{llc}\n\\hline\nRun & Group & P-P max deviation \\\\\n\\hline\n"
+        "\\begin{tabular}{lrrrrr}\n\\hline\n"
+        + head
+        + "\n\\hline\n"
         + "\n".join(rows)
         + "\n\\hline\n\\end{tabular}\n"
     )
@@ -238,7 +233,7 @@ def make_all(out: Path = OUT, results: Path = RESULTS) -> dict[str, str]:
     jobs: dict[str, Callable[[], Path]] = {
         "tab_bias_o3a": lambda: tab_bias(o3a, out),
         "tab_auc_o3a": lambda: tab_auc(o3a, out),
-        "tab_pp": lambda: tab_pp(o3a, o3b, out),
+        "tab_pp": lambda: tab_pp(o3a_summary, out),
         "tab_grid_o3a": lambda: tab_grid(o3a, out),
         "tab_funnel": lambda: tab_funnel(o3a_summary, o3b, out),
     }

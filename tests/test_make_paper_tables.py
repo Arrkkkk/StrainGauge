@@ -17,13 +17,10 @@ O3A = json.loads((ROOT / "docs" / "results" / "phase6" / "posthoc_o3a.json").rea
 
 def test_tables_from_committed_json(tmp_path):
     res = mpt.make_all(tmp_path)
-    made = {"tab_bias_o3a", "tab_auc_o3a", "tab_grid_o3a", "tab_funnel"}
+    made = {"tab_bias_o3a", "tab_auc_o3a", "tab_grid_o3a", "tab_funnel", "tab_pp"}
     for k in made:
         assert res[k] == str(tmp_path / f"{k}.tex")
         assert "\\begin{tabular}" in (tmp_path / f"{k}.tex").read_text()
-    # P-P deviation is recorded in neither source file: skipped, file not written.
-    assert res["tab_pp"].startswith("skipped: missing mc_max_pp_deviation")
-    assert not (tmp_path / "tab_pp.tex").exists()
 
 
 def test_tables_are_byte_stable(tmp_path):
@@ -78,3 +75,11 @@ def test_funnel_skipped_without_phase5_summary(tmp_path):
         (d / f).write_text((ROOT / "docs" / "results" / "phase6" / f).read_text())
     res = mpt.make_all(tmp_path / "out", tmp_path / "res")
     assert res["tab_funnel"] == "skipped: missing selection.arms.R2-blip.counts"
+
+
+def test_pp_table(tmp_path):
+    mpt.make_all(tmp_path)
+    pp = (tmp_path / "tab_pp.tex").read_text()
+    assert "R0 & 1000 & 0.031 & 6 & 0.525 & -- \\\\" in pp
+    assert "R2--blip & 367 & 0.272 & 367 & 0.096 & 0.025 \\\\" in pp
+    assert "R2--scatter & 1000 & 0.294 & 865 & 0.278 & -- \\\\" in pp

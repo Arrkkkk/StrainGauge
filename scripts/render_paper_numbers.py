@@ -157,6 +157,7 @@ MACROS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("OthreeRoneCleanBiasUngated", "o3b", ("descriptive", "arms", "R1", "clean", "mc_bias_median_ungated"), "s3"),
     ("RoneBiasGated", "summary", ("arms", "R1", "m2", "gated", "median_abs_bias", "chirp_mass"), "s3"),
     ("RoneGatedRows", "summary", ("arms", "R1", "m2", "gated_rows"), "int"),
+    ("RzeroGatedRows", "summary", ("arms", "R0", "m2", "gated_rows"), "int"),
     ("OthreeRoneGatedRows", "o3b", ("descriptive", "arms", "R1", "all", "n_gated"), "int"),
     # Simulation stage (Phase 4d; simulated data only): Appendix E
     ("SimDoneK", "sim", ("confirmatory", "D1", "k"), "int"),
