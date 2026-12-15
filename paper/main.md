@@ -123,7 +123,7 @@ paper/main.tex follows this outline: sections and subsections as below, appendic
 | Broader impact | Required statement | NOT FOUND in repo | — | NOT FOUND | none | none | none |
 | App. A selection rules | Rebuild the arms | items 3-5 of 14.10, A7-A20, funnel counts (setup block) | — | NOT FOUND | none | none | none |
 | App. B amendments | Full log | section 6 table | — | NOT FOUND | none | none | none |
-| App. C reproducibility | Rebuild the run | seeds, hashes, tags, notebooks | links that de-anonymise (section 12) | NOT FOUND | none | none | none |
+| App. C reproducibility | Rebuild the run | seeds, hashes, tags, notebooks; software versions PyCBC 2.12.1 and zuko 1.6.0, cited by Zenodo concept DOI (section 5.1) | links that de-anonymise (section 12) | NOT FOUND | none | none | none |
 | App. D extra results | Per-parameter tables, ROC, sensitivity grid | 14.12 (h) items 1-6 | — | NOT FOUND | `\Grid...` | NOT FOUND (no ROC figure script) | none |
 | App. E simulation checks | Simulation-stage results: calibration and evaluation on simulated data | thresholds from simulation (section 5.3); simulated-data flag rates and biases, labelled as simulation | real-data results | NOT FOUND | `\ThreshSA`, `\ThreshSB`, `\ThreshSC`, `\CalibRows` | none | none |
 
@@ -213,6 +213,7 @@ Architecture
 - Embedding sizes used: SVD rank 200 per detector, width 512, 6 blocks, 128 outputs. configs/phase3_kaggle.yaml:22
 - SVD init basis: fitted per detector on noise-free, whitened, unit-norm projected signals; separate from the bank's compression basis. B:165
 - Flow: conditional neural spline flow, `zuko.flows.NSF`. B:168
+- Software versions used: PyCBC 2.12.1, zuko 1.6.0 (pyproject.toml:18,26; notebook install cells). The bib entries `nitz2026pycbc` and `rozet2024zuko` cite the Zenodo concept DOIs (all versions), whose record metadata names the latest release (v2.12.0, 1.1.0), not the versions used; state the versions used in the text.
 - Flow sizes used: 12 transforms, 8 spline bins, hidden layers [512, 512]; spline bound 5.0. configs/phase3_kaggle.yaml:23,28
 - Parameter standardisation: per-parameter logit, then affine; fixed buffers stored with the weights; statistics from 200,000 draws. B:1015; configs/phase3_kaggle.yaml:27
 
@@ -574,10 +575,10 @@ All made by `scripts/make_paper_figures.py` from committed JSON; Okabe-Ito colou
 | `abbott2023open` | data source: GWOSC / LVK O3 open strain data (O3a and O3b) | Crossref, DOI 10.3847/1538-4365/acdc9f |
 | `glanzer2021gravityspy` | glitch labels: Gravity Spy classifications dataset, v1.0.0, Zenodo 5649212 | Zenodo record 5649212 |
 | `husa2016frequency`, `khan2016frequency` | waveform model: IMRPhenomD (companion papers I and II) | Crossref, DOIs 10.1103/physrevd.93.044006 and .044007 |
-| `durkan2019neural` | flow architecture: neural spline flows | arXiv 1906.04032 |
+| `durkan2019neural` | flow architecture: neural spline flows | NeurIPS 2019 proceedings page (proceedings.neurips.cc, BibTeX of paper 7ac71d43) |
 | `wilson1927probable` | interval: Wilson score interval for flag rates | Crossref, DOI 10.1080/01621459.1927.10502953 |
-| NOT ADDED | waveform generation: PyCBC 2.12.1 | no Zenodo record for 2.12.1 (latest v2.12.0) |
-| NOT ADDED | flow library: zuko 1.6.0 | no Zenodo record for 1.6.0 (latest 1.1.0) |
+| `nitz2026pycbc` | waveform generation: PyCBC (version used 2.12.1) | Zenodo concept DOI 10.5281/zenodo.596388 (all versions); record metadata is that of v2.12.0 |
+| `rozet2024zuko` | flow library: zuko (version used 1.6.0) | Zenodo concept DOI 10.5281/zenodo.7625672 (all versions); record metadata is that of 1.1.0 |
 
 ### 10.2 All 54 bib keys by theme
 
