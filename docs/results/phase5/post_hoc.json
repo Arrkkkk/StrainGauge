@@ -61,10 +61,10 @@
           "flag_rate_S_A": 0.0,
           "flag_rate_S_B": 0.04785894206549118,
           "edge_share_all": 0.027707808564231738,
-          "edge_share_S_A_flagged": NaN,
+          "edge_share_S_A_flagged": null,
           "mc_bias_median_ungated": 0.6208161664336277,
           "n_gated": 0,
-          "mc_bias_median_gated": NaN
+          "mc_bias_median_gated": null
         },
         "mixed": {
           "n": 157,

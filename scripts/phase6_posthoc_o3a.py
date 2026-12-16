@@ -330,9 +330,9 @@ def check_baseline(cell: Mapping[str, Any], post_hoc: Mapping[str, Any]) -> None
 
 
 def _same(x: Any, y: Any) -> bool:
-    """Equality after a JSON round trip, with NaN equal to NaN."""
-    return json.dumps(x, sort_keys=True, allow_nan=True) == json.dumps(
-        y, sort_keys=True, allow_nan=True
+    """Equality after a JSON round trip, with NaN and null treated as equal."""
+    return json.dumps(ph5.nan_to_none(x), sort_keys=True) == json.dumps(
+        ph5.nan_to_none(y), sort_keys=True
     )
 
 

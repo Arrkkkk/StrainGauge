@@ -403,3 +403,16 @@ def test_render_rules_leave_other_values_alone():
     assert an.fmt_p(2.8e-45) == "2.8e-45" and an.fmt_p(None) == "—"
     f2 = {"n_shuffles": 2000, "n_shuffles_ge_observed": 7, "p": 8 / 2001}
     assert an.f2_text(f2) == "7 of 2000 shuffles >= observed, p = 0.004"
+
+
+def test_post_hoc_json_is_strict_and_nan_matches_null():
+    """post_hoc.json holds null, not NaN; the reproduction check treats the two as equal."""
+    text = (ROOT / "docs/results/phase5/post_hoc.json").read_text()
+
+    def reject(c):
+        raise ValueError(c)
+
+    json.loads(text, parse_constant=reject)
+    assert ph5.nan_to_none({"a": [float("nan"), 1.0]}) == {"a": [None, 1.0]}
+    assert ph._same({"x": float("nan")}, {"x": None})
+    assert not ph._same({"x": 0.0}, {"x": None})

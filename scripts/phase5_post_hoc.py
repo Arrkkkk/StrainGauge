@@ -23,7 +23,7 @@ Definitions (fixed when this script was written, after the results were seen):
   index is the row of the datum, in the release's detector order.
 - M_c bias per window = |median - truth| / std of the same posterior's M_c samples,
   ungated and gated. Gated posteriors exist only for S_A-flagged rows (M2 gates S_A
-  flags); the gated median is NaN for a group with no gated row.
+  flags); the gated median is null for a group with no gated row.
 
 Guards: the recomputed S_A and S_B flag rates per arm must equal ``summary.json``
 ``tpr_S_A``/``tpr_S_B``, and the per-arm ungated M_c bias medians must match
@@ -113,6 +113,17 @@ def permutation(
 
 def mc_bias(med: np.ndarray, std: np.ndarray, theta: np.ndarray) -> np.ndarray:
     return np.abs(med[:, 0] - theta[:, 0]) / std[:, 0]
+
+
+def nan_to_none(x: Any) -> Any:
+    """Replace float NaN with None, recursively, so the JSON written is strict (null)."""
+    if isinstance(x, float) and np.isnan(x):
+        return None
+    if isinstance(x, dict):
+        return {k: nan_to_none(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [nan_to_none(v) for v in x]
+    return x
 
 
 def _med(x: np.ndarray) -> float:
@@ -293,7 +304,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     th = json.loads(a.thresholds.read_text())["thresholds"]
     res = analyse(a.run, th, json.loads(a.summary.read_text()))
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(res, indent=2, allow_nan=True) + "\n")
+    a.out.write_text(json.dumps(nan_to_none(res), indent=2, allow_nan=False) + "\n")
     print(
         json.dumps(
             {"bins_by_status": res["bins_by_status"], "permutation_p": res["permutation"]["p"]}
