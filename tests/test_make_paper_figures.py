@@ -57,3 +57,23 @@ def test_o3b_interval_rules():
     )
     assert mpf.o3b_interval({"n": 3, "flag_rate_S_A": 0.5}, "S_A") is None  # 1.5 is not a count
     assert mpf.o3b_interval({"n": 1, "flag_rate_S_A": 0.0}, "S_A")[0][0] == 0.0  # clipped at 0
+
+
+def test_figure_labels(tmp_path, monkeypatch):
+    figs = {}
+    real = mpf._save
+
+    def keep(fig, path):
+        figs[Path(path).name] = fig
+        return real(fig, path)
+
+    monkeypatch.setattr(mpf, "_save", keep)
+    mpf.make_all(tmp_path)
+    ax1 = figs["fig1_bin_flag_rates.pdf"].axes[0]
+    assert ax1.get_xlabel() == "O3b stretches with at least four R1 rows, sorted"
+    assert ax1.get_ylabel() == "R1 $S_A$ flag rate"
+    legend = figs["fig3_flag_rates.pdf"].axes[1].get_legend()
+    assert [t.get_text() for t in legend.get_texts()] == [
+        "$S_A$, all", "$S_A$, clean", "$S_B$, all", "$S_B$, clean"]  # fmt: skip
+    ticks = figs["fig4_l1_top_band_o3b.pdf"].axes[1].get_xticklabels()
+    assert ticks and all(t.get_rotation() == 45 for t in ticks)

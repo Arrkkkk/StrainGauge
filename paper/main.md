@@ -91,7 +91,7 @@ Evidence per claim:
 | TMLR style file, unmodified from JmlrOrg/tmlr-style-file commit 7bf90efe | in repo | paper/README.md:27 |
 | Author guide URL: https://jmlr.org/tmlr/author-guide.html | in repo | paper/README.md:27 |
 | Judges technical correctness over subjective significance; no publication fee | in repo (plan text, not the TMLR page) | paper/PLAN.md:7 |
-| Appendix after references | layout in main.tex only (`\appendix` after `\bibliography`); TMLR rule itself NOT FOUND | paper/main.tex:132-135 |
+| Appendix after references | layout in main.tex only (`\appendix` after `\bibliography`); TMLR rule itself NOT FOUND | paper/main.tex:228-231 |
 | LLMs allowed as assistive tools, authors responsible | NOT FOUND (named in the brief only) | — |
 | TMLR acceptance criteria text | NOT FOUND (only the PLAN paraphrase above) | — |
 | Preprint policy | to be checked; NOT FOUND | paper/PLAN.md:147 |
@@ -557,10 +557,10 @@ All made by `scripts/make_paper_figures.py` from committed JSON; Okabe-Ito colou
 
 | Fig | File / label | Data source | x axis | y axis | Colour | n per group | Caption must state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| fig1 | fig1_bin_flag_rates.pdf / `fig:bins` (paper/main.tex:98) | summary_o3b.json#descriptive.bins (scripts/make_paper_figures.py:80-100) | O3b 4,096 s bins with ≥ 4 R1 windows, sorted | R1 S_A flag rate | status: clean green, mixed orange, bad blue; dashed lines at the cutoffs | legend counts per status; `\OthreeFtwoBins` bins total | O3b; bins with < 4 R1 windows excluded as in F2; cutoffs 0.1/0.9; status is circular for R1 S_A; F2 confirmatory, figure descriptive |
-| fig2 | fig2_mc_bias_o3a.pdf / `fig:bias` (paper/main.tex:93) | posthoc_o3a.json#median_bias.*.all (scripts/make_paper_figures.py:103-120) | arm (R0, R1, R2-blip, R2-scatter) | median M_c bias in posterior std | ungated blue, gated orange | arm n (section 5.6); gated rows `\BlipGatedRows`, `\ScatterGatedRows`; R0, R1 gated n NOT FOUND as macros | O3a; bootstrap 95% intervals are post hoc; gated values are on gated rows only; bias definition |
-| fig3 | fig3_flag_rates.pdf / `fig:flags` (paper/main.tex:115) | posthoc_o3a.json#flag_rates_wilson (O3a); summary_o3b.json#descriptive.arms (O3b) (scripts/make_paper_figures.py:123-166) | arm, two panels O3a / O3b | flag rate | S_A all blue, S_A clean sky, S_B all vermilion, S_B clean orange | per group n in source JSON; "n=0" marked; no macro per bar | Wilson 95% bars; clean = status bins; O3a panel post hoc; O3b panel descriptive; R2-scatter clean is empty on O3b (F4) |
-| fig4 | fig4_l1_top_band_o3b.pdf / `fig:l1` (paper/main.tex:113) | summary_o3b.json#amendment_B1 (scripts/make_paper_figures.py:169-191) | left: arm; right: R2-scatter block GPS start | median L1 whitened variance, 341-512 Hz, log scale | blue (arms), vermilion (blocks); dashed line at threshold 10, dotted at 1 | arm n (section 5.6); `\OthreeScatterLineRows` line rows | Amendment B1 is descriptive, recorded before scores; threshold fixed before scores; not a test |
+| fig1 | fig1_bin_flag_rates.pdf / `fig:bins` (paper/main.tex:161) | summary_o3b.json#descriptive.bins (scripts/make_paper_figures.py:80-100) | O3b stretches with at least four R1 rows, sorted | R1 $S_A$ flag rate | status: clean green, mixed orange, bad blue; dashed lines at the cutoffs | legend counts per status; `\OthreeFtwoBins` bins total | O3b; bins with < 4 R1 windows excluded as in F2; cutoffs 0.1/0.9; status is circular for R1 S_A; F2 confirmatory, figure descriptive |
+| fig2 | fig2_mc_bias_o3a.pdf / `fig:bias` (paper/main.tex:151) | posthoc_o3a.json#median_bias.*.all (scripts/make_paper_figures.py:103-120) | arm (R0, R1, R2-blip, R2-scatter) | median M_c bias in posterior std | ungated blue, gated orange | arm n (section 5.6); gated rows `\BlipGatedRows`, `\ScatterGatedRows`; R0, R1 gated n NOT FOUND as macros | O3a; bootstrap 95% intervals are post hoc; gated values are on gated rows only; bias definition |
+| fig3 | fig3_flag_rates.pdf / `fig:flags` (paper/main.tex:195) | posthoc_o3a.json#flag_rates_wilson (O3a); summary_o3b.json#descriptive.arms (O3b) (scripts/make_paper_figures.py:123-166) | arm, two panels O3a / O3b | flag rate | S_A all blue, S_A clean sky, S_B all vermilion, S_B clean orange | per group n in source JSON; "n=0" marked; no macro per bar | Wilson 95% bars; clean = status bins; O3a panel post hoc; O3b panel descriptive; R2-scatter clean is empty on O3b (F4) |
+| fig4 | fig4_l1_top_band_o3b.pdf / `fig:l1` (paper/main.tex:191) | summary_o3b.json#amendment_B1 (scripts/make_paper_figures.py:169-191) | left: arm; right: R2-scatter block GPS start | median L1 whitened variance, 341-512 Hz, log scale | blue (arms), vermilion (blocks); dashed line at threshold 10, dotted at 1 | arm n (section 5.6); `\OthreeScatterLineRows` line rows | Amendment B1 is descriptive, recorded before scores; threshold fixed before scores; not a test |
 
 ### 9.1 Tables
 
@@ -568,12 +568,12 @@ All made by `scripts/make_paper_tables.py` from committed JSON (bare tabulars in
 
 | Table | File / label | Data source | Rows | Columns | Caption must state |
 | --- | --- | --- | --- | --- | --- |
-| bias | tab_bias_o3a.tex / `tab:bias` (paper/main.tex:110) | posthoc_o3a.json#median_bias.*.all | arm x ungated/gated; R0 gated dropped (6 rows, no interval) with a table note | median bias of M_c, q, chi_eff, d_L, cos iota with bootstrap 95% interval | all five parameters; post hoc; gated values on gated rows only |
-| auc | tab_auc_o3a.tex / `tab:auc` (paper/main.tex:156) | posthoc_o3a.json#roc | R2-blip, R2-scatter x all / clean stretches | n arm, n R1, AUC of S_A, S_B, S_C | negatives are R1 rows; clean-stretch S_A AUCs marked circular; post hoc |
-| grid | tab_grid_o3a.tex / `tab:grid` (paper/main.tex:153) | posthoc_o3a.json#sensitivity_grid | 9 cells: cutoffs 0.1/0.9, 0.05/0.95, 0.2/0.8 x 4,096, 2,048, 8,192 s | bins by status, clean R2-blip n and S_A rate, clean R2-scatter n and S_B rate, permutation variance and shuffles at or above observed | post hoc |
-| funnel | tab_funnel.tex / `tab:funnel` (paper/main.tex:138) | summary.json and summary_o3b.json #selection.arms.*.counts | O3a, O3b x R2-blip, R2-scatter, R1 | selection step counts as recorded | both periods; as recorded |
-| tests | typed in main.tex / `tab:tests` (paper/main.tex:85) | macros only (section 8) | E1-E4, F1-F5 | hypothesis, outcome, null rejected, claim | one-sided; per-period alpha |
-| pp | tab_pp.tex / `tab:pp` (paper/main.tex:158) | docs/results/phase5/summary.json#arms.*.{ungated,m2.gated,oracle}.mc_max_pp_deviation | O3a arms R0, R1, R2-blip, R2-scatter | n, ungated, gated rows, gated, oracle | descriptive; gated on gated rows only; oracle R2-blip only |
+| bias | tab_bias_o3a.tex / `tab:bias` (paper/main.tex:185) | posthoc_o3a.json#median_bias.*.all | arm x ungated/gated; R0 gated dropped (6 rows, no interval) with a table note | median bias of M_c, q, chi_eff, d_L, cos iota with bootstrap 95% interval | all five parameters; post hoc; gated values on gated rows only |
+| auc | tab_auc_o3a.tex / `tab:auc` (paper/main.tex:271) | posthoc_o3a.json#roc | R2-blip, R2-scatter x all / clean stretches | n arm, n R1, AUC of S_A, S_B, S_C | negatives are R1 rows; clean-stretch S_A AUCs marked circular; post hoc |
+| grid | tab_grid_o3a.tex / `tab:grid` (paper/main.tex:265) | posthoc_o3a.json#sensitivity_grid | 9 cells: cutoffs 0.1/0.9, 0.05/0.95, 0.2/0.8 x 4,096, 2,048, 8,192 s | bins by status, clean R2-blip n and S_A rate, clean R2-scatter n and S_B rate, permutation variance and shuffles at or above observed | post hoc |
+| funnel | tab_funnel.tex / `tab:funnel` (paper/main.tex:237) | summary.json and summary_o3b.json #selection.arms.*.counts | O3a, O3b x R2-blip, R2-scatter, R1 | selection step counts as recorded | both periods; as recorded |
+| tests | typed in main.tex / `tab:tests` (paper/main.tex:135) | macros only (section 8) | E1-E4, F1-F5 | hypothesis, outcome, null rejected, claim | one-sided; per-period alpha |
+| pp | tab_pp.tex / `tab:pp` (paper/main.tex:275) | docs/results/phase5/summary.json#arms.*.{ungated,m2.gated,oracle}.mc_max_pp_deviation | O3a arms R0, R1, R2-blip, R2-scatter | n, ungated, gated rows, gated, oracle | descriptive; gated on gated rows only; oracle R2-blip only |
 
 ## 10. Related work
 

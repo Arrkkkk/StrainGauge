@@ -94,8 +94,8 @@ def fig1(o3b: Mapping, out: Path) -> Path:
         )
     for y in (CLEAN_BELOW, BAD_ABOVE):
         ax.axhline(y, color=GREY, lw=0.8, ls="--")
-    ax.set_xlabel("O3b 4,096 s bins with >= 4 R1 windows, sorted")
-    ax.set_ylabel("R1 S_A flag rate")
+    ax.set_xlabel("O3b stretches with at least four R1 rows, sorted")
+    ax.set_ylabel("R1 $S_A$ flag rate")
     ax.legend(frameon=False, fontsize=6)
     return _save(fig, out / "fig1_bin_flag_rates.pdf")
 
@@ -158,7 +158,7 @@ def fig3(o3a: Mapping, o3b: Mapping, out: Path) -> Path:
     axes[0].set_ylabel("flag rate")
     from matplotlib.patches import Patch
 
-    handles = [Patch(color=c, label=f"{sc}, {st}") for sc, st, c in bars]
+    handles = [Patch(color=c, label=f"${sc}$, {st}") for sc, st, c in bars]
     axes[1].legend(handles=handles, frameon=False, fontsize=6, loc="upper left")
     if no_interval:
         logging.warning("fig3 bars without an interval: %s", ", ".join(no_interval))
@@ -180,7 +180,7 @@ def fig4(o3b: Mapping, out: Path) -> Path:
     blocks = b1["variance_by_block_R2-scatter"]
     keys = sorted(blocks, key=float)
     axes[1].plot(range(len(keys)), [blocks[k]["median"] for k in keys], "o", color=VERMILION)
-    axes[1].set_xticks(range(len(keys)), keys, rotation=30, ha="right")
+    axes[1].set_xticks(range(len(keys)), keys, rotation=45, ha="right")
     axes[1].set_xlabel("R2-scatter block (GPS start)")
     for ax in axes:
         ax.set_yscale("log")

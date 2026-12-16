@@ -202,3 +202,17 @@ def test_simulation_and_constant_macros():
             "FilterLengthS": "0.0542", "WindowFactor": "0.937", "TimeScale": "179"}  # fmt: skip
     for k, v in want.items():
         assert f"{{\\{k}}}{{{v}}}" in lines[k], lines[k]
+
+
+def test_grid_blip_sentence_needs_equal_min_max():
+    """main.tex says the clean R2-blip S_A rate "is \\GridBlipCleanSAMin{} in every cell";
+    that wording is only valid while the min and max over the grid agree."""
+    tex = (ROOT / "paper" / "main.tex").read_text()
+    if r"is \GridBlipCleanSAMin{} in every cell" not in tex:
+        return
+    import json
+
+    posthoc = json.loads((ROOT / "docs/results/phase6/posthoc_o3a.json").read_text())
+    grid = posthoc["sensitivity_grid"]
+    rates = [c["arms"]["R2-blip"]["clean"]["flag_rate_S_A"] for c in grid]
+    assert format(min(rates), ".3f") == format(max(rates), ".3f")
