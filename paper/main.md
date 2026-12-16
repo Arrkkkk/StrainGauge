@@ -30,7 +30,7 @@ Timeline:
 
 ## 1. The paper on one page
 
-- Title in source: `TITLE TBD`. paper/main.tex:20
+- Title in source: `Simulation-Calibrated Trust Checks Do Not Transfer: A Pre-Registered Test of Amortized Gravitational-Wave Inference on Real Detector Noise`. paper/main.tex:20
 - Working titles: paper/PLAN.md:23-24
   - *Simulation-calibrated trust checks do not transfer: a pre-registered test of amortized gravitational-wave inference on real detector noise*
   - *When the alarm fails: pre-registered robustness testing of neural posterior estimation on real LIGO glitches*
