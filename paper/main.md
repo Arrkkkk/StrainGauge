@@ -91,7 +91,7 @@ Evidence per claim:
 | TMLR style file, unmodified from JmlrOrg/tmlr-style-file commit 7bf90efe | in repo | paper/README.md:27 |
 | Author guide URL: https://jmlr.org/tmlr/author-guide.html | in repo | paper/README.md:27 |
 | Judges technical correctness over subjective significance; no publication fee | in repo (plan text, not the TMLR page) | paper/PLAN.md:7 |
-| Appendix after references | layout in main.tex only (`\appendix` after `\bibliography`); TMLR rule itself NOT FOUND | paper/main.tex:228-231 |
+| Appendix after references | layout in main.tex only (`\appendix` after `\bibliography`); TMLR rule itself NOT FOUND | paper/main.tex:227-230 |
 | LLMs allowed as assistive tools, authors responsible | NOT FOUND (named in the brief only) | — |
 | TMLR acceptance criteria text | NOT FOUND (only the PLAN paraphrase above) | — |
 | Preprint policy | to be checked; NOT FOUND | paper/PLAN.md:147 |
@@ -569,11 +569,11 @@ All made by `scripts/make_paper_tables.py` from committed JSON (bare tabulars in
 | Table | File / label | Data source | Rows | Columns | Caption must state |
 | --- | --- | --- | --- | --- | --- |
 | bias | tab_bias_o3a.tex / `tab:bias` (paper/main.tex:185) | posthoc_o3a.json#median_bias.*.all | arm x ungated/gated; R0 gated dropped (6 rows, no interval) with a table note | median bias of M_c, q, chi_eff, d_L, cos iota with bootstrap 95% interval | all five parameters; post hoc; gated values on gated rows only |
-| auc | tab_auc_o3a.tex / `tab:auc` (paper/main.tex:271) | posthoc_o3a.json#roc | R2-blip, R2-scatter x all / clean stretches | n arm, n R1, AUC of S_A, S_B, S_C | negatives are R1 rows; clean-stretch S_A AUCs marked circular; post hoc |
-| grid | tab_grid_o3a.tex / `tab:grid` (paper/main.tex:265) | posthoc_o3a.json#sensitivity_grid | 9 cells: cutoffs 0.1/0.9, 0.05/0.95, 0.2/0.8 x 4,096, 2,048, 8,192 s | bins by status, clean R2-blip n and S_A rate, clean R2-scatter n and S_B rate, permutation variance and shuffles at or above observed | post hoc |
-| funnel | tab_funnel.tex / `tab:funnel` (paper/main.tex:237) | summary.json and summary_o3b.json #selection.arms.*.counts | O3a, O3b x R2-blip, R2-scatter, R1 | selection step counts as recorded | both periods; as recorded |
+| auc | tab_auc_o3a.tex / `tab:auc` (paper/main.tex:270) | posthoc_o3a.json#roc | R2-blip, R2-scatter x all / clean stretches | n arm, n R1, AUC of S_A, S_B, S_C | negatives are R1 rows; clean-stretch S_A AUCs marked circular; post hoc |
+| grid | tab_grid_o3a.tex / `tab:grid` (paper/main.tex:264) | posthoc_o3a.json#sensitivity_grid | 9 cells: cutoffs 0.1/0.9, 0.05/0.95, 0.2/0.8 x 4,096, 2,048, 8,192 s | bins by status, clean R2-blip n and S_A rate, clean R2-scatter n and S_B rate, permutation variance and shuffles at or above observed | post hoc |
+| funnel | tab_funnel.tex / `tab:funnel` (paper/main.tex:236) | summary.json and summary_o3b.json #selection.arms.*.counts | O3a, O3b x R2-blip, R2-scatter, R1 | selection step counts as recorded | both periods; as recorded |
 | tests | typed in main.tex / `tab:tests` (paper/main.tex:135) | macros only (section 8) | E1-E4, F1-F5 | hypothesis, outcome, null rejected, claim | one-sided; per-period alpha |
-| pp | tab_pp.tex / `tab:pp` (paper/main.tex:275) | docs/results/phase5/summary.json#arms.*.{ungated,m2.gated,oracle}.mc_max_pp_deviation | O3a arms R0, R1, R2-blip, R2-scatter | n, ungated, gated rows, gated, oracle | descriptive; gated on gated rows only; oracle R2-blip only |
+| pp | tab_pp.tex / `tab:pp` (paper/main.tex:274) | docs/results/phase5/summary.json#arms.*.{ungated,m2.gated,oracle}.mc_max_pp_deviation | O3a arms R0, R1, R2-blip, R2-scatter | n, ungated, gated rows, gated, oracle | descriptive; gated on gated rows only; oracle R2-blip only |
 
 ## 10. Related work
 
