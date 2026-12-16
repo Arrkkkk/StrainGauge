@@ -80,6 +80,8 @@ def test_funnel_skipped_without_phase5_summary(tmp_path):
 def test_pp_table(tmp_path):
     mpt.make_all(tmp_path)
     pp = (tmp_path / "tab_pp.tex").read_text()
-    assert "R0 & 1000 & 0.031 & 6 & 0.525 & -- \\\\" in pp
+    assert "R0 & 1000 & 0.031 & 6 & -- & -- \\\\" in pp
+    assert "0.525" not in pp
+    assert "R0 gated: 6 rows, fewer than 10" in pp
     assert "R2--blip & 367 & 0.272 & 367 & 0.096 & 0.025 \\\\" in pp
     assert "R2--scatter & 1000 & 0.294 & 865 & 0.278 & -- \\\\" in pp

@@ -133,26 +133,40 @@ def tab_auc(o3a: Mapping[str, Any], out: Path) -> Path:
     return _write(out, "tab_auc_o3a", body)
 
 
+PP_MIN_GATED = 10  # gated P-P cells on fewer rows are not shown
+
+
 def tab_pp(o3a_summary: Mapping[str, Any], out: Path) -> Path:
     """(c) P-P maximum deviation of the M_c posterior per O3a arm, as recorded in
     docs/results/phase5/summary.json: ungated, gated (M2, on gated rows) and blip oracle."""
-    rows = []
+    rows, notes = [], []
     for arm in ARMS:
         a = get(o3a_summary, "arms", arm)
         ung = fmt(get(a, "ungated", "mc_max_pp_deviation"), "f3")
         n_g = get(a, "m2", "gated_rows")
-        gat = fmt(get(a, "m2", "gated", "mc_max_pp_deviation"), "f3") if n_g else "--"
+        if n_g >= PP_MIN_GATED:
+            gat = fmt(get(a, "m2", "gated", "mc_max_pp_deviation"), "f3")
+        else:
+            gat = "--"
+            if n_g:
+                notes.append(
+                    f"{_tex_arm(arm)} gated: {fmt(n_g, 'int')} rows, fewer than"
+                    f" {PP_MIN_GATED}; the gated value is not shown"
+                )
         orc = fmt(a["oracle"]["mc_max_pp_deviation"], "f3") if "oracle" in a else "--"
         rows.append(
             f"{_tex_arm(arm)} & {fmt(get(a, 'n'), 'int')} & {ung} & {fmt(n_g, 'int')} & {gat} & {orc} \\\\"
         )
     head = r"Arm & $n$ & Ungated & Gated rows & Gated & Oracle \\"
+    foot = "".join(f"\\multicolumn{{6}}{{l}}{{\\footnotesize {t}.}} \\\\\n" for t in notes)
     body = (
         "\\begin{tabular}{lrrrrr}\n\\hline\n"
         + head
         + "\n\\hline\n"
         + "\n".join(rows)
-        + "\n\\hline\n\\end{tabular}\n"
+        + "\n\\hline\n"
+        + foot
+        + "\\end{tabular}\n"
     )
     return _write(out, "tab_pp", body)
 
