@@ -1,8 +1,13 @@
 """Check the page layout of paper/main.pdf.
 
-Asserts that the main text ends on page 12 (the end of the Broader impact
-statement is on page 12 and no References heading is there) and that page 13
-starts, after the running header, with the References heading.
+Asserts, independently of the paragraphs' wording, that
+
+- the "Broader impact statement" heading is on page 12 or earlier,
+- no page up to 12 contains the "References" heading, and
+- page 13 starts, after the running header, with the "References" heading.
+
+Because References is forced onto a new page by ``\\clearpage``, these three
+conditions together mean the main text ends on page 12.
 
 Usage: python scripts/check_paper_layout.py [path/to/main.pdf]
 """
@@ -13,48 +18,62 @@ import re
 import sys
 from pathlib import Path
 
-from pypdf import PdfReader
-
 ROOT = Path(__file__).resolve().parents[1]
 PDF = ROOT / "paper" / "main.pdf"
 LAST_MAIN_PAGE = 12
-# Last words of the Broader impact statement in main.tex.
-IMPACT_END = "was also done only for O3a."
 HEADER = re.compile(r"^\s*Under review as submission to TMLR\s*")
+IMPACT_HEADING = re.compile(r"(?m)^\s*Broader impact statement\s*$")
+REFS_HEADING = re.compile(r"(?m)^\s*References\s*$")
 
 
-def _flat(text: str) -> str:
-    """Join lines and collapse whitespace so line breaks do not matter."""
-    return " ".join(text.replace("-\n", "").split())
+def check_pages(pages: list[str], last_main: int = LAST_MAIN_PAGE) -> list[str]:
+    """Return the layout failures for a list of page texts (page 1 first).
 
+    Parameters
+    ----------
+    pages : list of str
+        Extracted text of each page, in order.
+    last_main : int
+        Last page that may hold main text; References must start on the next.
 
-def check(pdf: Path) -> list[str]:
-    """Return a list of failures; empty when the layout is as required."""
-    pages = [p.extract_text() or "" for p in PdfReader(pdf).pages]
-    if len(pages) <= LAST_MAIN_PAGE:
-        return [f"only {len(pages)} pages; need at least {LAST_MAIN_PAGE + 1}"]
+    Returns
+    -------
+    list of str
+        One message per failed condition; empty when the layout is as required.
+    """
+    if len(pages) <= last_main:
+        return [f"only {len(pages)} pages; need at least {last_main + 1}"]
     fails = []
-    last, refs = pages[LAST_MAIN_PAGE - 1], pages[LAST_MAIN_PAGE]
-    if IMPACT_END not in _flat(last):
-        where = [i + 1 for i, t in enumerate(pages) if IMPACT_END in _flat(t)]
-        fails.append(f"end of Broader impact not on page {LAST_MAIN_PAGE} (found on {where})")
-    if re.search(r"(?m)^\s*References\s*$", last):
-        fails.append(f"References heading on page {LAST_MAIN_PAGE}")
-    body = HEADER.sub("", refs, count=1).lstrip()
-    if not body.startswith("References"):
-        fails.append(f"page {LAST_MAIN_PAGE + 1} starts with {body[:40]!r}, not 'References'")
+    impact = [i + 1 for i, t in enumerate(pages) if IMPACT_HEADING.search(t)]
+    if not impact:
+        fails.append("no 'Broader impact statement' heading found")
+    elif impact[0] > last_main:
+        fails.append(f"'Broader impact statement' heading on page {impact[0]}, after {last_main}")
+    early_refs = [i + 1 for i, t in enumerate(pages[:last_main]) if REFS_HEADING.search(t)]
+    if early_refs:
+        fails.append(f"References heading on page(s) {early_refs}, before page {last_main + 1}")
+    body = HEADER.sub("", pages[last_main], count=1).lstrip()
+    if not REFS_HEADING.match(body.splitlines()[0] if body else ""):
+        fails.append(f"page {last_main + 1} starts with {body[:40]!r}, not 'References'")
     return fails
+
+
+def read_pages(pdf: Path) -> list[str]:
+    """Extract the text of every page of ``pdf`` with pypdf."""
+    from pypdf import PdfReader
+
+    return [p.extract_text() or "" for p in PdfReader(pdf).pages]
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     pdf = Path(args[0]) if args else PDF
-    fails = check(pdf)
+    fails = check_pages(read_pages(pdf))
     for f in fails:
         print(f"FAIL: {f}")
     if not fails:
         nxt = LAST_MAIN_PAGE + 1
-        print(f"ok: main text ends on page {LAST_MAIN_PAGE}; References starts page {nxt}")
+        print(f"ok: main text ends by page {LAST_MAIN_PAGE}; References starts page {nxt}")
     return 1 if fails else 0
 
 
