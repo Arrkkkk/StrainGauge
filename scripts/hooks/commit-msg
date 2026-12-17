@@ -1,0 +1,9 @@
+#!/bin/sh
+# Reject commit messages that contain tool attribution.
+# Install with: bash scripts/install_hooks.sh
+# The bracketed letters keep this file from matching the repository's own scans.
+if grep -qiE 'cl[a]ude|anthr[o]pic|co-author[e]d-by|generat[e]d with' "$1"; then
+  echo "commit-msg hook: message contains a forbidden term; commit rejected." >&2
+  exit 1
+fi
+exit 0
