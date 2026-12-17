@@ -7,6 +7,7 @@ on:
       - "scripts/render_paper_numbers.py"
       - "scripts/make_paper_figures.py"
       - "scripts/make_paper_tables.py"
+      - "scripts/check_paper_layout.py"
       - "docs/results/phase6/**"
       - ".github/workflows/paper.yml"
   workflow_dispatch:
@@ -34,6 +35,10 @@ jobs:
         run: |
           if grep -nE "undefined|There were undefined" paper/main.log; then exit 1; fi
           if grep -n "Warning--I didn't find a database entry" paper/main.blg; then exit 1; fi
+      - name: Check page layout
+        run: |
+          pip install pypdf==7.4.1
+          python scripts/check_paper_layout.py
       - name: Page count
         run: grep -oE "Output written on main.pdf \([0-9]+ pages" paper/main.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

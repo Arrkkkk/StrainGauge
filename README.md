@@ -110,6 +110,10 @@ make test-offline  # tests that need no internet
 make lint
 ```
 
+## Local tools
+
+Before deleting this folder, run bash scripts/remove_local_tools.sh
+
 ## Reproducing
 
 The heavy runs (real-data download and scoring) are designed for Kaggle notebooks, not a laptop; only code and small result files need to live locally.
